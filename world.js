@@ -72,7 +72,8 @@ function buildForest(){
   const kind = x => x<18 ? (r()<.6?1:0) : x<35 ? (r()<.6?3:1) : (r()<.7?2:3);
   for(let x=0;x<54;x+=2){ m.tree(x,1,kind(x)); m.tree(x,29,kind(x)); }
   for(let y=3;y<29;y+=2){ if(y<13||y>18) m.tree(0,y,1); m.tree(52,y,2); }
-  for(let y=4;y<28;y+=2) for(let x=3;x<51;x+=3){
+  m.rect(STREAM.x,STREAM.y,STREAM.w,STREAM.h,m.solid);
+  for(let y=4;y<28;y+=2) for(let x=3;x<51;x+=3){ if(x>STREAM.x-4&&x<STREAM.x+STREAM.w+3&&y>STREAM.y-4&&y<STREAM.y+STREAM.h+3) continue;
     const X=x+(r()<.5?0:1); if(Math.abs(y-cy(X))<3.4||(X>19&&X<28&&y>3&&y<12)) continue; const q=r();
     if(q<.36) m.tree(X,y,kind(X));
     else if(q<.42){ m.objs.push({s:'bigrock',x:X*T,y:y*T-16,f:y*T+14}); m.rect(X,y,2,1,m.solid); }
@@ -83,7 +84,7 @@ function buildForest(){
   const seen=new Uint8Array(m.w*m.h), q=[[2,15]]; seen[m.i(2,15)]=1; m.free=[];
   while(q.length){ const [x,y]=q.pop(); m.free.push([x,y]);
     for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+a,Y=y+b; if(X<1||Y<2||X>=m.w-1||Y>=m.h-1) continue; const i=m.i(X,Y); if(!seen[i]&&!m.solid[i]){seen[i]=1;q.push([X,Y]);} } }
-  buildTrail(m); paint(m, 9);
+  buildTrail(m); pondSpots(m,STREAM); fSign(m,(STREAM.x-1.6)*T,STREAM.y*T); paint(m, 9, c=>drawPond(c,STREAM));
   spriteSigns(m);
 }
 // ---- 室內：每間房子都進得去
@@ -228,10 +229,8 @@ const YARD={x0:15*T,x1:27*T,y0:10*T+8,y1:12*T+6}, HENS=[0,1,2,3].map(i=>({x:(17+
 function updateHens(dt){ for(const h of HENS){ if((h.tm-=dt)<0){ h.tm=rand(1,3.2); const g=Math.random(); h.peck=g<.45; h.vx=g>.6?rand(-17,17):0; h.vy=g>.6?rand(-9,9):0; if(h.vx) h.f=Math.sign(h.vx); } h.x=clamp(h.x+h.vx*dt,YARD.x0,YARD.x1); h.y=clamp(h.y+h.vy*dt,YARD.y0,YARD.y1); } }
 // 高高舉起剛得到的東西
 function liftUp(k,n=1){ P.act={k:'lift',i:-1,t:0,d:.85,hit:9,list:[]}; P.hold=k; addItem(k,n,0); sfx('lift'); float(S.map,S.x,S.y-48,`${ITEMS[k].name} +${n}`,'#fff3a8'); hud(); }
-function cast(){ const cxp=(POND.x+POND.w/2)*T, cyp=(POND.y+POND.h/2)*T, dx=cxp-S.x, dy=cyp-S.y; P.dir=Math.abs(dx)*.6>Math.abs(dy)?(dx>0?0:2):(dy>0?3:1); const v=DV[P.dir]; P.fish={t:0,bite:rand(1.5,3.6)*[1,.7,.55][S.up.rod||0]*(S.rain?.6:1)*(fxOn('fish')?.5:1),x:clamp(S.x+v[0]*44,(POND.x+.8)*T,(POND.x+POND.w-.8)*T),y:clamp(S.y+v[1]*40,(POND.y+1.1)*T,(POND.y+POND.h-.8)*T)}; sfx('swing'); }
 const biting=()=>P.fish&&P.fish.t>P.fish.bite;
-function reel(){ const f=P.fish; if(f.t<.4) return; P.fish=null; if(f.t>f.bite){ burst(f.x,f.y,'#bfe8ff',14); const r=fxOn('fish')?.35+Math.random()*.65:Math.random(), gold=(fxOn('fish')?.88:.94)-(S.up.rod>1?.05:0); bump('fish'); liftUp(r<(S.up.rod>1?.45:.62)?'fishS':r<gold?'fishM':'fishG'); if(r>=gold) toast('哇！是傳說中的黃金鯉魚！'); } else toast('太早拉了，等浮標沉下去再拉'); }
-function updateFish(dt,moving){ const f=P.fish; if(!f) return; const w=f.t; f.t+=dt; if(w<=f.bite&&f.t>f.bite){ sfx('bell'); burst(f.x,f.y,'#bfe8ff',8); } if(f.t>f.bite+[1,1.5,1.8][S.up.rod||0]){ P.fish=null; toast('魚跑掉了，再試一次'); } else if(moving) P.fish=null; }
+function updateFish(dt,moving){ const f=P.fish; if(!f) return; const w=f.t; f.t+=dt; if(w<=f.bite&&f.t>f.bite){ const r=RARE[f.k]>=2; sfx(r?'find':'bell'); burst(f.x,f.y,r?'#ffe48a':'#bfe8ff',r?16:8); float(S.map,f.x,f.y-12,r?'！！':'！',r?'#ffe48a':'#fff'); if(r) ringFx(f.x,f.y,'#ffe48a',26); } if(f.t>f.bite+[1,1.5,1.8][S.up.rod||0]){ P.fish=null; toast('魚跑掉了，再試一次'); } else if(moving) P.fish=null; }
 function nearSpot(){ let b=null,bd=1e9; for(const s of (S.map=='farm'?farmSpots():S.map=='town'?townSpots():S.map=='lane'||S.map=='nbh'||S.map=='forest'?maps[S.map].spots.concat(folkSpots()):maps[S.map].spots).concat(decoSpots())){ const d=dist(s,S); if(d<(s.r||22)&&d<bd){b=s;bd=d;} } return b; }
 
 let lastPlot=-1;
@@ -270,7 +269,7 @@ function act(fresh){
     return;
   }
   if(P.swing>0){ if(fresh) P.buf=clock; return; }
-  if(fresh){ const s=nearSpot(); if(s&&P.swing<=0&&(s.id=='cave'||s.id=='trail'||s.id.startsWith('rest')||!enemies.some(e=>dist(e,S)<36))) return interact(s.id); }
+  if(fresh){ const s=nearSpot(); if(s&&P.swing<=0&&(s.id=='cave'||s.id=='trail'||s.id=='finfo'||s.id.startsWith('rest')||!enemies.some(e=>dist(e,S)<36))) return interact(s.id); }
   let near=null, nd=38; for(const e of enemies){ const d=dist(e,S); if(d<nd){nd=d;near=e;} }
   if(!near) for(const n of maps[S.map].nodes){ const d=dist(n,S); if(d<Math.min(nd,24)){nd=d;near=n;} }
   if(near){ const dx=near.x-S.x, dy=near.y-S.y; P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?3:1); }
@@ -290,7 +289,7 @@ function hurtEnemy(e,mul=1,o={}){ if(e.hp<=0||!enemies.includes(e)) return; cons
   if(e.hp<=0){ enemies.splice(enemies.indexOf(e),1); burst(e.x,e.y-6,e.k=='ghost'?'#e8e0f4':'#ffb45c',14); takeBag(ENEMIES[e.k].drop, (e.k=='ghost'||Math.random()<.3?2:1)+(S.ring=='luck'&&Math.random()<.6?1:0),e); ringFx(e.x,e.y-10,'#fff',30); { const n=chain('kill',5); sfx('down',pitch(n)); praise('kill',n,S.x,S.y-46); } see('m_'+e.k); gainXp(ENEMIES[e.k].xp); if(ENEMIES[e.k].ai=='boss') bossDown(e); me().kills++; S.today.k[e.k]=(S.today.k[e.k]||0)+1; bump('kill'); }
 }
 function hurtMe(n){
-  if(P.inv>0||P.roll) return; if(fxOn('guard')) n=Math.max(1,Math.round(n*.5)); S.hp-=n; P.inv=.9; P.stop=calm?0:.05; P.shake=.18; sfx('ouch'); float(S.map,S.x,S.y-26,'-'+n,'#ff8a78');
+  if(P.inv>0||P.roll) return; if(fxOn('guard')) n=Math.max(1,Math.round(n*.5)); S.hp-=n; P.inv=.9; P.stop=calm?0:.05; P.shake=.18; P.fish=null; sfx('ouch'); float(S.map,S.x,S.y-26,'-'+n,'#ff8a78');
   if(S.hp<=0){ let lost=0; for(const k in S.bag){ const l=Math.ceil(S.bag[k]/2); S.bag[k]-=l; lost+=l; if(!S.bag[k]) delete S.bag[k]; }
     S.map='home'; enemies=forestE; shots=[]; S.x=140; S.y=72; P.dir=3; S.hp=50; emptyBag(); toast(lost?`體力用完，被村民背回家，掉了 ${lost} 件物品`:'體力用完，被村民背回家了'); }
   hud();
@@ -321,7 +320,8 @@ function updatePlayer(dt){
   updateWork(dt);
   if(fade) return;
   if(blocked(maps[S.map],S.x,S.y)) unstick();
-  if(S.map=='derby'){ if(S.x>maps.derby.w*T-10) go('lane',16,9*T,0); }
+  if(S.map=='beach'){ if(S.x>BW*T-10) go('derby',16,9*T,0); }
+  else if(S.map=='derby'){ if(S.x>maps.derby.w*T-10) go('lane',16,9*T,0); else if(S.x<9) go('beach',BW*T-18,9*T,2); }
   else if(S.map=='lane'){ if(S.x>maps.lane.w*T-10) go('farm',16,9*T,0); else if(S.x<9) go('derby',maps.derby.w*T-18,9*T,2); else if(P.moving&&P.dir==1) for(const id of residents()){ const d=homeOf(id); if(Math.abs(S.x-d.x)<9&&S.y<d.y-6&&S.y>d.y-16){ enterNb(id); break; } } }
   else if(S.map=='farm'||S.map=='town'){
     const farm=S.map=='farm'; if(farm&&S.x<9) return go('lane',maps.lane.w*T-18,9*T,2);
@@ -371,7 +371,7 @@ function spawnWild(dt){
 }
 function updateSpawns(dt){
   spawnWild(dt);
-  if((spawnC-=dt)<0){ spawnC=rand(.8,1.2)*[7,6,4.2,3][S.shop]*DISC[S.disc]*(S.proj.inn?.75:1)*(fest()?.55:1)*(S.rain?1.25:1)*(S.shop>=2?.93**S.decor.length:1)*(treeLv()>=4?.92:1); if(customers.length<[6,6,13,18][S.shop] && S.t/DAY_SECONDS<.94) addCustomer(); }
+  if((spawnC-=dt)<0){ spawnC=rand(.8,1.2)*[7,6.5,6,5.8][S.shop]*DISC[S.disc]*(S.proj.inn?.75:1)*(fest()?.55:1)*(S.rain?1.25:1)*(S.shop>=2?.93**S.decor.length:1)*(treeLv()>=4?.92:1); if(customers.length<[6,6,13,18][S.shop] && S.t/DAY_SECONDS<.94) addCustomer(); }
 }
 // ---- 客人：照著步驟清單走
 function addCustomer(){
@@ -435,8 +435,8 @@ function drawCrop(p,i,x,y){
   if(p.c&&!p.w&&p.g<3){ const b=Math.sin(clock*4+i)*.8; cx.fillStyle='#34325a'; cx.beginPath(); cx.arc(x+13,y+b,3.6,0,7); cx.fill(); cx.fillStyle='#7fd0ff'; cx.beginPath(); cx.arc(x+13,y+.5+b,2,0,7); cx.moveTo(x+11.2,y-.3+b); cx.lineTo(x+13,y-2.8+b); cx.lineTo(x+14.8,y-.3+b); cx.fill(); }
 }
 function mark(x,y){ const b=Math.abs(Math.sin(clock*4))*5; cx.fillStyle='#34325a'; cx.beginPath(); cx.moveTo(x-8,y-13-b); cx.lineTo(x+8,y-13-b); cx.lineTo(x,y-1-b); cx.fill(); cx.fillStyle='#ffc83c'; cx.beginPath(); cx.moveTo(x-5.4,y-11.5-b); cx.lineTo(x+5.4,y-11.5-b); cx.lineTo(x,y-3.6-b); cx.fill(); }
-const PLACE={visitor:()=>{ const v=visitor(); return v?[FOLK[v].x,FOLK[v].y-46]:[-99,-99]; }, lane:()=>[22*T,7*T], derby:()=>myHorse()?[21*T,4*T]:[7*T,3*T], deco:()=>[16.5*T,11*T], vtree:()=>[VT.x,VT.y-treeArt(treeLv(),season()).height-14], field:()=>[8*T,13*T], mail:()=>[8*T+8,7*T], fish:()=>[POND.x*T-6,14*T], tree:()=>[TREE_X[0],6*T], stall:()=>S.shop>=2?[DOORS.store.x,DOORS.store.y-60]:[19*T,13*T-46], board:()=>[BOARD.x+16,BOARD.y-30], mai:()=>[FOLK.mai.x,FOLK.mai.y-32]};
-const AT={deco:'farm',field:'farm',home:'farm',mail:'farm',fish:'farm',coop:'farm',tree:'farm',forest:'forest',mine:'forest'}, ORDER=['derby','lane','farm','town','forest']; Object.defineProperty(AT,'visitor',{get(){ const v=visitor(); return v?FOLK[v].map:S.map; }}); AT.lane='lane'; AT.derby='derby'; AT.mount='forest'; AT.wares='town';
+const PLACE={visitor:()=>{ const v=visitor(); return v?[FOLK[v].x,FOLK[v].y-46]:[-99,-99]; }, lane:()=>[22*T,7*T], beach:()=>[8.5*T,19*T], derby:()=>myHorse()?[21*T,4*T]:[7*T,3*T], deco:()=>[16.5*T,11*T], vtree:()=>[VT.x,VT.y-treeArt(treeLv(),season()).height-14], field:()=>[8*T,13*T], mail:()=>[8*T+8,7*T], fish:()=>[POND.x*T-6,14*T], tree:()=>[TREE_X[0],6*T], stall:()=>S.shop>=2?[DOORS.store.x,DOORS.store.y-60]:[19*T,13*T-46], board:()=>[BOARD.x+16,BOARD.y-30], mai:()=>[FOLK.mai.x,FOLK.mai.y-32]};
+const AT={deco:'farm',field:'farm',home:'farm',mail:'farm',fish:'farm',coop:'farm',tree:'farm',forest:'forest',mine:'forest'}, ORDER=['beach','derby','lane','farm','town','forest']; Object.defineProperty(AT,'visitor',{get(){ const v=visitor(); return v?FOLK[v].map:S.map; }}); AT.lane='lane'; AT.derby='derby'; AT.beach='beach'; AT.mount='forest'; AT.wares='town';
 function drawGuide(){ // 黃色箭頭：目標在別張地圖時，指向出口
   if(S.map=='mount'&&!panel) return mtGuide();
   const q=QUESTS[S.quest]; if(!q||panel||build||S.map=='mine') return; const m=maps[S.map];
@@ -476,6 +476,7 @@ function render(){
       else L.push([7*T,()=>{ cx.fillStyle='rgba(120,70,30,.3)'; cx.beginPath(); cx.roundRect(l.x+2,5*T,l.w-4,2.4*T,5); cx.fill(); spr(cx,'bigrock',l.x+4,4.6*T); spr(cx,'log',l.x+l.w-22,5.4*T); spr(cx,'sign',l.x+l.w/2-8,6.5*T); }]);
     }
   } else if(S.map=='derby'){ drawDerbyObjs(L);
+  } else if(S.map=='beach'){ drawSea(); drawBeachObjs(L);
   } else if(S.map=='lane'){
   } else if(m.room){
     if(m.keeper){ const k=m.keeper; L.push([k.y,()=>person(k.c,k.x,k.y,3,0,0,'n')]); }
@@ -513,6 +514,7 @@ function render(){
     const i=target(); if(i>=0&&playing()&&!P.act&&!P.sit){ const k=plotAction(i).k, a=k=='till'||k=='water'||k=='harvest'?areaOf(k,i):[i]; cx.strokeStyle='#fff'; cx.lineWidth=1; for(const j of a.length?a:[i]) cx.strokeRect((FIELD.x+j%8)*T+.5,(FIELD.y+(j>>3))*T+.5,15,15); }
     if(!panel&&!build){ tag('我的家',DOORS.home.x,8*T-68); tag(S.coop?'雞舍':'空地',21*T+8,S.coop?8*T-68:4.6*T); tag('小鎮 ▶',28*T,6.6*T); tag('◀ 鄰居小路',2.9*T,10.7*T); }
   } else if(S.map=='derby'){ if(!panel) derbyTags(tag);
+  } else if(S.map=='beach'){ if(!panel){ tag('賽馬場 ▶',35*T,6.6*T); tag('碼頭',8.5*T,13.4*T); }
   } else if(S.map=='lane'){ if(!panel&&!build) laneTags(tag);
   } else if(S.map=='town'){
     if(f>.72){ cx.globalCompositeOperation='lighter'; for(const [x,y] of LAMPS){ const g=cx.createRadialGradient(x+6,y-48,2,x+6,y-40,52); g.addColorStop(0,'rgba(255,170,90,.26)'); g.addColorStop(1,'rgba(255,150,80,0)'); cx.fillStyle=g; cx.fillRect(x-50,y-96,112,112); } cx.globalCompositeOperation='source-over'; }

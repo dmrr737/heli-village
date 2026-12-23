@@ -3,7 +3,7 @@ const MW=30, MH=122, TRAIL={x:49.5*T,y:19*T+10};
 const bandY=i=>111-(i-1)*8, inset=y=>2+Math.floor(clamp((119-y)/119,0,1)*6);
 const MZONES=[['山腳草坡','空氣很清新'],['岩壁小徑','小心會走路的石頭'],['風之谷','起風時，躲到大石頭旁邊'],['雪線','很冷，喝碗熱湯再走'],['山頂','雲都在腳下了']];
 const zoneAt=y=>{ const r=y/T; return r>=bandY(3)?0:r>=bandY(6)?1:r>=bandY(9)?2:r>=bandY(12)?3:4; };
-const GATES=[{i:3,s:'g_wood',t:'斷掉的木橋',need:{wood:12},coin:80,done:'木橋修好了！'},{i:6,s:'g_rock',t:'落石擋路',need:{orei:10,wing:4},coin:150,done:'落石清開了！'},{i:9,s:'g_ice',t:'厚厚的冰牆',need:{dust:5,wood:5},coin:0,fire:1,done:'冰牆融化了！'},{i:12,s:'g_cloud',t:'通往山頂的雲',need:{iceflower:3,crystal:3},coin:0,done:'雲變得踩得住了！'}];
+const GATES=[{i:3,s:'g_wood',t:'斷掉的木橋',need:{wood:12},coin:200,done:'木橋修好了！'},{i:6,s:'g_rock',t:'落石擋路',need:{orei:10,wing:4},coin:400,done:'落石清開了！'},{i:9,s:'g_ice',t:'厚厚的冰牆',need:{dust:5,wood:5},coin:0,fire:1,done:'冰牆融化了！'},{i:12,s:'g_cloud',t:'通往山頂的雲',need:{iceflower:3,crystal:3},coin:0,done:'雲變得踩得住了！'}];
 const stairX=i=>i%2?MW-inset(bandY(i)+3)-4:inset(bandY(i)+3)+2;
 const CAMPS=[{y:118,x:15,n:'登山口'},...GATES.map(g=>({y:bandY(g.i)-3,x:15,n:['岩壁營地','風谷營地','雪線營地','山頂營地'][GATES.indexOf(g)]}))];
 const CHESTS=[2,5,8,11].map(i=>({x:i%2?12:18,y:bandY(i)-4}));
@@ -16,9 +16,10 @@ const alt=y=>Math.max(0,Math.round((MH*T-20-y)/(MH*T)*1280));
 
 function buildMount(){ const m=maps.mount=makeMap(MW,MH), r=rng(57); m.mount=1; m.solid.fill(1); m.enemies=mountE;
   for(let y=6;y<MH;y++) for(let x=inset(y);x<MW-inset(y);x++) m.solid[m.i(x,y)]=0;
+  m.rect(LAKE.x,LAKE.y,LAKE.w,LAKE.h,m.solid);
   for(let i=1;i<=12;i++){ const b=bandY(i); m.rect(0,b,MW,3,m.solid); m.rect(stairX(i),b,2,3,m.solid,0); }
   // 大石頭（可以擋風）和樹
-  for(let i=0;i<=12;i++){ const y0=i?bandY(i)-5:114, z=zoneAt((y0+2)*T); if(i==12) break; for(let n=0;n<4;n++){ const x=inset(y0)+3+Math.floor((n+.2+r()*.6)*(MW-2*inset(y0)-7)/4), y=y0+(n%2?1:3); if(CAMPS.some(c=>Math.abs(c.x-x)<4&&Math.abs(c.y-y)<4)||CHESTS.some(c=>Math.abs(c.x-x)<3&&Math.abs(c.y-y)<2)||[i,i+1].some(k=>k&&k<13&&Math.abs(stairX(k)-x)<3)) continue;
+  for(let i=0;i<=12;i++){ const y0=i?bandY(i)-5:114, z=zoneAt((y0+2)*T); if(i==12) break; for(let n=0;n<4;n++){ const x=inset(y0)+3+Math.floor((n+.2+r()*.6)*(MW-2*inset(y0)-7)/4), y=y0+(n%2?1:3); if(x>LAKE.x-4&&x<LAKE.x+LAKE.w+3&&y>LAKE.y-2&&y<LAKE.y+7) continue; if(CAMPS.some(c=>Math.abs(c.x-x)<4&&Math.abs(c.y-y)<4)||CHESTS.some(c=>Math.abs(c.x-x)<3&&Math.abs(c.y-y)<2)||[i,i+1].some(k=>k&&k<13&&Math.abs(stairX(k)-x)<3)) continue;
     if(z==0&&r()<.7){ m.objs.push({s:'tree'+Math.floor(r()*4),x:x*T-8,y:y*T-24,f:y*T+15}); m.boxes.push([x*T-4,y*T+4,24,11]); } else if(r()<.8){ m.objs.push({s:'stone',x:x*T,y:y*T-16,f:y*T+14,rock:1}); m.boxes.push([x*T+1,y*T+4,14,11]); } } }
   const g=m.ground=document.createElement('canvas'); g.width=MW*T; g.height=MH*T; const c=g.getContext('2d');
   const sky=c.createLinearGradient(0,0,0,g.height); sky.addColorStop(0,'#5b8fd8'); sky.addColorStop(.35,'#9fd0ee'); sky.addColorStop(.75,'#c5e4d8'); sky.addColorStop(1,'#7fae7a'); c.fillStyle=sky; c.fillRect(0,0,g.width,g.height);
@@ -30,12 +31,12 @@ function buildMount(){ const m=maps.mount=makeMap(MW,MH), r=rng(57); m.mount=1; 
     if(!bi||st){ if(z==0){ spr(c,'grass',X,Y); if(r()<.08) spr(c,r()<.5?'daisy':'flower'+Math.floor(r()*5),X,Y); } else { c.fillStyle=GC[z][0]; c.fillRect(X,Y,16,16); c.fillStyle=GC[z][1]; for(let k=0;k<3;k++) if(r()<.6) c.fillRect(X+Math.floor(r()*13),Y+Math.floor(r()*13),2+Math.floor(r()*3),2); if(z==2&&r()<.25){ c.fillStyle='#c9cf7e'; c.fillRect(X+5,Y+7,1,4); c.fillRect(X+7,Y+5,1,6); c.fillRect(X+9,Y+8,1,3); } } }
     if(bi&&!st){ const k=y-bandY(bi); c.fillStyle=CC[z][k==0?0:1]; c.fillRect(X,Y,16,16); c.fillStyle=CC[z][0]; if(k) for(let q=0;q<3;q++) c.fillRect(X+Math.floor(r()*12),Y+Math.floor(r()*12),3+Math.floor(r()*4),2); c.fillStyle='rgba(30,26,50,.28)'; if((x+y)%3==0) c.fillRect(X+5+Math.floor(r()*6),Y,1,16); if(k==0){ c.fillStyle=z>2?'#ffffff':z==0?'#8fce5c':GC[z][0]; c.fillRect(X,Y,16,5); c.fillRect(X+(x*5)%9,Y+5,4,z>2?4:2); } if(k==2){ c.fillStyle='rgba(30,26,50,.3)'; c.fillRect(X,Y+13,16,3); } }
     if(st){ c.fillStyle='#00000022'; c.fillRect(X,Y,16,16); for(let q=0;q<4;q++){ c.fillStyle=z>2?'#f6fbff':'#d9c3a0'; c.fillRect(X,Y+q*4,16,3); c.fillStyle='rgba(50,40,60,.4)'; c.fillRect(X,Y+q*4+3,16,1); } } }
-  m.base=m.boxes.slice(); m.free=[]; for(let y=7;y<MH-1;y++) for(let x=inset(y)+1;x<MW-inset(y)-1;x++) if(!m.solid[m.i(x,y)]&&![...Array(12)].some((_,k)=>y>=bandY(k+1)-1&&y<bandY(k+1)+4)) m.free.push([x,y]);
+  drawPond(c,LAKE); m.base=m.boxes.slice(); m.free=[]; for(let y=7;y<MH-1;y++) for(let x=inset(y)+1;x<MW-inset(y)-1;x++) if(!m.solid[m.i(x,y)]&&![...Array(12)].some((_,k)=>y>=bandY(k+1)-1&&y<bandY(k+1)+4)) m.free.push([x,y]);
   refreshMount(); if(S) fillMount(); }
 function refreshMount(){ const m=maps.mount; if(!m||!S) return; const L=S.mt||0; m.boxes=m.base.slice(); m.spots=[]; GATES.forEach((g,i)=>{ const x=stairX(g.i)*T+16, y=bandY(g.i)*T+48; if(L<=i) m.boxes.push([x-18,y-30,36,28]); if(L==i) m.spots.push({id:'gate',t:'看看'+g.t,x,y:y+8,r:24}); });
   CAMPS.forEach((c,i)=>{ m.boxes.push([c.x*T-46,c.y*T-2,36,10]); m.boxes.push([c.x*T+14,c.y*T-3,16,10]); m.spots.push({id:'rest-'+i,t:'在營地休息',x:c.x*T+4,y:c.y*T+10,r:22}); });
   CHESTS.forEach((c,i)=>{ if(!S.mchest?.[i]){ m.boxes.push([c.x*T-9,c.y*T-2,18,9]); m.spots.push({id:'mchest-'+i,t:'打開寶箱',x:c.x*T,y:c.y*T+8,r:20}); } });
-  m.spots.push({id:'peak',t:S.flags?.[S.cur]?'看看大家的旗子':'插上自己的旗子',x:15*T,y:9*T+4,r:24}); if(S.giant) m.spots.push({id:'giant',t:'和雪山巨人聊天',x:19*T,y:12*T+8,r:28}); }
+  pondSpots(m,LAKE,false); m.spots.push({id:'finfo',t:'看釣點介紹',x:20.5*T,y:61*T,r:15}); m.spots.push({id:'peak',t:S.flags?.[S.cur]?'看看大家的旗子':'插上自己的旗子',x:15*T,y:9*T+4,r:24}); if(S.giant) m.spots.push({id:'giant',t:'和雪山巨人聊天',x:19*T,y:12*T+8,r:28}); }
 const MOBS=[['mole','mole','bat'],['golem','bat','golem'],['breeze','breeze','golem'],['snow','snow','ghost'],[]];
 function mobAt(far){ const m=maps.mount; for(let i=0;i<30;i++){ const p=pick(m.free), o={x:p[0]*T+8,y:p[1]*T+8}, z=zoneAt(o.y), l=MOBS[z]; if(!l.length||CAMPS.some(c=>Math.hypot(c.x*T-o.x,c.y*T-o.y)<104)||mountE.some(e=>dist(e,o)<52)||blocked(m,o.x,o.y)||far&&S.map=='mount'&&dist(o,S)<170) continue; const k=pick(l), hp=Math.round(ENEMIES[k].hp*(k=='mole'||k=='bat'?1.4:1)); return mountE.push({k,x:o.x,y:o.y,hp,max:hp,st:'idle',tm:rand(.5,2),vx:0,vy:0,kx:0,ky:0,hit:0,a:rand(0,6),d:3,n:0}); } }
 function fillMount(){ const m=maps.mount; if(!m||!m.free) return; mountE.length=0; m.nodes.length=0; for(let i=0;i<26;i++) mobAt(); if(!S.giant) mountE.push({k:'boss3',x:15*T,y:13*T,hp:ENEMIES.boss3.hp,max:ENEMIES.boss3.hp,st:'idle',tm:2,vx:0,vy:0,kx:0,ky:0,hit:0,a:0,d:3,n:0});
@@ -61,7 +62,7 @@ function mtStep(dt){ if(S.map!='mount'||fade) return; const m=maps.mount, z=zone
   if((mtSpawn-=dt)<0){ mtSpawn=8; if(mountE.length<26) mobAt(true); }
   if(z==2){ const g=gust(); if(g&&!P.roll&&!P.sit&&!sheltered()) move(m,S,g*46*dt,0); if(Math.random()<(g?1:.15)) parts.push({x:cam.x+rand(0,cv.width/Z),y:cam.y+rand(0,cv.height/Z),vx:(g||.3)*260,vy:rand(-6,10),t:.5,col:pick(['#d8f3ea','#c9cf7e','#fff']),g:0}); if(clock%8>4&&clock%8<4+dt) float('mount',S.x,S.y-36,'起風了！','#d8f3ea'); }
   if(z>=3){ if(fxOn('warm')||S.ring=='warm'||nearCamp()) coldT=0; else if((coldT+=dt)>3.2){ coldT=0; if(S.hp>30){ S.hp=Math.max(30,S.hp-4); float('mount',S.x,S.y-30,pick(['好冷……','哈啾！','-4']),'#bfe8ff'); hud(); } } } }
-function drawMountObjs(L){ const lv=S.mt||0; GATES.forEach((g,i)=>{ if(lv<=i){ const x=stairX(g.i)*T-2, y=bandY(g.i)*T+16; L.push([y+30,()=>spr(cx,g.s,x,y+(g.s=='g_cloud'?Math.sin(clock*2)*2:0))]); } });
+function drawMountObjs(L){ L.push([-1,drawFall]); L.push([61*T,()=>spr(cx,'fsign',20.5*T-10,61*T-26)]); const lv=S.mt||0; GATES.forEach((g,i)=>{ if(lv<=i){ const x=stairX(g.i)*T-2, y=bandY(g.i)*T+16; L.push([y+30,()=>spr(cx,g.s,x,y+(g.s=='g_cloud'?Math.sin(clock*2)*2:0))]); } });
   CAMPS.forEach(c=>{ const x=c.x*T, y=c.y*T; L.push([y+6,()=>{ spr(cx,'tent',x-46,y-20); drawFire(cx,x+14,y-8,null,clock); }]); });
   CHESTS.forEach((c,i)=>L.push([c.y*T+6,()=>{ cx.globalAlpha=S.mchest?.[i]?.45:1; spr(cx,'chestm',c.x*T-10,c.y*T-10); cx.globalAlpha=1; }]));
   Object.keys(S.flags||{}).slice(0,12).forEach((n,i)=>{ const x=(8.6+i%6*1.6)*T, y=(8+Math.floor(i/6)*2.7)*T; L.push([y,()=>{ spr(cx,'flag',x,y-30); label(n.slice(0,6),x+3,y+9,'#fff',6.5); }]); });

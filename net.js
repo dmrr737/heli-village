@@ -5,7 +5,7 @@ const LOCAL_KEYS=new Set(['map','x','y','hp','sel','cur','bag','ring','starDay',
 const LIST_KEYS=new Set(['plots','hens','eggs','shelf','trees','orders','rings','decor','goals']);
 const INC=/^(coins$|glow$|poured$|inv\/|seeds\/|furn\/|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
 const net={on:false,leader:false,owner:false,peers:{},base:{},id:Math.random().toString(36).slice(2,10),sleep:false,status:'',code:''};
-const APP_VER=13; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
+const APP_VER=14; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
 const others=()=>Object.entries(net.peers).filter(([id])=>id!=net.id).map(([id,p])=>({id,...p}));
 const cleanName=n=>n.replace(/[.#$\[\]\/]/g,'').trim();
 
@@ -65,7 +65,7 @@ function elect(){ const list=Object.entries(net.peers).filter(([,p])=>p.j).sort(
 function onPeers(v){ const old=net.peers; net.peers=v||{}; for(const id in net.peers){ const p=net.peers[id], o=old[id]; if(id==net.id) continue; p.rx=o&&o.m==p.m?o.rx:p.x; p.ry=o&&o.m==p.m?o.ry:p.y; p.w=o?.w||0; if(!o&&started&&p.n) toast(`${p.n} 加入村莊了！`);
     if(p.say&&p.sayId!=o?.sayId&&started&&o){ toast(`${p.n}：${p.say}`); sfx('bell'); } }
   for(const id in old) if(!net.peers[id]&&id!=net.id&&started&&old[id].n) toast(`${old[id].n} 離開了，村莊會繼續運作`);
-  elect(); const o=others()[0]; $('mate').hidden=!o||!started; if(o) $('mate').innerHTML=`<b>${esc(o.n||'夥伴')}</b> ${{farm:'在農場',town:'在小鎮',forest:'在森林',mine:`礦坑第 ${o.fl|0} 層`,home:'在家',store:'顧店中',den:'在房間',lane:'在鄰居小路',derby:o.qs?'比賽中':'在賽馬場',nbh:'在鄰居家',wares:'在家具店',mount:`在雲頂山 ${alt(o.y||0)} 公尺`}[o.m]||'在室內'}${o.z?'・睡覺中':o.m=='forest'||o.m=='mine'||o.m=='mount'?`・體力 ${o.hp|0}%`:''}${others().length>1?`，還有 ${others().length-1} 人`:''}`;
+  elect(); const o=others()[0]; $('mate').hidden=!o||!started; if(o) $('mate').innerHTML=`<b>${esc(o.n||'夥伴')}</b> ${{farm:'在農場',town:'在小鎮',forest:'在森林',mine:`礦坑第 ${o.fl|0} 層`,home:'在家',store:'顧店中',den:'在房間',lane:'在鄰居小路',beach:'在海邊',derby:o.qs?'比賽中':'在賽馬場',nbh:'在鄰居家',wares:'在家具店',mount:`在雲頂山 ${alt(o.y||0)} 公尺`}[o.m]||'在室內'}${o.z?'・睡覺中':o.m=='forest'||o.m=='mine'||o.m=='mount'?`・體力 ${o.hp|0}%`:''}${others().length>1?`，還有 ${others().length-1} 人`:''}`;
   if(net.leader&&net.sleep) trySleep(); }
 function drawPeers(L){ for(const o of others()){ const p=net.peers[o.id]; if(!p.n||p.m!=S.map||p.m=='mine'||p.m=='den'&&p.r!=S.den||p.m=='nbh'&&p.r!=S.nbIn) continue; const c=clamp(p.c|0,0,5), k=.22; p.rx+=(p.x-p.rx)*k; p.ry+=(p.y-p.ry)*k; p.w+=.16;
     L.push([p.ry,()=>{ if(p.rd>0){ drawRider(clamp(p.rd-1,0,5),c,p.rx,p.ry,clamp(p.d|0,0,3),p.mv); return label(String(p.n).slice(0,8),p.rx,p.ry-48,'#bfe8ff',7); } shadow(p.rx,p.ry+2,6); const d=clamp(p.d|0,0,3), f=p.f|0; if(f==7) seated(c,p.rx,p.ry); else if(f>=0&&f<6){ const a=ATLAS['a'+c]; cx.drawImage(img,a[0]+((f==2?3:d)*6+f)*16,a[1],16,32,Math.round(p.rx-8),Math.round(p.ry-28),16,32); if(p.h&&ATLAS['i_'+p.h]) spr(cx,'i_'+p.h,p.rx-8,p.ry-46); } else person(c,p.rx,p.ry,d,p.w,p.mv||Math.hypot(p.x-p.rx,p.y-p.ry)>2); label(String(p.n).slice(0,8),p.rx,p.ry-(f==2?52:35),'#bfe8ff',7); }]); } }

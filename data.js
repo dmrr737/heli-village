@@ -26,6 +26,8 @@ const ITEMS = {
   fishS:   {name:'小溪魚',   base:16, kind:'fish'},
   fishM:   {name:'大鱸魚',   base:38, kind:'fish'},
   fishG:   {name:'黃金鯉魚', base:130,kind:'fish'},
+  shrimp:  {name:'溪蝦', base:12, kind:'fish'}, crab:{name:'招潮蟹', base:26, kind:'fish'}, puffer:{name:'河豚', base:46, kind:'fish'}, lobster:{name:'大龍蝦', base:110, kind:'fish'},
+  can:     {name:'破鐵罐', base:2, kind:'mat'}, boot:{name:'破鞋子', base:2, kind:'mat'}, diaper:{name:'尿布', base:1, kind:'mat'}, pearl:{name:'珍珠', base:160, kind:'mat'},
   grill:   {name:'烤魚',     base:36, kind:'food', heal:30, fx:['fish']},
   omelet:  {name:'蛋包飯',   base:110,kind:'food', heal:60, fx:['harvest']},
   salad:   {name:'田園沙拉', base:96, kind:'food', heal:45, fx:['speed']},
@@ -38,6 +40,7 @@ const ITEMS = {
   skewer:{name:'元氣烤串', base:66, kind:'food', heal:35, buff:60}, goldsoup:{name:'黃金鯉魚湯', base:250, kind:'food', heal:100, fx:['sell','fish']}, feast:{name:'豐收大鍋', base:275, kind:'food', heal:120, fx:['harvest','sell']},
   stir:{name:'家常炒菜', base:34, kind:'food', heal:28}, fishstew:{name:'鮮魚湯', base:38, kind:'food', heal:35}, sweets:{name:'水果冰杯', base:24, kind:'food', heal:18},
   hotpot:{name:'暖暖火鍋', base:98, kind:'food', heal:70, fx:['guard']}, sundae:{name:'冰花聖代', base:102, kind:'food', heal:35, fx:['speed','magic']},
+  friedshrimp:{name:'炸溪蝦', base:64, kind:'food', heal:35, fx:['fish']}, crabsoup:{name:'螃蟹濃湯', base:142, kind:'food', heal:60, fx:['guard','warm']}, lobsterfeast:{name:'龍蝦大餐', base:230, kind:'food', heal:100, fx:['sell','harvest']},
   goo:{name:'黏糊糊料理', base:6, kind:'odd', heal:5, odd:'身體會冒泡泡'}, rocky:{name:'硬邦邦拼盤', base:12, kind:'odd', heal:5, odd:'肚子像石頭一樣硬，受傷減半'}, twig:{name:'木頭清湯', base:6, kind:'odd', heal:5, odd:'會變成一棵樹，怪物認不出你'}, wingy:{name:'酥炸翅膀', base:16, kind:'odd', heal:5, odd:'身體輕飄飄，走路加快'},
   wood:    {name:'木材',     base:6,  kind:'mat'},
   orei:    {name:'礦石',     base:14, kind:'mat'},
@@ -75,44 +78,45 @@ RECIPES.push(
   {out:'orangetea', need:{orange:2,sugar:1}, find:1, hint:'兩顆橘子，一匙甜。喝了手指會發光。'}, {out:'crystaljelly', need:{crystal:1,berry:2,sugar:1}, find:1, hint:'亮晶晶的石頭，其實可以做甜點？加兩顆莓果和糖。'},
   {out:'ghostmochi', need:{dust:2,sugar:2}, find:1, hint:'白白的粉和甜甜的粉，一樣多。'}, {out:'skewer', need:{mushroom:1,carrot:1,wood:1}, find:1, hint:'紅蘿蔔和小傘，串在一根樹枝上。'},
   {out:'hotpot', need:{herb:2,radish:1,fishS:1}, find:1, hint:'山上的綠葉兩把，加上田裡和池塘的朋友，圍爐囉。'}, {out:'sundae', need:{iceflower:1,berry:2,sugar:1}, find:1, hint:'雪地裡的花，配兩顆莓果和一匙甜。'},
+  {out:'friedshrimp', need:{shrimp:3}, find:1, hint:'溪裡跳來跳去的，三隻一起下鍋。'}, {out:'crabsoup', need:{crab:2,corn:1}, find:1, hint:'兩隻愛揮手的，加一根黃澄澄的。'}, {out:'lobsterfeast', need:{lobster:1,tomato:1,herb:1}, find:1, hint:'海裡的大鉗子，配紅番茄和山上的綠葉。'},
   {out:'goldsoup', need:{fishG:1,radish:1,mushroom:1}, find:1, hint:'傳說中的魚，只要配最平凡的兩樣東西。'}, {out:'feast', need:{radish:1,carrot:1,corn:1,pumpkin:1}, find:1, hint:'田裡的四大天王，全部到齊！'});
 const FOODS = Object.keys(ITEMS).filter(k=>ITEMS[k].kind=='food').sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal);  // 回復力由小到大
 // 雞舍
-const COOP = {coin:200, need:{wood:10}, hen:120, max:4, names:['小白','咕咕','花花','蛋蛋']};
+const COOP = {coin:600, need:{wood:10}, get hen(){ return [300,500,800][Math.max(0,S.hens.length-1)]||800; }, max:4, names:['小白','咕咕','花花','蛋蛋']};
 // 果樹：種下後 3 天長大，之後每天結 2 顆
-const ORCHARD = {apple:260, peach:320, orange:220}, TREE_DAYS = 3;
+const ORCHARD = {apple:500, peach:620, orange:420}, TREE_DAYS = 3;
 // 店面裝潢：每一樣都讓客人來得更快
 const DECOR = [
-  {id:'rug', name:'大地毯', coin:180, icon:'f_rug'}, {id:'lantern', name:'紅燈籠', coin:260, icon:'lantern'}, {id:'flower', name:'花台', coin:360, icon:'t_fb'},
-  {id:'star', name:'金色招牌', coin:600, icon:'i_star'}, {id:'cat', name:'店貓', coin:900, icon:'cat'},
+  {id:'rug', name:'大地毯', coin:350, icon:'f_rug'}, {id:'lantern', name:'紅燈籠', coin:550, icon:'lantern'}, {id:'flower', name:'花台', coin:800, icon:'t_fb'},
+  {id:'star', name:'金色招牌', coin:1400, icon:'i_star'}, {id:'cat', name:'店貓', coin:2200, icon:'cat'},
 ];
 // 從路邊小攤一步步變成大店
 const SHOP = [
   {name:'路邊小攤',   slots:2},
-  {name:'大攤位',     slots:4,  coin:150,  need:{wood:6},                  gain:['可以擺 4 樣商品','能決定賣便宜或賣貴一點','解鎖玉米種子和莓果醬']},
-  {name:'自己的小店', slots:6,  coin:500,  need:{wood:15, orei:6},         gain:['擁有自己的店面，客人會走進來逛','可以站櫃台幫客人結帳','解鎖南瓜種子和南瓜派']},
-  {name:'鎮上大店',   slots:10, coin:1200, need:{wood:20, wing:10, dust:8}, gain:['更大的店面和 10 個展示架','種子店提供大包裝特價','客人更多']},
+  {name:'大攤位',     slots:4,  coin:200,  need:{wood:6},                  gain:['可以擺 4 樣商品','能決定賣便宜或賣貴一點','解鎖玉米種子和莓果醬']},
+  {name:'自己的小店', slots:6,  coin:1200, need:{wood:15, orei:6},         gain:['擁有自己的店面，客人會走進來逛','可以站櫃台幫客人結帳','解鎖南瓜種子和南瓜派']},
+  {name:'鎮上大店',   slots:10, coin:3500, need:{wood:20, wing:10, dust:8}, gain:['更大的店面和 10 個展示架','種子店提供大包裝特價','客人更多']},
 ];
 const SWORDS = [{name:'石劍', atk:12},{name:'銅劍', atk:20},{name:'冰晶劍', atk:32},{name:'王者之劍', atk:50}];
 const BAGS = [12, 20, 30, 45];
 // at = 店面到第幾級才出現在工坊
 const UPGRADES = [
-  {id:'hoe',   at:0, name:['銅鋤頭','水晶鋤頭'],   note:['一次翻 3 格土','一次翻 9 格土'],       coin:[80,300],  need:[{orei:2},{orei:6,wing:4}], icon:['hoe1','hoe2']},
-  {id:'can',   at:0, name:['銅澆水壺','水晶澆水壺'], note:['一次澆 3 格','一次澆 9 格'],         coin:[80,300],  need:[{orei:2},{orei:6,wing:4}], icon:['can1','can2']},
-  {id:'sword', at:0, name:['銅劍','冰晶劍','王者之劍'], note:['攻擊力 12 變 20','攻擊力 20 變 32','攻擊力 32 變 50'], coin:[120,350,1000], need:[{orei:4},{orei:8,dust:6},{silver:12,crystal:8}], icon:['sword1','sword2','sword3']},
-  {id:'rod',   at:0, name:['玻璃釣竿','星光釣竿'], note:['魚更快上鉤，也有更多時間拉竿','更容易釣到大魚和黃金鯉魚'], coin:[120,450], need:[{wood:6,wing:3},{silver:5,dust:4}], icon:['i_rod1','i_rod2']},
-  {id:'sickle',at:1, name:['銅鐮刀','水晶鐮刀'], note:['一次收成 3 格','一次收成 9 格'], coin:[160,480], need:[{orei:6,wood:4},{silver:6,crystal:2}], icon:['i_sickle1','i_sickle2']},
-  {id:'pot',   at:1, name:['大鍋子'], note:['一次可以煮 8 份'], coin:[200], need:[{orei:8,silver:2}], icon:['i_pot']},
-  {id:'wand',  at:1, name:['見習魔杖','水晶魔杖','星光魔杖'], note:['學會火焰魔法，按 Z 施放','學會冰霜魔法，能凍住怪物','學會閃電魔法，一次打三隻'], coin:[150,400,900], need:[{wood:5,dust:3},{dust:6,silver:4},{silver:8,crystal:6}], icon:['wand1','wand2','wand3']},
-  {id:'bag',   at:0, name:['大背包','登山背包','探險家背包'],   note:['可以裝 20 件','可以裝 30 件','可以裝 45 件'],         coin:[100,240,600], need:[{wing:4},{wing:8},{silver:8,crystal:4}], icon:['i_bag','i_bag','i_bag']},
-  {id:'field', at:1, name:['擴建農田'],            note:['24 格變 40 格'],                       coin:[120],     need:[{wood:10}], icon:['i_hoe']},
-  {id:'water', at:2, name:['灑水系統'],            note:['作物自動澆水'],                        coin:[600],     need:[{orei:8,dust:6}], icon:['i_can']},
+  {id:'hoe',   at:0, name:['銅鋤頭','水晶鋤頭'],   note:['一次翻 3 格土','一次翻 9 格土'],       coin:[100,600],  need:[{orei:2},{orei:6,wing:4}], icon:['hoe1','hoe2']},
+  {id:'can',   at:0, name:['銅澆水壺','水晶澆水壺'], note:['一次澆 3 格','一次澆 9 格'],         coin:[100,600],  need:[{orei:2},{orei:6,wing:4}], icon:['can1','can2']},
+  {id:'sword', at:0, name:['銅劍','冰晶劍','王者之劍'], note:['攻擊力 12 變 20','攻擊力 20 變 32','攻擊力 32 變 50'], coin:[150,700,2400], need:[{orei:4},{orei:8,dust:6},{silver:12,crystal:8}], icon:['sword1','sword2','sword3']},
+  {id:'rod',   at:0, name:['玻璃釣竿','星光釣竿'], note:['魚更快上鉤，也有更多時間拉竿','更容易釣到大魚和黃金鯉魚'], coin:[180,1000], need:[{wood:6,wing:3},{silver:5,dust:4}], icon:['i_rod1','i_rod2']},
+  {id:'sickle',at:1, name:['銅鐮刀','水晶鐮刀'], note:['一次收成 3 格','一次收成 9 格'], coin:[300,1200], need:[{orei:6,wood:4},{silver:6,crystal:2}], icon:['i_sickle1','i_sickle2']},
+  {id:'pot',   at:1, name:['大鍋子'], note:['一次可以煮 8 份'], coin:[500], need:[{orei:8,silver:2}], icon:['i_pot']},
+  {id:'wand',  at:1, name:['見習魔杖','水晶魔杖','星光魔杖'], note:['學會火焰魔法，按 Z 施放','學會冰霜魔法，能凍住怪物','學會閃電魔法，一次打三隻'], coin:[300,900,2200], need:[{wood:5,dust:3},{dust:6,silver:4},{silver:8,crystal:6}], icon:['wand1','wand2','wand3']},
+  {id:'bag',   at:0, name:['大背包','登山背包','探險家背包'],   note:['可以裝 20 件','可以裝 30 件','可以裝 45 件'],         coin:[120,500,1600], need:[{wing:4},{wing:8},{silver:8,crystal:4}], icon:['i_bag','i_bag','i_bag']},
+  {id:'field', at:1, name:['擴建農田'],            note:['24 格變 40 格'],                       coin:[300],     need:[{wood:10}], icon:['i_hoe']},
+  {id:'water', at:2, name:['灑水系統'],            note:['作物自動澆水'],                        coin:[1800],    need:[{orei:8,dust:6}], icon:['i_can']},
 ];
 // 村莊重建：需要農場的金幣，也需要冒險的素材
 const PROJECTS = [
-  {id:'inn',   name:'旅館',     sprite:'house1', coin:200, need:{wood:15},         perk:'客人變多，每天有一碗免費熱湯'},
-  {id:'smith', name:'冒險公會', sprite:'house2', coin:350, need:{orei:12, wing:8}, perk:'攻擊力 +5，每天有懸賞任務'},
-  {id:'lib',   name:'圖書館',   sprite:'house3', coin:500, need:{wood:20, dust:10}, perk:'作物長得更快，可以查圖鑑'},
+  {id:'inn',   name:'旅館',     sprite:'house1', coin:600, need:{wood:15},         perk:'客人變多，每天有一碗免費熱湯'},
+  {id:'smith', name:'冒險公會', sprite:'house2', coin:1200, need:{orei:12, wing:8}, perk:'攻擊力 +5，每天有懸賞任務'},
+  {id:'lib',   name:'圖書館',   sprite:'house3', coin:2000, need:{wood:20, dust:10}, perk:'作物長得更快，可以查圖鑑'},
 ];
 const ENEMIES = {
   // ai：dash 衝撞、fly 飛行、chase 慢慢追、shoot 丟糖果、boss 頭目
@@ -172,13 +176,14 @@ const QUESTS = [
   {t:'完成公布欄上的委託', k:'order', n:1, at:'board'},
   {t:'開一間自己的小店', k:'shoplv', n:2, at:'stall'},
   {t:'站櫃台幫客人結帳', k:'serve', n:3, at:'stall'},
-  {t:'從鄰居小路往西走，到賽馬場養一匹馬', k:'horse', n:1, at:'derby'},
-  {t:'到賽馬場跑完一場比賽或練習', k:'race', n:1, at:'derby'},
+  {t:'從賽馬場再往西走，到海邊釣一次魚', k:'sea', n:1, at:'beach'},
   {t:'到工坊打造一把魔杖', k:'wand', n:1, at:'work'},
   {t:'打敗礦坑第 5 層的守衛', k:'boss', n:1, at:'mine'},
   {t:'在農場種一棵果樹', k:'tree', n:1, at:'tree'},
   {t:'幫店裡添一樣裝潢', k:'decor', n:1, at:'stall'},
   {t:'走到森林最東邊，開始爬雲頂山', k:'mount', n:1, at:'mount'},
+  {t:'從鄰居小路往西走，到賽馬場養一匹馬', k:'horse', n:1, at:'derby'},
+  {t:'到賽馬場跑完一場比賽或練習', k:'race', n:1, at:'derby'},
   {t:'重建第一棟建築', k:'build', n:1, at:'inn'},
   {t:'重建全部三棟建築', k:'build', n:3, at:'smith'},
   {t:'成為鎮上大店', k:'shoplv', n:3, at:'stall'},
