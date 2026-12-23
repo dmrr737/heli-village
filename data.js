@@ -132,6 +132,7 @@ const QUESTS = [
   {t:'到農場的池塘釣一條魚', k:'fish', n:1, at:'fish'},
   {t:'到森林撿木材、採果子', k:'gather', n:4, at:'forest'},
   {t:'在森林打敗怪物', k:'kill', n:3, at:'forest'},
+  {t:'在農場按「布置」，擺一樣東西', k:'place', n:1, at:'deco'},
   {t:'升級成大攤位', k:'shoplv', n:1, at:'stall'},
   {t:'回家用爐子煮一道料理', k:'cook', n:1, at:'home'},
   {t:'到工坊升級一樣工具', k:'tool', n:1, at:'work'},

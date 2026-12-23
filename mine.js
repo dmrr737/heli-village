@@ -18,7 +18,7 @@ function paintSeason(){
       const green=isTree?(g>r+6&&g>b-46):(g>r+14&&g>b+14); if(!green) continue;
       const l=clamp(((r*.3+g*.6+b*.1)-(isTree?52:110))/(isTree?140:70),0,1); for(let j=0;j<3;j++) p[i+j]=ramp[0][j]+(ramp[1][j]-ramp[0][j])*l; }
     x.putImageData(d,a[0],a[1]); }
-  buildFarm(); buildTown(); buildForest(); refreshVillage();
+  buildFarm(); buildTown(); buildForest(); refreshVillage(); refreshDeco();
 }
 function drawWeather(W,H){
   const s=season(), X=cam.x, Y=cam.y, wrap=(v,m)=>((v%m)+m)%m;

@@ -101,10 +101,11 @@ const gDef=g=>GOALS.find(d=>d.k==g.k), gNow=g=>g.done?g.n:clamp((S.stat[g.k]||0)
 const W_NAME={f:'農場',s:'商店',a:'冒險'};
 function rollGoals(){ if(!S.stat.sleep&&S.day<2) return; const old=S.goals||[]; S.goals=['f','s','a'].map(w=>{ const o=old.find(g=>gDef(g)?.w==w); if(o&&!o.done) return o; const l=GOALS.filter(d=>d.w==w&&d.ok()&&d.k!=o?.k), d=pick(l.length?l:GOALS.filter(d=>d.w==w)); return {k:d.k,n:d.n[Math.min(d.n.length-1,Math.floor(S.day/6))],b:S.stat[d.k]||0,done:0}; }); }
 // 印章：一輩子的紀錄，一階一階往上
-const ACH=[['harvest','收成','i_radish',[10,50,150,400]],['sold','賣出','i_coin',[10,60,200,600]],['kill','打怪','sword1',[10,40,120,300]],['gather','採集','i_wood',[10,50,150,400]],['fish','釣魚','i_fishS',[1,10,30,80]],['cook','料理','i_soup',[1,10,40,100]],['order','委託','board',[1,8,25,60]],['mine','探險','ladder',[1,10,30,80]],['gift','送禮','i_berry',[1,8,25,60]]];
+const ACH=[['harvest','收成','i_radish',[10,50,150,400]],['sold','賣出','i_coin',[10,60,200,600]],['kill','打怪','sword1',[10,40,120,300]],['gather','採集','i_wood',[10,50,150,400]],['fish','釣魚','i_fishS',[1,10,30,80]],['cook','料理','i_soup',[1,10,40,100]],['furn','布置','i_wood',[1,10,30,80]],['order','委託','board',[1,8,25,60]],['mine','探險','ladder',[1,10,30,80]],['gift','送禮','i_berry',[1,8,25,60]]];
 const TIER=['','銅','銀','金','彩虹'];
 function checkJoy(){ // 只有負責時間的那台會發獎勵
   if(!started) return;
+  if(!S.fset){ S.fset=1; for(const k in STARTER) S.furn[k]=(S.furn[k]||0)+STARTER[k]; } // 新手布置組
   let all=S.goals?.length&&S.goals.every(g=>g.done);
   for(const g of S.goals||[]) if(!g.done&&gDef(g)&&gNow(g)>=g.n){ g.done=1; S.coins+=10; glowUp(1); goalCheer(g); }
   if(!all&&S.goals?.length&&S.goals.every(g=>g.done)){ glowUp(2); cheer({big:1,tag:'今天的小目標全部完成！',icon:gl(4),title:'微光 +2',sub:'明天早上會有新的小目標'}); }
