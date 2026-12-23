@@ -1,0 +1,162 @@
+// ===== 遊戲數值：想調整難度或價格，改這個檔案就好 =====
+const DAY_SECONDS = 270;          // 一個遊戲日的秒數（4 分半）
+const START_COINS = 100;
+
+// base = 市場行情；kind 用來分類
+const ITEMS = {
+  radish:  {name:'櫻桃蘿蔔', base:15, kind:'crop'},
+  carrot:  {name:'紅蘿蔔',   base:28, kind:'crop'},
+  corn:    {name:'玉米',     base:45, kind:'crop'},
+  pumpkin: {name:'南瓜',     base:90, kind:'crop'},
+  strawberry:{name:'草莓',   base:22, kind:'crop'},
+  tomato:  {name:'番茄',     base:30, kind:'crop'},
+  yam:     {name:'地瓜',     base:27, kind:'crop'},
+  cabbage: {name:'白菜',     base:62, kind:'crop'},
+  berry:   {name:'野莓',     base:8,  kind:'wild'},
+  mushroom:{name:'蘑菇',     base:10, kind:'wild'},
+  soup:    {name:'蘿蔔湯',   base:58, kind:'food', heal:40},
+  jam:     {name:'莓果醬',   base:52, kind:'food', heal:25},
+  pie:     {name:'南瓜派',   base:150,kind:'food', heal:100, buff:60},
+  apple:   {name:'蘋果',     base:34, kind:'fruit'},
+  peach:   {name:'水蜜桃',   base:42, kind:'fruit'},
+  orange:  {name:'橘子',     base:30, kind:'fruit'},
+  applepie:{name:'蘋果派',   base:150,kind:'food', heal:75},
+  egg:     {name:'雞蛋',     base:24, kind:'egg'},
+  fishS:   {name:'小溪魚',   base:16, kind:'fish'},
+  fishM:   {name:'大鱸魚',   base:38, kind:'fish'},
+  fishG:   {name:'黃金鯉魚', base:130,kind:'fish'},
+  grill:   {name:'烤魚',     base:36, kind:'food', heal:30},
+  omelet:  {name:'蛋包飯',   base:110,kind:'food', heal:60},
+  salad:   {name:'田園沙拉', base:96, kind:'food', heal:45},
+  cake:    {name:'草莓蛋糕', base:98, kind:'food', heal:50},
+  bento:   {name:'勇氣便當', base:92, kind:'food', heal:50, buff:90},
+  wood:    {name:'木材',     base:6,  kind:'mat'},
+  orei:    {name:'礦石',     base:14, kind:'mat'},
+  wing:    {name:'蝙蝠翅膀', base:16, kind:'mat'},
+  dust:    {name:'幽靈粉',   base:26, kind:'mat'},
+  silver:  {name:'銀礦',     base:32, kind:'mat'},
+  crystal: {name:'水晶',     base:60, kind:'mat'},
+  sugar:   {name:'糖',       base:4,  kind:'buy'},
+};
+// seed = 一包種子的行情；sec = 每個生長階段的秒數（共三階段，每階段都要澆水）
+// lv = 店面到第幾級才買得到種子（紅蘿蔔例外：收成 6 個後解鎖）
+const CROPS = {
+  radish:{seed:6, sec:14, lv:0}, carrot:{seed:12, sec:22, lv:1}, corn:{seed:20, sec:32, lv:1}, pumpkin:{seed:40, sec:45, lv:2},
+  // 季節限定：0 春 1 夏 2 秋 3 冬；again = 收成後會再長；n = 一次收幾個
+  strawberry:{seed:18, sec:20, lv:0, season:0, again:1}, tomato:{seed:26, sec:24, lv:0, season:1, again:1}, yam:{seed:22, sec:24, lv:0, season:2, n:2}, cabbage:{seed:26, sec:28, lv:0, season:3},
+};
+const CROP_KEYS = Object.keys(CROPS);
+const RECIPES = [
+  {out:'soup', need:{radish:2, mushroom:1}, note:'暖呼呼，回復 40 點體力', lv:0},
+  {out:'grill',need:{fishS:1, wood:1},      note:'香噴噴，回復 30 點體力', lv:0},
+  {out:'jam',  need:{berry:3, sugar:2},     note:'酸酸甜甜，回復 25 點體力', lv:1},
+  {out:'omelet',need:{egg:2, carrot:1},     note:'營養滿分，回復 60 點體力', lv:1},
+  // folk = 和這位鎮民變成好朋友（3 顆心）後學會
+  {out:'salad', need:{radish:1, carrot:1, egg:1}, note:'阿福伯的家傳菜，回復 45 點體力', folk:'fu'},
+  {out:'cake',  need:{berry:3, egg:1, sugar:1},  note:'小麥最愛的點心，回復 50 點體力', folk:'mai'},
+  {out:'bento', need:{fishM:1, radish:1},        note:'米亞的冒險秘方，回復 50 點，還會變強 90 秒', folk:'mia'},
+  {out:'applepie', need:{apple:2, egg:1, sugar:1}, note:'剛出爐，回復 75 點體力', lv:2},
+  {out:'pie',  need:{pumpkin:1, berry:2},   note:'體力全滿，還會變強 60 秒', lv:2},
+];
+const FOODS = ['jam','grill','soup','salad','cake','bento','omelet','applepie','pie'];  // 回復力由小到大
+// 雞舍
+const COOP = {coin:200, need:{wood:10}, hen:120, max:4, names:['小白','咕咕','花花','蛋蛋']};
+// 果樹：種下後 3 天長大，之後每天結 2 顆
+const ORCHARD = {apple:260, peach:320, orange:220}, TREE_DAYS = 3;
+// 店面裝潢：每一樣都讓客人來得更快
+const DECOR = [
+  {id:'rug', name:'大地毯', coin:180, icon:'f_rug'}, {id:'lantern', name:'紅燈籠', coin:260, icon:'lantern'}, {id:'flower', name:'花台', coin:360, icon:'t_fb'},
+  {id:'star', name:'金色招牌', coin:600, icon:'i_star'}, {id:'cat', name:'店貓', coin:900, icon:'cat'},
+];
+// 從路邊小攤一步步變成大店
+const SHOP = [
+  {name:'路邊小攤',   slots:2},
+  {name:'大攤位',     slots:4,  coin:150,  need:{wood:6},                  gain:['可以擺 4 樣商品','能決定賣便宜或賣貴一點','解鎖玉米種子和莓果醬']},
+  {name:'自己的小店', slots:6,  coin:500,  need:{wood:15, orei:6},         gain:['擁有自己的店面，客人會走進來逛','可以站櫃台幫客人結帳','解鎖南瓜種子和南瓜派']},
+  {name:'鎮上大店',   slots:10, coin:1200, need:{wood:20, wing:10, dust:8}, gain:['更大的店面和 10 個展示架','種子店提供大包裝特價','客人更多']},
+];
+const SWORDS = [{name:'石劍', atk:12},{name:'銅劍', atk:20},{name:'冰晶劍', atk:32},{name:'王者之劍', atk:50}];
+const BAGS = [12, 20, 30];
+// at = 店面到第幾級才出現在工坊
+const UPGRADES = [
+  {id:'hoe',   at:0, name:['銅鋤頭','水晶鋤頭'],   note:['一次翻 3 格土','一次翻 9 格土'],       coin:[80,300],  need:[{orei:2},{orei:6,wing:4}], icon:['hoe1','hoe2']},
+  {id:'can',   at:0, name:['銅澆水壺','水晶澆水壺'], note:['一次澆 3 格','一次澆 9 格'],         coin:[80,300],  need:[{orei:2},{orei:6,wing:4}], icon:['can1','can2']},
+  {id:'sword', at:0, name:['銅劍','冰晶劍','王者之劍'], note:['攻擊力 12 變 20','攻擊力 20 變 32','攻擊力 32 變 50'], coin:[120,350,1000], need:[{orei:4},{orei:8,dust:6},{silver:12,crystal:8}], icon:['sword1','sword2','sword3']},
+  {id:'bag',   at:0, name:['大背包','登山背包'],   note:['可以裝 20 件','可以裝 30 件'],         coin:[100,240], need:[{wing:4},{wing:8}], icon:['i_bag','i_bag']},
+  {id:'field', at:1, name:['擴建農田'],            note:['24 格變 40 格'],                       coin:[120],     need:[{wood:10}], icon:['i_hoe']},
+  {id:'water', at:2, name:['灑水系統'],            note:['作物自動澆水'],                        coin:[600],     need:[{orei:8,dust:6}], icon:['i_can']},
+];
+// 村莊重建：需要農場的金幣，也需要冒險的素材
+const PROJECTS = [
+  {id:'inn',   name:'旅館',     sprite:'house1', coin:200, need:{wood:15},         perk:'客人變多，每天有一碗免費熱湯'},
+  {id:'smith', name:'冒險公會', sprite:'house2', coin:350, need:{orei:12, wing:8}, perk:'攻擊力 +5，每天有懸賞任務'},
+  {id:'lib',   name:'圖書館',   sprite:'house3', coin:500, need:{wood:20, dust:10}, perk:'作物長得更快，可以查圖鑑'},
+];
+const ENEMIES = {
+  // ai：dash 衝撞、fly 飛行、chase 慢慢追、shoot 丟糖果、boss 頭目
+  mole: {name:'鼴鼠兵',   hp:30, dmg:8,  drop:'orei', r:11, xp:4, ai:'dash', sp:125},
+  bat:  {name:'小惡魔蝠', hp:22, dmg:6,  drop:'wing', r:10, xp:4, ai:'fly'},
+  ghost:{name:'幽靈',     hp:60, dmg:14, drop:'dust', r:9, xp:9, ai:'chase'},
+  knight:{name:'黃銅騎士', hp:80, dmg:13, drop:'silver', r:10, xp:12, ai:'dash', sp:135, sc:.62},
+  candy:{name:'糖果小鬼', hp:55, dmg:10, drop:'sugar', r:10, xp:10, ai:'shoot', sc:.66},
+  blade:{name:'紅刃武士', hp:120, dmg:17, drop:'silver', r:11, xp:18, ai:'dash', sp:170, sc:.64},
+  demon:{name:'水晶獸',   hp:150, dmg:18, drop:'crystal', r:12, xp:24, ai:'dash', sp:150, sc:.68},
+  boss1:{name:'糖果機械王', hp:440, dmg:18, drop:'crystal', r:22, xp:80, ai:'boss', sc:.9},
+  boss2:{name:'地鼠大王',  hp:1000, dmg:24, drop:'crystal', r:24, xp:160, ai:'boss', sc:.95},
+};
+const NODES = {
+  mushroom:{hits:1, item:'mushroom', n:1}, berrybush:{hits:1, item:'berry', n:2},
+  log:{hits:2, item:'wood', n:2}, ore:{hits:3, item:'orei', n:1},
+  n_rock:{hits:2, item:'orei', n:1, odds:.35}, n_silver:{hits:3, item:'silver', n:1}, n_crystal:{hits:4, item:'crystal', n:1},
+};
+const VILLAGERS = ['阿福伯','小麥','米亞','鐵匠大熊','郵差小藍','麵包師傅'];
+// 村民：c = 外觀編號；村莊裡走動的人每天可以聊天
+const FOLK = {
+  fu:  {name:'阿福伯', c:13, map:'farm', x:222, y:262, d:2, route:[[0,222,262],[.3,222,182],[.55,250,158],[.8,222,262]], like:['carrot','yam','cabbage','egg','soup'], say:['作物頭上有水滴，就是口渴了。','按住空白鍵邊走邊澆，比較省力喔。','睡一覺起來，澆過水的作物會長大一截。','蘿蔔拔起來的那一刻，最開心了！']},
+  mai: {name:'小麥', c:5, map:'town', x:412, y:236, d:3, route:[[0,412,236],[.3,330,246],[.55,226,250],[.85,412,236]], like:['strawberry','berry','jam','pie','tomato'], say:['我最喜歡逛你的攤位了。','今天大家好像特別想買{hot}呢。','等你開了店，我要當第一個客人！','聽說有人從路邊攤做到鎮上最大的店。']},
+  mia: {name:'米亞', c:0, map:'town', x:500, y:172, d:0, route:[[0,500,172],[.35,330,156],[.65,110,166],[.88,500,172]], like:['fishM','fishS','grill','silver','crystal'], say:['森林入口的鼴鼠會先抖一下，再衝過來。','紫色的蝙蝠撞到人就會飛走。','森林越深處，寶物越稀有。','背包滿了就先回來吧，別逞強。']},
+};
+const KEEPERS = { shop:{name:'小綠',c:4}, work:{name:'鐵匠大熊',c:3}, inn:{name:'老闆娘',c:9}, smith:{name:'隊長',c:8}, lib:{name:'館長',c:14} };
+// at = 目標地點，畫面上會有箭頭帶路
+const QUESTS = [
+  {t:'清理農田裡的雜草和石頭', k:'clear', n:3, at:'field'},
+  {t:'用鋤頭翻土', k:'till', n:3, at:'field'},
+  {t:'撒下蘿蔔種子', k:'plant', n:3, at:'field'},
+  {t:'幫種子澆水', k:'water', n:3, at:'field'},
+  {t:'作物口渴就澆水，長大後拔起來', k:'harvest', n:3, at:'field'},
+  {t:'把蘿蔔擺上攤位', k:'shelf', n:1, at:'stall'},
+  {t:'等客人來買東西', k:'sold', n:3, at:'stall'},
+  {t:'回家上床睡覺，結束這一天', k:'sleep', n:1, at:'home'},
+  {t:'看看家門口的信箱', k:'mail', n:1, at:'mail'},
+  {t:'把微光送給小鎮的合力樹', k:'pour', n:1, at:'vtree'},
+  {t:'到農場的池塘釣一條魚', k:'fish', n:1, at:'fish'},
+  {t:'到森林撿木材、採果子', k:'gather', n:4, at:'forest'},
+  {t:'在森林打敗怪物', k:'kill', n:3, at:'forest'},
+  {t:'升級成大攤位', k:'shoplv', n:1, at:'stall'},
+  {t:'回家用爐子煮一道料理', k:'cook', n:1, at:'home'},
+  {t:'到工坊升級一樣工具', k:'tool', n:1, at:'work'},
+  {t:'送禮物給小鎮的小麥', k:'gift', n:1, at:'mai'},
+  {t:'走進森林裡的礦坑', k:'mine', n:1, at:'mine'},
+  {t:'在農場蓋一間雞舍', k:'coop', n:1, at:'coop'},
+  {t:'撿起雞舍裡的雞蛋', k:'egg', n:2, at:'coop'},
+  {t:'完成公布欄上的委託', k:'order', n:1, at:'board'},
+  {t:'開一間自己的小店', k:'shoplv', n:2, at:'stall'},
+  {t:'站櫃台幫客人結帳', k:'serve', n:3, at:'stall'},
+  {t:'打敗礦坑第 5 層的守衛', k:'boss', n:1, at:'mine'},
+  {t:'在農場種一棵果樹', k:'tree', n:1, at:'tree'},
+  {t:'幫店裡添一樣裝潢', k:'decor', n:1, at:'stall'},
+  {t:'重建第一棟建築', k:'build', n:1, at:'inn'},
+  {t:'重建全部三棟建築', k:'build', n:3, at:'smith'},
+  {t:'成為鎮上大店', k:'shoplv', n:3, at:'stall'},
+  {t:'挑戰礦坑第 10 層的地鼠大王', k:'king', n:1, at:'mine'},
+];
+// 信箱：第幾天收到什麼信
+const LETTERS = [
+  {from:'爺爺', text:'這塊田就交給你了。雜草多了點，慢慢來，土地不會虧待認真的人。'},
+  {from:'小麥', text:'歡迎搬來！沿著農場右邊的路走，就會到小鎮。我常在攤位附近，來找我聊天吧。', gift:['seed','radish',3]},
+  {from:'米亞', text:'小鎮再往東走就是森林。第一次去別走太深，記得帶點吃的。', gift:['item','soup',1]},
+  {from:'小綠', text:'聽說你的蘿蔔很受歡迎！攤位做大一點，我就多進幾種種子給你。', gift:['seed','carrot',3]},
+  {from:'鐵匠大熊', text:'鋤頭鈍了吧？帶幾塊礦石來工坊，我幫你換把好的。', gift:['item','orei',2]},
+  {from:'爺爺', text:'池塘裡有一條金色的鯉魚，我釣了三十年只見過兩次。你運氣好的話，說不定會遇到。'},
+  {from:'全體鎮民', text:'自從你來了，小鎮越來越熱鬧。謝謝你！', gift:['item','jam',1]},
+];
