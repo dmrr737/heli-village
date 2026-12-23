@@ -3,7 +3,7 @@ const MW=30, MH=122, TRAIL={x:49.5*T,y:19*T+10};
 const bandY=i=>111-(i-1)*8, inset=y=>2+Math.floor(clamp((119-y)/119,0,1)*6);
 const MZONES=[['山腳草坡','空氣很清新'],['岩壁小徑','小心會走路的石頭'],['風之谷','起風時，躲到大石頭旁邊'],['雪線','很冷，喝碗熱湯再走'],['山頂','雲都在腳下了']];
 const zoneAt=y=>{ const r=y/T; return r>=bandY(3)?0:r>=bandY(6)?1:r>=bandY(9)?2:r>=bandY(12)?3:4; };
-const GATES=[{i:3,s:'g_wood',t:'斷掉的木橋',need:{wood:12},coin:200,done:'木橋修好了！'},{i:6,s:'g_rock',t:'落石擋路',need:{orei:10,wing:4},coin:400,done:'落石清開了！'},{i:9,s:'g_ice',t:'厚厚的冰牆',need:{dust:5,wood:5},coin:0,fire:1,done:'冰牆融化了！'},{i:12,s:'g_cloud',t:'通往山頂的雲',need:{iceflower:3,crystal:3},coin:0,done:'雲變得踩得住了！'}];
+const GATES=[{i:3,s:'g_wood',t:'斷掉的木橋',need:{wood:12},coin:500,done:'木橋修好了！'},{i:6,s:'g_rock',t:'落石擋路',need:{orei:10,wing:4},coin:1000,done:'落石清開了！'},{i:9,s:'g_ice',t:'厚厚的冰牆',need:{dust:5,wood:5},coin:0,fire:1,done:'冰牆融化了！'},{i:12,s:'g_cloud',t:'通往山頂的雲',need:{iceflower:3,crystal:3},coin:0,done:'雲變得踩得住了！'}];
 const stairX=i=>i%2?MW-inset(bandY(i)+3)-4:inset(bandY(i)+3)+2;
 const CAMPS=[{y:118,x:15,n:'登山口'},...GATES.map(g=>({y:bandY(g.i)-3,x:15,n:['岩壁營地','風谷營地','雪線營地','山頂營地'][GATES.indexOf(g)]}))];
 const CHESTS=[2,5,8,11].map(i=>({x:i%2?12:18,y:bandY(i)-4}));
