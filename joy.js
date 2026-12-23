@@ -43,7 +43,7 @@ function drawScreenFx(){
 const cheers=[]; let cheerT=0;
 function cheer(o){ if(!started||ended) return; if(cheers.length>4) cheers.splice(cheers.findIndex(c=>!c.big)>0?cheers.findIndex(c=>!c.big):1,1); cheers.push(o); }
 function cheerStep(dt){ const e=$('cheer'); if(cheerT>0){ cheerT-=dt; if(cheerT<=0) e.classList.remove('on'); return; } if(cheerT>-.18){ cheerT-=dt; return; }
-  if(!cheers.length||fade||['title','end','who','wait','goals','vtree','book','talk'].includes(panel)) return; const c=cheers.shift(); cheerT=c.big?2.6:1.7;
+  if(!cheers.length||fade||['title','end','who','wait','cooking','cooked','goals','vtree','book','talk'].includes(panel)) return; const c=cheers.shift(); cheerT=c.big?2.6:1.7;
   e.className=c.big?'gala':''; e.innerHTML=`${c.icon||''}<div><small>${c.tag||''}</small><b>${c.title}</b>${c.sub?`<span>${c.sub}</span>`:''}</div>`; paintTrees(e); void e.offsetWidth; e.classList.add('on'); if(c.big) confetti(); sfx(c.big?'grand':'find'); }
 
 // ---- 錢包數字滾動
@@ -54,6 +54,7 @@ function coinTick(dt){ if(shown===null||!started) shown=S.coins; const d=S.coins
 const NOTES={radish:'圓滾滾，拔起來會「啵」一聲。',carrot:'兔子不在家，正好多種一點。',corn:'一排一排，數到一半就忘記數到哪了。',pumpkin:'比你的頭還大，抱起來很有成就感。',strawberry:'紅得剛剛好，忍住先不要吃。',tomato:'是水果還是蔬菜？反正很好吃。',yam:'挖一條，出來兩條！',cabbage:'冬天的菜，越冷越甜。',
 berry:'森林請客，不用錢。',mushroom:'撐著小傘，在等雨停。',soup:'喝一口，手就暖了。',jam:'莓果住進玻璃罐了。',pie:'整個村子都聞得到。',apple:'搖一搖就掉下來，小心頭。',peach:'毛茸茸的，會害羞。',orange:'剝開來，剛好一人一半。',applepie:'等它放涼，是最難的一步。',egg:'還溫溫的，輕輕拿。',
 fishS:'小小的，精神很好。',fishM:'剛剛差點被牠拉下水。',fishG:'閃到眼睛睜不開！',grill:'外酥內嫩，香味飄過池塘。',omelet:'蛋皮要一次翻過去，深呼吸。',salad:'三種顏色，吃起來喀滋喀滋。',cake:'最上面那顆草莓要留給誰？',bento:'打開蓋子，勇氣就來了。',wood:'蓋房子、烤魚都靠它。',orei:'看起來像石頭，其實很厲害。',wing:'輕飄飄的，沒風也想飛。',dust:'撒一點，影子好像在笑。',silver:'擦一擦就會發亮。',crystal:'對著它看，世界變成八個。',sugar:'甜味的好幫手。',
+friedmush:'表面焦焦的，咬下去會噴汁。',cornsoup:'濃到湯匙可以站起來。',roastyam:'剝開的那一刻，全世界都暖了。',tomatofish:'魚說：這個澡泡得真舒服。',cabbageroll:'一口一個，停不下來。',fruitplate:'誰都不想先拿最漂亮的那一顆。',orangetea:'喝完指尖麻麻的，好像能放電。',crystaljelly:'對著光看，裡面有一顆小小的心。',ghostmochi:'咬一口，自己的影子就變淡了。',skewer:'握在手上，就覺得充滿力氣。',goldsoup:'整鍋都在發光，捨不得喝。',feast:'鍋蓋打開的瞬間，全村都來了。',stir:'冰箱裡有什麼就炒什麼。',fishstew:'大海的味道，雖然是池塘的魚。',sweets:'三球剛剛好，掉一球會哭。',goo:'它剛剛是不是動了一下？',rocky:'牙齒說：不要。（只有遊戲裡能吃喔）',twig:'有森林的味道……因為就是森林。',wingy:'吃完感覺肩膀癢癢的。',
 mole:'衝過來之前，會先抖一下。',bat:'咬一口就跑，膽子其實很小。',ghost:'穿過樹，也穿過你的背包。',knight:'盔甲很亮，但轉彎很慢。',candy:'丟出來的糖果不能吃。',blade:'蓄力很短，看準了再翻滾。',demon:'全身都是水晶，打起來叮叮響。',boss1:'齒輪裡卡了好多糖果。',boss2:'地底下的王，頭盔從不拿下來。'};
 const mobPic=(k,w=44)=>{ const a=ATLAS[k], g=k=='ghost', s=Math.min(w/(g?16:a[2]),w/a[3]); return `<i class="ic" style="width:${(g?16:a[2])*s}px;height:${a[3]*s}px;background-position:-${(a[0]+(g?384:0))*s}px -${a[1]*s}px;background-size:${raw.naturalWidth*s}px ${raw.naturalHeight*s}px"></i>`; };
 function found(k){ const m=k.startsWith('m_'), id=m?k.slice(2):k; cheer({tag:m?'第一次打倒':'新發現！',icon:m?mobPic(id):ic('i_'+id,3),title:(m?ENEMIES:ITEMS)[id].name,sub:NOTES[id]||''}); }

@@ -228,9 +228,9 @@ const YARD={x0:15*T,x1:27*T,y0:10*T+8,y1:12*T+6}, HENS=[0,1,2,3].map(i=>({x:(17+
 function updateHens(dt){ for(const h of HENS){ if((h.tm-=dt)<0){ h.tm=rand(1,3.2); const g=Math.random(); h.peck=g<.45; h.vx=g>.6?rand(-17,17):0; h.vy=g>.6?rand(-9,9):0; if(h.vx) h.f=Math.sign(h.vx); } h.x=clamp(h.x+h.vx*dt,YARD.x0,YARD.x1); h.y=clamp(h.y+h.vy*dt,YARD.y0,YARD.y1); } }
 // 高高舉起剛得到的東西
 function liftUp(k,n=1){ P.act={k:'lift',i:-1,t:0,d:.85,hit:9,list:[]}; P.hold=k; addItem(k,n,0); sfx('lift'); float(S.map,S.x,S.y-48,`${ITEMS[k].name} +${n}`,'#fff3a8'); hud(); }
-function cast(){ const cxp=(POND.x+POND.w/2)*T, cyp=(POND.y+POND.h/2)*T, dx=cxp-S.x, dy=cyp-S.y; P.dir=Math.abs(dx)*.6>Math.abs(dy)?(dx>0?0:2):(dy>0?3:1); const v=DV[P.dir]; P.fish={t:0,bite:rand(1.5,3.6)*(S.rain?.6:1),x:clamp(S.x+v[0]*44,(POND.x+.8)*T,(POND.x+POND.w-.8)*T),y:clamp(S.y+v[1]*40,(POND.y+1.1)*T,(POND.y+POND.h-.8)*T)}; sfx('swing'); }
+function cast(){ const cxp=(POND.x+POND.w/2)*T, cyp=(POND.y+POND.h/2)*T, dx=cxp-S.x, dy=cyp-S.y; P.dir=Math.abs(dx)*.6>Math.abs(dy)?(dx>0?0:2):(dy>0?3:1); const v=DV[P.dir]; P.fish={t:0,bite:rand(1.5,3.6)*(S.rain?.6:1)*(fxOn('fish')?.5:1),x:clamp(S.x+v[0]*44,(POND.x+.8)*T,(POND.x+POND.w-.8)*T),y:clamp(S.y+v[1]*40,(POND.y+1.1)*T,(POND.y+POND.h-.8)*T)}; sfx('swing'); }
 const biting=()=>P.fish&&P.fish.t>P.fish.bite;
-function reel(){ const f=P.fish; if(f.t<.4) return; P.fish=null; if(f.t>f.bite){ burst(f.x,f.y,'#bfe8ff',14); const r=Math.random(); bump('fish'); liftUp(r<.62?'fishS':r<.94?'fishM':'fishG'); if(r>=.94) toast('哇！是傳說中的黃金鯉魚！'); } else toast('太早拉了，等浮標沉下去再拉'); }
+function reel(){ const f=P.fish; if(f.t<.4) return; P.fish=null; if(f.t>f.bite){ burst(f.x,f.y,'#bfe8ff',14); const r=fxOn('fish')?.35+Math.random()*.65:Math.random(), gold=fxOn('fish')?.88:.94; bump('fish'); liftUp(r<.62?'fishS':r<gold?'fishM':'fishG'); if(r>=gold) toast('哇！是傳說中的黃金鯉魚！'); } else toast('太早拉了，等浮標沉下去再拉'); }
 function updateFish(dt,moving){ const f=P.fish; if(!f) return; const w=f.t; f.t+=dt; if(w<=f.bite&&f.t>f.bite){ sfx('bell'); burst(f.x,f.y,'#bfe8ff',8); } if(f.t>f.bite+1){ P.fish=null; toast('魚跑掉了，再試一次'); } else if(moving) P.fish=null; }
 function nearSpot(){ let b=null,bd=1e9; for(const s of (S.map=='farm'?farmSpots():S.map=='town'?townSpots():S.map=='lane'||S.map=='nbh'||S.map=='forest'?maps[S.map].spots.concat(folkSpots()):maps[S.map].spots).concat(decoSpots())){ const d=dist(s,S); if(d<(s.r||22)&&d<bd){b=s;bd=d;} } return b; }
 
@@ -243,8 +243,8 @@ function workHit(A){
   else if(A.k=='water') each((p,x,y,j,q)=>{ p.w=1; burst(x,y+2,'#bfe8ff',5); ringFx(x,y+3,'#bfe8ff',11); sfx('water',q/2); });
   else if(A.k=='plant') each((p,x,y,j,q)=>{ S.seeds[S.sel]--; p.c=S.sel; p.s=0; p.g=0; p.p=0; p.w=S.up.water?1:0; sfx('plant',q); });
   else if(A.k=='clear') each((p,x,y,j,q)=>{ const d=p.deb; p.deb=null; burst(x,y,d=='rock'?'#b8b2c0':d=='twig'?'#a8693a':'#7fbf4c',12); sfx(d=='rock'?'hit':'pull',q); if(d=='twig') dropFx('wood',x,y); if(d=='twig'){ addItem('wood',1,0); float('farm',x,y-10,'+1 木材','#fff3a8'); } });
-  else if(A.k=='harvest'){ const p=S.plots[A.i], [x,y]=plotXY(A.i), k=p.c, big=p.s, n=CROPS[k].n||1, q=chain('harvest'); p.s=0; P.hold=k; P.stop=calm?0:.04; if(big){ addItem(k,2,S.cost['seed_'+k]||0); glowUp(1,S.x,S.y-60); cheer({tag:'閃亮大作物！',icon:ic('i_'+k,4),title:`特大號${ITEMS[k].name}`,sub:'多收 2 個，微光 +1'}); } burst(x,y,'#8a5a2c',12); sfx('pull'); addItem(k,1,S.cost['seed_'+k]||0); const C=CROPS[k]; if(C.n) addItem(k,C.n-1,S.cost['seed_'+k]||0); if(C.again){ p.g=2;p.p=0;p.w=0; } else { p.c=null;p.g=0;p.w=0;p.p=0; } me().crops++;
-    later(.18,()=>{ sfx('lift',pitch(q)/2); praise('harvest',q,S.x,S.y-58); ringFx(S.x,S.y-36,'#ffe48a',big?48:22); float('farm',S.x,S.y-46,ITEMS[k].name+' +'+(n+(big?2:0)),'#fff3a8'); for(let n=0;n<8;n++) parts.push({x:S.x,y:S.y-36,vx:Math.cos(n*.785)*55,vy:Math.sin(n*.785)*55,t:.4,col:'#ffe48a',g:0}); }); bump('harvest'); }
+  else if(A.k=='harvest'){ const p=S.plots[A.i], [x,y]=plotXY(A.i), k=p.c, big=p.s, n=CROPS[k].n||1, q=chain('harvest'); p.s=0; const lk=fxOn('harvest')&&Math.random()<.4?1:0; if(lk) addItem(k,1,S.cost['seed_'+k]||0); P.hold=k; P.stop=calm?0:.04; if(big){ addItem(k,2,S.cost['seed_'+k]||0); glowUp(1,S.x,S.y-60); cheer({tag:'閃亮大作物！',icon:ic('i_'+k,4),title:`特大號${ITEMS[k].name}`,sub:'多收 2 個，微光 +1'}); } burst(x,y,'#8a5a2c',12); sfx('pull'); addItem(k,1,S.cost['seed_'+k]||0); const C=CROPS[k]; if(C.n) addItem(k,C.n-1,S.cost['seed_'+k]||0); if(C.again){ p.g=2;p.p=0;p.w=0; } else { p.c=null;p.g=0;p.w=0;p.p=0; } me().crops++;
+    later(.18,()=>{ sfx('lift',pitch(q)/2); praise('harvest',q,S.x,S.y-58); ringFx(S.x,S.y-36,'#ffe48a',big?48:22); float('farm',S.x,S.y-46,ITEMS[k].name+' +'+(n+(big?2:0)+lk)+(lk?'　幸運！':''),'#fff3a8'); for(let n=0;n<8;n++) parts.push({x:S.x,y:S.y-36,vx:Math.cos(n*.785)*55,vy:Math.sin(n*.785)*55,t:.4,col:'#ffe48a',g:0}); }); bump('harvest'); }
   hud();
 }
 function updateWork(dt){
@@ -284,13 +284,13 @@ function act(fresh){
     break;
   }
 }
-function hurtEnemy(e,mul=1){
-  const a=Math.round(atk()*mul); e.hp-=a; e.hit=.18; const d=Math.max(1,dist(e,S)); const kb=ENEMIES[e.k].ai=='boss'?12:150; e.kx=(e.x-S.x)/d*kb; e.ky=(e.y-S.y)/d*kb;
-  float(S.map,e.x,e.y-22,'-'+a+(mul>1?'！':''),mul>1?'#ffe48a':'#fff'); sfx('hit',mul>1?-4:0); e.sq=.16; P.stop=calm?0:e.hp<=0?.08:mul>1?.06:.035; P.shake=mul>1?.14:.08; burst(e.x,e.y-10,mul>1?'#ffe48a':'#fff',mul>1?9:4);
+function hurtEnemy(e,mul=1,o={}){ if(e.hp<=0||!enemies.includes(e)) return; const ice=!o.dmg&&e.fz>0; if(ice){ e.fz=0; mul*=1.6; burst(e.x,e.y-12,'#dff4ff',14); ringFx(e.x,e.y-8,'#dff4ff',30); }
+  const a=Math.max(1,Math.round((o.dmg||atk())*mul)); e.hp-=a; e.hit=.18; const d=Math.max(1,dist(e,S)); const kb=ENEMIES[e.k].ai=='boss'?12:o.kb??150; e.kx=(e.x-S.x)/d*kb; e.ky=(e.y-S.y)/d*kb;
+  float(S.map,e.x,e.y-22,(ice?'碎冰 ':o.tag?o.tag+' ':'')+'-'+a+(mul>1?'！':''),o.col||(mul>1?'#ffe48a':'#fff')); sfx('hit',mul>1?-4:0); e.sq=.16; P.stop=calm||o.soft&&e.hp>0?0:e.hp<=0?.08:mul>1?.06:.035; P.shake=mul>1?.14:.08; burst(e.x,e.y-10,mul>1?'#ffe48a':'#fff',mul>1?9:4);
   if(e.hp<=0){ enemies.splice(enemies.indexOf(e),1); burst(e.x,e.y-6,e.k=='ghost'?'#e8e0f4':'#ffb45c',14); takeBag(ENEMIES[e.k].drop, (e.k=='ghost'||Math.random()<.3?2:1)+(S.ring=='luck'&&Math.random()<.6?1:0),e); ringFx(e.x,e.y-10,'#fff',30); { const n=chain('kill',5); sfx('down',pitch(n)); praise('kill',n,S.x,S.y-46); } see('m_'+e.k); gainXp(ENEMIES[e.k].xp); if(ENEMIES[e.k].ai=='boss') bossDown(e); me().kills++; S.today.k[e.k]=(S.today.k[e.k]||0)+1; bump('kill'); }
 }
 function hurtMe(n){
-  if(P.inv>0||P.roll) return; S.hp-=n; P.inv=.9; P.stop=calm?0:.05; P.shake=.18; sfx('ouch'); float(S.map,S.x,S.y-26,'-'+n,'#ff8a78');
+  if(P.inv>0||P.roll) return; if(fxOn('guard')) n=Math.max(1,Math.round(n*.5)); S.hp-=n; P.inv=.9; P.stop=calm?0:.05; P.shake=.18; sfx('ouch'); float(S.map,S.x,S.y-26,'-'+n,'#ff8a78');
   if(S.hp<=0){ let lost=0; for(const k in S.bag){ const l=Math.ceil(S.bag[k]/2); S.bag[k]-=l; lost+=l; if(!S.bag[k]) delete S.bag[k]; }
     S.map='home'; enemies=forestE; shots=[]; S.x=140; S.y=72; P.dir=3; S.hp=50; emptyBag(); toast(lost?`體力用完，被村民背回家，掉了 ${lost} 件物品`:'體力用完，被村民背回家了'); }
   hud();
@@ -301,8 +301,7 @@ function eat(){
   if(!have.length){ toast('沒有料理了，回家煮一些'); return; }
   if(S.hp>=mx && !have.some(k=>ITEMS[k].buff)){ toast('體力已滿'); return; }
   const k = S.hp>=mx ? have.find(k=>ITEMS[k].buff) : have.find(k=>ITEMS[k].heal>=want)||have[have.length-1];
-  S.inv[k]--; S.hp=Math.min(mx,S.hp+ITEMS[k].heal); if(ITEMS[k].buff) P.buff=ITEMS[k].buff;
-  float(S.map,S.x,S.y-26,`吃了${ITEMS[k].name}`,'#b8ffb0'); sfx('get'); hud();
+  eatOne(k);
 }
 
 // ---- 每一格更新
@@ -314,7 +313,7 @@ function updatePlayer(dt){
   if(P.moving){
     if(l>1){x/=l;y/=l;}
     if(P.swing<=0) P.dir=Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?3:1);
-    const sp=(wild()?84:94)*(S.ring=='wind'?1.2:1); move(maps[S.map],S,x*sp*dt,y*sp*dt); P.walk+=dt*10;
+    const sp=(wild()?84:94)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(P.odd?.k=='rocky'?.8:1); move(maps[S.map],S,x*sp*dt,y*sp*dt); P.walk+=dt*10;
   }
   for(const k of ['swing','inv','buff','shake','comboT','rollCd']) if(P[k]>0) P[k]-=dt;
   if(wild()&&P.swing<=0&&P.buf>0&&!P.roll){ const b=P.buf; P.buf=-9; if(clock-b<.3) act(true); }
@@ -343,10 +342,11 @@ function grow(p,i){ p.g++; if(p.g==3){ S.grown=(S.grown||0)+1; p.s=S.grown%10==0
 function updateEnemies(dt){
   const m=maps[S.map=='mine'?'mine':'forest'], on=wild();
   for(const e of [...enemies]){ const E=ENEMIES[e.k];
+    if(e.fz>0){ e.fz-=dt; if(e.hit>0) e.hit-=dt; if(e.sq>0) e.sq-=dt; if(E.ai!='boss'||Math.random()<.6) continue; }
     e.tm-=dt; e.a+=dt*5; if(e.sq>0) e.sq-=dt; if(e.hit>0) e.hit-=dt;
     if(Math.abs(e.kx)+Math.abs(e.ky)>4){ move(m,e,e.kx*dt,e.ky*dt); e.kx*=1-7*dt; e.ky*=1-7*dt; }
     if(!on) continue;
-    const dx=S.x-e.x, dy=S.y-e.y, d=Math.max(1,Math.hypot(dx,dy)), see=d<(S.map=='mine'?120:95) && (S.map=='mine'||S.x>40);
+    const dx=S.x-e.x, dy=S.y-e.y, d=Math.max(1,Math.hypot(dx,dy)), see=d<(S.map=='mine'?120:95) && (S.map=='mine'||S.x>40) && !fxOn('hide');
     if(E.ai=='boss') bossAI(e,dt,dx,dy,d,m);
     else if(E.ai=='shoot'){ if(see&&d<60) move(m,e,-dx/d*26*dt,-dy/d*26*dt); else if(see) move(m,e,dx/d*16*dt,dy/d*16*dt); if(see&&e.tm<=0){ e.tm=2; shoot(e.x,e.y-14,Math.atan2(dy-0,dx),84,E.dmg); sfx('swing'); } }
     else if(E.ai=='dash'){
@@ -489,7 +489,7 @@ function render(){
   L.push([S.y,drawPlayer]);
   L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
   for(const p of parts){ cx.fillStyle=p.col; cx.fillRect(p.x,p.y,2,2); }
-  drawWorldFx();
+  drawMagic(); drawWorldFx();
   // 光線
   if(S.map=='forest'){ const g=cx.createLinearGradient(15*T,0,48*T,0); g.addColorStop(0,'rgba(38,40,96,0)'); g.addColorStop(1,'rgba(38,40,96,.38)'); cx.fillStyle=g; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18); }
   if(m.nests) S.hens.forEach((h,i)=>{ const n=m.nests[i]; for(let j=0;j<(S.eggs[i]||0);j++) spr(cx,'i_egg',n.x-10+j*5,n.y-13); });
@@ -526,7 +526,11 @@ function drawPlayer(){
   shadow(S.x,S.y+2,6);
   if(P.roll){ const a=ATLAS['a'+me().c]; P.roll.trail.slice(-6).forEach(([x,y],i)=>{ cx.globalAlpha=.1+i*.07; cx.drawImage(img,a[0]+P.dir*96,a[1],16,32,Math.round(x-8),Math.round(y-26),16,32); }); cx.globalAlpha=1; return actFrame(1); }
   if(P.inv>0&&Math.floor(P.inv*14)%2) return;
+  if(drawOdd()) return; if(P.odd?.k=='wingy'){ cx.save(); cx.translate(0,-5-Math.sin(clock*5)*2); drawPlayerBody(); cx.restore(); } else drawPlayerBody();
+}
+function drawPlayerBody(){
   const sw=()=>{ const v=DV[P.dir], base=Math.atan2(v[1],v[0]), k=1-P.swing/(P.swingD||.28), a=P.spin?base+k*Math.PI*2:base-1.3+k*2.6; cx.save(); cx.translate(S.x,S.y-9); cx.rotate(a); const tl=P.spin?2.6:.9; cx.fillStyle=P.spin?'rgba(255,228,138,.5)':'rgba(255,255,255,.35)'; cx.beginPath(); cx.arc(0,0,P.spin?33:26,-tl,0); cx.arc(0,0,17,0,-tl,true); cx.fill(); cx.rotate(Math.PI/4); spr(cx,'sword'+S.up.sword,2,-26); cx.restore(); };
+  if(P.cast>0){ const v=DV[P.dir], w=()=>{ cx.save(); cx.translate(S.x+v[0]*9+(P.dir%2?5:0),S.y-14+v[1]*4); cx.rotate((P.dir==2?-1:1)*(.2-P.cast*2)); spr(cx,'wand'+Math.max(1,S.up.wand),-4,-14); cx.restore(); }; if(P.dir==1) w(); actFrame(4); if(P.dir!=1) w(); return; }
   if(P.sit) return seated(me().c,S.x,S.y); if(P.act) return drawWork(P.act); if(P.fish) return actFrame(4);
   if(P.swing>0&&P.dir==1) sw(); if(P.swing>0) actFrame(3+Math.min(2,Math.floor((1-P.swing/(P.swingD||.28))*3))); else person(me().c,S.x,S.y,P.dir,P.walk,P.moving); if(P.swing>0&&P.dir!=1) sw();
 }
@@ -560,7 +564,7 @@ function enemySprite(e){
   else { const h=8+Math.sin(e.a*2)*3; shadow(e.x,e.y+3,7); cx.drawImage(img,a[0],a[1],a[2],41,e.x-20,e.y-26-h+4,40,26); }
 }
 function drawEnemy(e){
-  const E=ENEMIES[e.k], sq=e.sq>0?Math.sin(e.sq/.16*Math.PI)*.2:0; if(sq){ cx.save(); cx.translate(e.x,e.y); cx.scale(1+sq,1-sq); cx.translate(-e.x,-e.y); } enemySprite(e); if(e.hit>0){ cx.globalCompositeOperation='lighter'; enemySprite(e); cx.globalCompositeOperation='source-over'; } if(sq) cx.restore();
+  const E=ENEMIES[e.k], sq=e.sq>0?Math.sin(e.sq/.16*Math.PI)*.2:0; if(sq){ cx.save(); cx.translate(e.x,e.y); cx.scale(1+sq,1-sq); cx.translate(-e.x,-e.y); } enemySprite(e); if(e.hit>0){ cx.globalCompositeOperation='lighter'; enemySprite(e); cx.globalCompositeOperation='source-over'; } if(e.fz>0||e.burn>0) drawStatus(e); if(sq) cx.restore();
   if(E.ai=='boss') return; const mx=e.max||E.hp, w=22, y=e.y-(e.k=='ghost'?42:E.sc?ATLAS[e.k][3]*E.sc+4:36); cx.fillStyle='#34325a'; cx.fillRect(e.x-w/2-1,y-1,w+2,4); cx.fillStyle='#f0413a'; cx.fillRect(e.x-w/2,y,w*Math.max(0,e.hp)/mx,2);
   if(dist(e,S)<90) label(`${Math.max(0,e.hp)}/${mx}`,e.x,y-6,'#fff',6.5);
 }

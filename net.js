@@ -1,11 +1,11 @@
 // ===== 雙機連線 =====
 // 村莊狀態存在 rooms/房號/state。金幣、庫存這類數字用「加減」同步，兩台同時賺錢也不會互相蓋掉。
 // 線上資歷最久的一台負責時間、作物和換日（leader）；人在小鎮的那台負責客人（owner）。
-const LOCAL_KEYS=new Set(['map','x','y','hp','sel','cur','bag','ring','starDay','den','nbIn']);
+const LOCAL_KEYS=new Set(['map','x','y','hp','sel','cur','bag','ring','starDay','den','nbIn','buf','mp','el']);
 const LIST_KEYS=new Set(['plots','hens','eggs','shelf','trees','orders','rings','decor','goals']);
 const INC=/^(coins$|glow$|poured$|inv\/|seeds\/|furn\/|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
 const net={on:false,leader:false,owner:false,peers:{},base:{},id:Math.random().toString(36).slice(2,10),sleep:false,status:'',code:''};
-const APP_VER=9; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
+const APP_VER=10; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
 const others=()=>Object.entries(net.peers).filter(([id])=>id!=net.id).map(([id,p])=>({id,...p}));
 const cleanName=n=>n.replace(/[.#$\[\]\/]/g,'').trim();
 
@@ -24,7 +24,8 @@ function buildKey(K,flat){ // 由攤平的資料組回 S[K]
   if(K=='offers'){ if(!any) return null; for(const k in root) root[k]=Object.values(root[k]).map(o=>Object.values(o)); return root; }
   if(K=='today'){ const n=newDay(); for(const k in root) n[k]=root[k]; for(const k in n.sales) n.sales[k]={n:0,rev:0,cost:0,...n.sales[k]}; return n; }
   if(K=='players'){ for(const k in root) root[k]={c:0,kills:0,crops:0,sold:0,days:0,...root[k]}; return root; }
-  if(K=='up') return {hoe:0,can:0,sword:0,bag:0,field:0,water:0,...root};
+  if(K=='price'){ for(const k in ITEMS) root[k]??=ITEMS[k].base; return root; }
+  if(K=='up') return {hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,...root};
   if(K=='bounty') return any?{done:0,...root}:null;
   const f=net.fresh[K]; return any?root:(f&&typeof f=='object'?(Array.isArray(f)?[]:{}):f??null);
 }

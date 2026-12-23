@@ -3,7 +3,7 @@
 const wareKeys=()=>Object.keys(FURN).filter(k=>!FURN[k].house);
 const wareOrder=(()=>{ const l=wareKeys(), r=rng(31); for(let i=l.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; } return l; })();
 const wares=()=>[0,1,2,3,4].map(i=>wareOrder[((S.day-1)*5+i)%wareOrder.length]);
-const warePrice=k=>{ const F=FURN[k]; return Math.max(5,Math.round((F.coin+Object.entries(F.need||{}).reduce((a,[m,n])=>a+ITEMS[m].base*n*1.6,0))*1.25/5)*5); };
+const warePrice=k=>{ const F=FURN[k]; return disc(Math.max(5,Math.round((F.coin+Object.entries(F.need||{}).reduce((a,[m,n])=>a+ITEMS[m].base*n*1.6,0))*1.25/5)*5)); };
 const wareRow=k=>{ const F=FURN[k], p=warePrice(k); return `<div class="row"><span class="fpw">${furnPic(k)}</span><div class="g"><b>${F.name}${F.n>1?` ×${F.n}`:''}</b>${F.fx?`<small>${F.fx}</small>`:''}<small>自己做：${F.coin} 元${F.need?'，加上 '+Object.entries(F.need).map(([m,n])=>ITEMS[m].name+' '+n).join('、'):''}</small></div><div class="btns"><button data-ware="${k}" ${S.coins<p?'disabled':''}><b>購買</b>${p} 元</button></div></div>`; };
 const warePanel=()=>wrap('家具店', hello('wares','今天擺出來的都可以買。想省錢就自己做，材料森林裡都有。')+wares().map(wareRow).join('')+'<p class="sub">每天早上換一批，錯過的之後還會再擺出來。</p>', wallet());
 function buyWare(k){ const F=FURN[k], p=warePrice(k); if(!F||F.house||S.coins<p) return; S.coins-=p; S.today.invest+=p; S.furn[k]=(S.furn[k]||0)+(F.n||1); bump('ware'); sfx('coin'); toast(`${F.name}送到倉庫了，按「布置」就能擺`); }
