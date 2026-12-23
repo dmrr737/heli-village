@@ -14,6 +14,7 @@ const ITEMS = {
   cabbage: {name:'白菜',     base:62, kind:'crop'},
   berry:   {name:'野莓',     base:8,  kind:'wild'},
   mushroom:{name:'蘑菇',     base:10, kind:'wild'},
+  herb:    {name:'山藥草',   base:14, kind:'wild'}, iceflower:{name:'冰晶花', base:46, kind:'wild'},
   soup:    {name:'蘿蔔湯',   base:58, kind:'food', heal:40},
   jam:     {name:'莓果醬',   base:52, kind:'food', heal:25},
   pie:     {name:'南瓜派',   base:150,kind:'food', heal:100, buff:60},
@@ -36,6 +37,7 @@ const ITEMS = {
   orangetea:{name:'蜜橘熱茶', base:88, kind:'food', heal:20, fx:['magic']}, crystaljelly:{name:'水晶果凍', base:115, kind:'food', heal:30, fx:['magic','guard']}, ghostmochi:{name:'幽靈麻糬', base:86, kind:'food', heal:15, fx:['hide']},
   skewer:{name:'元氣烤串', base:66, kind:'food', heal:35, buff:60}, goldsoup:{name:'黃金鯉魚湯', base:250, kind:'food', heal:100, fx:['sell','fish']}, feast:{name:'豐收大鍋', base:275, kind:'food', heal:120, fx:['harvest','sell']},
   stir:{name:'家常炒菜', base:34, kind:'food', heal:28}, fishstew:{name:'鮮魚湯', base:38, kind:'food', heal:35}, sweets:{name:'水果冰杯', base:24, kind:'food', heal:18},
+  hotpot:{name:'暖暖火鍋', base:98, kind:'food', heal:70, fx:['guard']}, sundae:{name:'冰花聖代', base:102, kind:'food', heal:35, fx:['speed','magic']},
   goo:{name:'黏糊糊料理', base:6, kind:'odd', heal:5, odd:'身體會冒泡泡'}, rocky:{name:'硬邦邦拼盤', base:12, kind:'odd', heal:5, odd:'肚子像石頭一樣硬，受傷減半'}, twig:{name:'木頭清湯', base:6, kind:'odd', heal:5, odd:'會變成一棵樹，怪物認不出你'}, wingy:{name:'酥炸翅膀', base:16, kind:'odd', heal:5, odd:'身體輕飄飄，走路加快'},
   wood:    {name:'木材',     base:6,  kind:'mat'},
   orei:    {name:'礦石',     base:14, kind:'mat'},
@@ -72,6 +74,7 @@ RECIPES.push(
   {out:'cabbageroll', need:{cabbage:1,carrot:1,egg:1}, find:1, hint:'冬天的葉子當被子，包住橘色的和圓圓的。'}, {out:'fruitplate', need:{apple:1,peach:1,orange:1}, find:1, hint:'三種樹上的朋友，各來一顆。'},
   {out:'orangetea', need:{orange:2,sugar:1}, find:1, hint:'兩顆橘子，一匙甜。喝了手指會發光。'}, {out:'crystaljelly', need:{crystal:1,berry:2,sugar:1}, find:1, hint:'亮晶晶的石頭，其實可以做甜點？加兩顆莓果和糖。'},
   {out:'ghostmochi', need:{dust:2,sugar:2}, find:1, hint:'白白的粉和甜甜的粉，一樣多。'}, {out:'skewer', need:{mushroom:1,carrot:1,wood:1}, find:1, hint:'紅蘿蔔和小傘，串在一根樹枝上。'},
+  {out:'hotpot', need:{herb:2,radish:1,fishS:1}, find:1, hint:'山上的綠葉兩把，加上田裡和池塘的朋友，圍爐囉。'}, {out:'sundae', need:{iceflower:1,berry:2,sugar:1}, find:1, hint:'雪地裡的花，配兩顆莓果和一匙甜。'},
   {out:'goldsoup', need:{fishG:1,radish:1,mushroom:1}, find:1, hint:'傳說中的魚，只要配最平凡的兩樣東西。'}, {out:'feast', need:{radish:1,carrot:1,corn:1,pumpkin:1}, find:1, hint:'田裡的四大天王，全部到齊！'});
 const FOODS = Object.keys(ITEMS).filter(k=>ITEMS[k].kind=='food').sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal);  // 回復力由小到大
 // 雞舍
@@ -97,6 +100,9 @@ const UPGRADES = [
   {id:'hoe',   at:0, name:['銅鋤頭','水晶鋤頭'],   note:['一次翻 3 格土','一次翻 9 格土'],       coin:[80,300],  need:[{orei:2},{orei:6,wing:4}], icon:['hoe1','hoe2']},
   {id:'can',   at:0, name:['銅澆水壺','水晶澆水壺'], note:['一次澆 3 格','一次澆 9 格'],         coin:[80,300],  need:[{orei:2},{orei:6,wing:4}], icon:['can1','can2']},
   {id:'sword', at:0, name:['銅劍','冰晶劍','王者之劍'], note:['攻擊力 12 變 20','攻擊力 20 變 32','攻擊力 32 變 50'], coin:[120,350,1000], need:[{orei:4},{orei:8,dust:6},{silver:12,crystal:8}], icon:['sword1','sword2','sword3']},
+  {id:'rod',   at:0, name:['玻璃釣竿','星光釣竿'], note:['魚更快上鉤，也有更多時間拉竿','更容易釣到大魚和黃金鯉魚'], coin:[120,450], need:[{wood:6,wing:3},{silver:5,dust:4}], icon:['i_rod1','i_rod2']},
+  {id:'sickle',at:1, name:['銅鐮刀','水晶鐮刀'], note:['一次收成 3 格','一次收成 9 格'], coin:[160,480], need:[{orei:6,wood:4},{silver:6,crystal:2}], icon:['i_sickle1','i_sickle2']},
+  {id:'pot',   at:1, name:['大鍋子'], note:['一次可以煮 8 份'], coin:[200], need:[{orei:8,silver:2}], icon:['i_pot']},
   {id:'wand',  at:1, name:['見習魔杖','水晶魔杖','星光魔杖'], note:['學會火焰魔法，按 Z 施放','學會冰霜魔法，能凍住怪物','學會閃電魔法，一次打三隻'], coin:[150,400,900], need:[{wood:5,dust:3},{dust:6,silver:4},{silver:8,crystal:6}], icon:['wand1','wand2','wand3']},
   {id:'bag',   at:0, name:['大背包','登山背包','探險家背包'],   note:['可以裝 20 件','可以裝 30 件','可以裝 45 件'],         coin:[100,240,600], need:[{wing:4},{wing:8},{silver:8,crystal:4}], icon:['i_bag','i_bag','i_bag']},
   {id:'field', at:1, name:['擴建農田'],            note:['24 格變 40 格'],                       coin:[120],     need:[{wood:10}], icon:['i_hoe']},
@@ -117,12 +123,17 @@ const ENEMIES = {
   candy:{weak:'fire', name:'糖果小鬼', hp:55, dmg:10, drop:'sugar', r:10, xp:10, ai:'shoot', sc:.66},
   blade:{weak:'ice', name:'紅刃武士', hp:120, dmg:17, drop:'silver', r:11, xp:18, ai:'dash', sp:170, sc:.64},
   demon:{weak:'thunder', name:'水晶獸',   hp:150, dmg:18, drop:'crystal', r:12, xp:24, ai:'dash', sp:150, sc:.68},
+  golem:{weak:'ice', name:'石頭人', hp:130, dmg:15, drop:'orei', r:11, xp:14, ai:'dash', sp:105, sc:1},
+  breeze:{weak:'thunder', name:'風精靈', hp:70, dmg:9, drop:'wing', r:10, xp:12, ai:'fly', sc:1},
+  snow:{weak:'fire', name:'雪球怪', hp:110, dmg:14, drop:'iceflower', r:10, xp:16, ai:'dash', sp:165, sc:1},
+  boss3:{weak:'fire', name:'雪山巨人', hp:1500, dmg:24, drop:'crystal', r:26, xp:220, ai:'boss', sc:1},
   boss1:{weak:'thunder', name:'糖果機械王', hp:440, dmg:18, drop:'crystal', r:22, xp:80, ai:'boss', sc:.9},
   boss2:{weak:'ice', name:'地鼠大王',  hp:1000, dmg:24, drop:'crystal', r:24, xp:160, ai:'boss', sc:.95},
 };
 const NODES = {
   mushroom:{hits:1, item:'mushroom', n:1}, berrybush:{hits:1, item:'berry', n:2},
   log:{hits:2, item:'wood', n:2}, ore:{hits:3, item:'orei', n:1},
+  herb:{hits:1, item:'herb', n:2}, iceflower:{hits:1, item:'iceflower', n:1},
   n_rock:{hits:2, item:'orei', n:1, odds:.35}, n_silver:{hits:3, item:'silver', n:1}, n_crystal:{hits:4, item:'crystal', n:1},
 };
 const VILLAGERS = ['阿福伯','小麥','米亞','鐵匠大熊','郵差小藍','麵包師傅'];
@@ -165,9 +176,11 @@ const QUESTS = [
   {t:'打敗礦坑第 5 層的守衛', k:'boss', n:1, at:'mine'},
   {t:'在農場種一棵果樹', k:'tree', n:1, at:'tree'},
   {t:'幫店裡添一樣裝潢', k:'decor', n:1, at:'stall'},
+  {t:'走到森林最東邊，開始爬雲頂山', k:'mount', n:1, at:'mount'},
   {t:'重建第一棟建築', k:'build', n:1, at:'inn'},
   {t:'重建全部三棟建築', k:'build', n:3, at:'smith'},
   {t:'成為鎮上大店', k:'shoplv', n:3, at:'stall'},
+  {t:'登上雲頂山的山頂，插上旗子', k:'summit', n:1, at:'mount'},
   {t:'挑戰礦坑第 10 層的地鼠大王', k:'king', n:1, at:'mine'},
 ];
 // 信箱：第幾天收到什麼信

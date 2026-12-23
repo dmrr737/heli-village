@@ -7,15 +7,15 @@ const newDay=()=>({sales:{}, buy:0, invest:0, start:0, kills:0, harvest:0, gathe
 const DEBRIS=['weed','weed','twig','weed','rock','weed',null,'twig'];
 function freshState(){
   const o={v:5,day:1,t:0,coins:START_COINS,inv:{},seeds:{radish:6},cost:{seed_radish:6},price:{},disc:100,shop:0,shelf:[],love:{},met:{},
-    plots:Array.from({length:40},(_,i)=>({deb:i%8>1&&i%8<6&&i<8?DEBRIS[i%4]:Math.random()<.6?pick(DEBRIS):null,till:0,c:null,g:0,p:0,w:0})),up:{hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0},proj:{},bag:{},hp:100,sel:'radish',
-    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'radish',offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
+    plots:Array.from({length:40},(_,i)=>({deb:i%8>1&&i%8<6&&i<8?DEBRIS[i%4]:Math.random()<.6?pick(DEBRIS):null,till:0,c:null,g:0,p:0,w:0})),up:{hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0},proj:{},bag:{},hp:100,sel:'radish',
+    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'radish',offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
   o.today.start=o.coins; for(const k in ITEMS) o.price[k]=ITEMS[k].base; return o;
 }
 const me=()=>S.players[S.cur]||{c:0,kills:0,crops:0,sold:0,days:0};
 const playing=()=>started&&!panel&&!build;
 function save(){ if(net.on) return pushState(); try{ localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }catch(e){} }
 function load(){ try{ const o=JSON.parse(localStorage.getItem(SAVE_KEY)); if(!o) return null; const f=freshState(), n=Object.assign({},f,o,{up:{...f.up,...o.up},today:{...newDay(),...o.today}});
-  n.v=5; if(n.map=='nbh') n.map='home',n.x=140,n.y=72; if(n.map=='den'&&!n.dens?.[n.den]) n.map='home',n.x=140,n.y=72; if(n.map=='mine'){ n.map='forest'; n.x=CAVE.x+32; n.y=CAVE.y+14; } for(const k in n.inv) if(n.inv[k]>0) n.seen[k]=1;
+  n.v=5; if(n.map=='mount'){ n.map='forest'; n.x=TRAIL.x-6; n.y=TRAIL.y+8; } if(n.map=='nbh') n.map='home',n.x=140,n.y=72; if(n.map=='den'&&!n.dens?.[n.den]) n.map='home',n.x=140,n.y=72; if(n.map=='mine'){ n.map='forest'; n.x=CAVE.x+32; n.y=CAVE.y+14; } for(const k in n.inv) if(n.inv[k]>0) n.seen[k]=1;
   if(o.v<3){ n.map='farm'; n.x=8*T; n.y=10*T; n.bag={}; for(const k in o.bag) n.inv[k]=(n.inv[k]||0)+o.bag[k]; }
   if(o.v==1){ n.orders=n.offers=null; n.stat={...n.stat,clear:3,sleep:1}; n.shelf=Object.keys(ITEMS).filter(k=>o.inv[k]>0&&ITEMS[k].kind!='mat'&&k!='sugar').slice(0,2); } // 舊版存檔轉換
   if(o.v<5){ for(const k in ITEMS) n.price[k]??=ITEMS[k].base; n.offers=null; n.quest=0; while(QUESTS[n.quest]&&(n.stat[QUESTS[n.quest].k]||0)>=QUESTS[n.quest].n) n.quest++; } // 做過的目標直接跳過
@@ -84,7 +84,7 @@ function hud(){
 }
 function tick(){ // 每幀更新的小文字
   fxHud(); if(hud.mt&&clock>hud.mt){ hud.mt=0; hud(); }
-  const f=S.t/DAY_SECONDS, mi=6*60+f*14*60, h=Math.floor(mi/60), m=Math.floor(mi%60/10)*10; $('clock').textContent=`${h}:${String(m).padStart(2,'0')}`; $('daybar').style.width=f*100+'%';
+  const f=S.t/DAY_SECONDS, mi=6*60+f*14*60, h=Math.floor(mi/60), m=Math.floor(mi%60/10)*10; $('clock').textContent=`${h}:${String(m).padStart(2,'0')}${S.map=='mount'?`　海拔 ${alt(S.y)} 公尺`:''}`; $('daybar').style.width=f*100+'%';
   let t=''; if(build) t=buildHint(); else if(P.sit) t='站起來'; else if(!wild()){ const i=S.map=='farm'?target():-1, s=nearSpot(); t=P.act?'':P.fish?(biting()?'就是現在！快拉！':'等浮標沉下去…'):i>=0?plotAction(i).t:s?(s.id=='till'&&queue().length?'幫客人結帳':s.t):''; } else { const n=maps[S.map].nodes.find(n=>dist(n,S)<24), s=nearSpot(); t=s?s.t:n?'採集'+ITEMS[NODES[n.k].item].name:''; }
   const e=$('prompt'); if(e.dataset.t!=t){ e.dataset.t=t; e.innerHTML=t?`<kbd>空白鍵</kbd>${t}`:''; e.classList.toggle('on',!!t); }
 }
@@ -109,6 +109,12 @@ function interact(id){
   if(id=='den') return Object.keys(S.dens).some(n=>n!=S.cur)?openPanel('dens'):visitDen(S.cur);
   if(id=='vtree') return visitTree();
   if(id=='cave') return openPanel('mine');
+  if(id=='trail') return openPanel('mt');
+  if(id=='gate') return openPanel('gate');
+  if(a=='rest') return restAt(+b);
+  if(a=='mchest') return openMChest(+b);
+  if(id=='peak') return plantFlag();
+  if(id=='giant') return talkGiant();
   if(a=='tree') return useTree(+b);
   if(id=='contest') return S.contest==S.day?say('主持人',12,'今天的比賽結束了，下次市集日再來挑戰！'):openPanel('contest');
   if(id=='shopcat'){ const m=maps.store.cat; float('store',m.x,m.y-14,'♥','#ff8aa0'); return sfx('meow'); }
@@ -169,9 +175,9 @@ V.mine=()=>{ const max=S.deep||0, st=[1]; for(let f=6;f<=max+1;f+=5) if(max>=f-1
 V.gift=()=>{ const f=FOLK[slotAt], ks=Object.keys(ITEMS).filter(k=>S.inv[k]>0); return wrap('送禮物給'+f.name, ks.length?`<p class="sub">每天可以送一次。送對喜歡的東西，感情會進步很多。</p><div class="slots">${ks.map(k=>`<button class="slot" data-gift="${k}">${ic('i_'+k,3)}<b>${ITEMS[k].name}<br>${S.inv[k]} 個</b></button>`).join('')}</div>`:'<p class="empty">倉庫裡還沒有東西可以送。</p>'); };
 let bookNote='', wareAt='';
 V.book=()=>{ const ks=Object.keys(ITEMS), ms=Object.keys(ENEMIES), n=ks.filter(k=>S.seen[k]).length+ms.filter(k=>S.seen['m_'+k]).length; return wrap('收藏圖鑑', `<p class="sub">收集了 ${n}/${ks.length+ms.length} 種，每 8 種有獎金。點一下看介紹。</p><p class="bnote" id="bnote">${bookNote}</p><div class="slots small">${ks.map(k=>`<button data-note="${k}" class="slot ${S.seen[k]?'':'unk'}">${ic('i_'+k,2)}<b>${S.seen[k]?ITEMS[k].name:'？？？'}</b></button>`).join('')}${ms.map(k=>{ const a=ATLAS[k], s=Math.min(1,40/(k=='ghost'?48:a[3])); return `<button data-note="${k}" class="slot ${S.seen['m_'+k]?'':'unk'}"><i class="ic" style="width:${(k=='ghost'?16:a[2])*s}px;height:${a[3]*s}px;background-position:-${(a[0]+(k=='ghost'?384:0))*s}px -${a[1]*s}px;background-size:${raw.naturalWidth*s}px ${raw.naturalHeight*s}px"></i><b>${S.seen['m_'+k]?ENEMIES[k].name:'？？？'}</b></button>`; }).join('')}</div>`); };
-V.old=()=>'<h2>遊戲更新了</h2><p>請重新整理頁面，再輸入房號連線。進度都還在。</p><div class="foot"><button class="big" onclick="location.reload()">重新整理</button></div>'; V.cook=cookPanel; V.cooking=cookingPanel; V.cooked=cookedPanel; V.meal=mealPanel; V.wares=warePanel; V.ware=()=>wrap(FURN[wareAt].name,wareRow(wareAt),wallet()); V.furn=furnPanel; V.dens=densPanel; V.goals=noteBook; V.vtree=treePanel;
+V.old=()=>'<h2>遊戲更新了</h2><p>請重新整理頁面，再輸入房號連線。進度都還在。</p><div class="foot"><button class="big" onclick="location.reload()">重新整理</button></div>'; V.mt=mtPanel; V.gate=gatePanel; V.cook=cookPanel; V.cooking=cookingPanel; V.cooked=cookedPanel; V.meal=mealPanel; V.wares=warePanel; V.ware=()=>wrap(FURN[wareAt].name,wareRow(wareAt),wallet()); V.furn=furnPanel; V.dens=densPanel; V.goals=noteBook; V.vtree=treePanel;
 V.rings=()=>wrap('飾品', S.rings.length?`<p class="sub">一次戴一個，隨時可以換。</p>${S.rings.map(k=>`<div class="row">${ic('r_'+k,1.5)}<div class="g"><b>${RINGS[k].name}</b><small>${RINGS[k].note}</small></div><div class="btns"><button data-ring="${k}"><b>${S.ring==k?'戴著':'戴上'}</b></button></div></div>`).join('')}`:'<p class="empty">還沒有飾品。聽說礦坑的寶箱裡有。</p>');
-V.talk=()=>`<div class="hello">${talk.face=='me'?face(me().c,3):talk.face=='fu'||talk.face=='board'?ic('board',2):talk.face=='mail'?ic('mail',4):talk.face=='coin'?ic('i_coin',4):talk.face=='sap'?ic('i_sapling',4):face(talk.face,3,'n')}<p><b>${esc(talk.name)}</b><br>${talk.text}</p></div><div class="foot">${talk.btns.length?talk.btns.map(([t,f],i)=>`<button class="big ${i?'alt':''}" data-${f}>${t}</button>`).join(''):'<button class="big alt" data-close>好</button>'}</div>`;
+V.talk=()=>`<div class="hello">${talk.face=='me'?face(me().c,3):talk.face=='fu'||talk.face=='board'?ic('board',2):talk.face=='mail'?ic('mail',4):talk.face=='flag'?ic('flag',3):String(talk.face).startsWith('mob:')?mobPic(talk.face.slice(4),80):talk.face=='coin'?ic('i_coin',4):talk.face=='sap'?ic('i_sapling',4):face(talk.face,3,'n')}<p><b>${esc(talk.name)}</b><br>${talk.text}</p></div><div class="foot">${talk.btns.length?talk.btns.map(([t,f],i)=>`<button class="big ${i?'alt':''}" data-${f}>${t}</button>`).join(''):'<button class="big alt" data-close>好</button>'}</div>`;
 
 const projPanel=id=>{ const p=PROJECTS.find(p=>p.id==id); return wrap('重建'+p.name, `<div class="row">${ic(p.sprite,2)}<div class="g"><b>完成後可以進去參觀</b><small>${p.perk}</small><div>${needs(p.need)}<span class="need ${S.coins>=p.coin?'ok':''}">${ic('i_coin',1.5)}${S.coins}/${p.coin} 元</span></div></div></div><button class="big" data-build="${id}" ${S.coins>=p.coin&&has(p.need)?'':'disabled'}>開始重建</button>`); };
 
@@ -263,6 +269,8 @@ document.addEventListener('click',e=>{
   else if(d.sap){ const p=disc(ORCHARD[d.sap]); if(S.coins<p) return; S.coins-=p; S.today.invest+=p; S.sap[d.sap]=(S.sap[d.sap]||0)+1; sfx('coin'); toast('到農場房子旁的樹穴種下它'); }
   else if('copy' in d){ save(); const c=saveCode(); (navigator.clipboard?.writeText(c)||Promise.reject()).then(()=>{ $('codemsg').textContent='已複製！到另一台電腦貼上。'; }).catch(()=>{ $('code').value=c; $('code').select(); $('codemsg').textContent='請按 Ctrl+C（Mac 是 ⌘C）複製上面的文字。'; }); return; }
   else if('paste' in d){ if(!loadCode($('code').value)){ $('codemsg').textContent='這串存檔碼讀不出來，請確認有完整複製。'; return sfx('no'); } started=false; document.body.classList.remove('play'); S=load(); panel='title'; $('box').scrollTop=0; sure=false; draw(); return; }
+  else if(d.camp){ closePanel(); return goMount(+d.camp); }
+  else if(d.gate) return openGate(d.gate);
   else if(d.floor){ closePanel(); return toFloor(+d.floor); }
   else if(d.ring){ S.ring=S.ring==d.ring?null:d.ring; S.hp=Math.min(S.hp,maxHp()); }
   else if('give' in d){ openPanel('gift'); return; }
@@ -325,7 +333,7 @@ function step(dt){
     S.t=Math.min(DAY_SECONDS,S.t+dt); if(net.leader) updateField(dt); if(net.owner){ updateSpawns(dt); updateCustomers(dt); } updateHens(dt); updateFolk(dt); if(net.leader&&S.t>=DAY_SECONDS) endNight(); }
   if(playing()&&P.stop>0) P.stop-=dt; // 打中的瞬間停頓一下
   else if(playing()){
-    if(!fade&&!net.on) S.t+=dt; updatePlayer(dt); for(const q of [...timers]) if((q.t-=dt)<=0){ timers.splice(timers.indexOf(q),1); q.fn(); } if(!net.on){ updateField(dt); updateHens(dt); updateFolk(dt); updateSpawns(dt); updateCustomers(dt); } else if(!net.owner) spawnWild(dt); updateEnemies(dt); updateMagic(dt); oddStep(dt); if(wild()) updateShots(dt);
+    if(!fade&&!net.on) S.t+=dt; updatePlayer(dt); for(const q of [...timers]) if((q.t-=dt)<=0){ timers.splice(timers.indexOf(q),1); q.fn(); } if(!net.on){ updateField(dt); updateHens(dt); updateFolk(dt); updateSpawns(dt); updateCustomers(dt); } else if(!net.owner) spawnWild(dt); updateEnemies(dt); updateMagic(dt); oddStep(dt); mtStep(dt); if(wild()) updateShots(dt);
     for(const n of maps[S.map].nodes) if(n.sh>0) n.sh-=dt;
     for(const f of [...floats]) if((f.t+=dt)>1.1) floats.splice(floats.indexOf(f),1);
     for(const p of [...parts]){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=(p.g??200)*dt; if((p.t-=dt)<0) parts.splice(parts.indexOf(p),1); }
@@ -336,6 +344,6 @@ let last=0, saveT=0;
 function loop(t){ const dt=Math.min(.05,(t-last)/1000||0); last=t; try{ step(dt); render(); }catch(err){ console.error(err); } if(started){ tick(); if((saveT+=dt)>5){ saveT=0; save(); } } requestAnimationFrame(loop); }
 function boot(){
   document.documentElement.style.setProperty('--atlas','url(atlas.png)'); { const e=document.querySelector('.coin'), a=ATLAS.i_coin; e.style.cssText=`background-position:-${a[0]*1.5}px -${a[1]*1.5}px;background-size:${raw.naturalWidth*1.5}px ${raw.naturalHeight*1.5}px`; }
-  S=freshState(); buildFarm(); buildLane(); buildTown(); buildForest(); refreshVillage(); buildRooms(); rollDay(); resize(); openPanel('title'); requestAnimationFrame(loop);
+  S=freshState(); buildFarm(); buildLane(); buildTown(); buildForest(); buildMount(); refreshVillage(); buildRooms(); rollDay(); resize(); openPanel('title'); requestAnimationFrame(loop);
 }
 raw.onload=boot; raw.onerror=()=>{ $('box').textContent='圖片沒有載入成功，請重新整理頁面。'; $('modal').classList.add('on'); }; raw.src='atlas.png';

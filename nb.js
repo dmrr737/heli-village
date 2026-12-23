@@ -1,6 +1,6 @@
 // ===== 家具店、家具功能、鄰居 =====
 // ---- 家具店：每天展示 5 樣，照順序輪流，每一樣約 8 天就會再出現
-const wareKeys=()=>Object.keys(FURN).filter(k=>!FURN[k].house);
+const wareKeys=()=>Object.keys(FURN).filter(k=>!FURN[k].house&&!FURN[k].gift);
 const wareOrder=(()=>{ const l=wareKeys(), r=rng(31); for(let i=l.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; } return l; })();
 const wares=()=>[0,1,2,3,4].map(i=>wareOrder[((S.day-1)*5+i)%wareOrder.length]);
 const warePrice=k=>{ const F=FURN[k]; return disc(Math.max(5,Math.round((F.coin+Object.entries(F.need||{}).reduce((a,[m,n])=>a+ITEMS[m].base*n*1.6,0))*1.25/5)*5)); };

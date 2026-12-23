@@ -1,7 +1,7 @@
 // ===== 四季、天氣、礦坑、戒指、冒險等級、圖鑑 =====
 const SEASONS=['春','夏','秋','冬'], SEASON_DAYS=5;
 const season=()=>Math.floor((S.day-1)/SEASON_DAYS)%4, fest=()=>S.day%SEASON_DAYS==0;
-const wild=()=>S.map=='forest'||S.map=='mine', outside=()=>S.map=='farm'||S.map=='town'||S.map=='forest'||S.map=='lane';
+const wild=()=>S.map=='forest'||S.map=='mine'||S.map=='mount', outside=()=>S.map=='farm'||S.map=='town'||S.map=='forest'||S.map=='lane';
 
 // ---- 換季：把樹、草地重新上色
 let curSeason=-1;
@@ -18,7 +18,7 @@ function paintSeason(){
       const green=isTree?(g>r+6&&g>b-46):(g>r+14&&g>b+14); if(!green) continue;
       const l=clamp(((r*.3+g*.6+b*.1)-(isTree?52:110))/(isTree?140:70),0,1); for(let j=0;j<3;j++) p[i+j]=ramp[0][j]+(ramp[1][j]-ramp[0][j])*l; }
     x.putImageData(d,a[0],a[1]); }
-  buildFarm(); buildLane(); buildTown(); buildForest(); refreshVillage(); refreshDeco();
+  buildFarm(); buildLane(); buildTown(); buildForest(); buildMount(); refreshVillage(); refreshDeco();
 }
 function drawWeather(W,H){
   const s=season(), X=cam.x, Y=cam.y, wrap=(v,m)=>((v%m)+m)%m;
@@ -72,17 +72,17 @@ const addChest=(m,o)=>{ m.chest={x:o.x,y:o.y}; m.spots.push({id:'chest',t:'打�
 function toFloor(f){ const m=makeMine(f); go('mine',m.start.x,m.start.y+2,3,()=>{ maps.mine=m; enemies=m.enemies; shots=[]; S.deep=Math.max(S.deep||0,f); bump('mine'); toast(isBoss(f)?`第 ${f} 層：強大的守衛！`:`礦坑第 ${f} 層`); }); sfx('door'); }
 function toSurface(){ sfx('door'); go('forest',CAVE.x+32,CAVE.y+12,3,()=>{ enemies=forestE; shots=[]; }); }
 function openChest(){ const m=maps.mine, f=m.floor, c=m.chest; m.chest=null; m.spots=m.spots.filter(s=>s.id!='chest'); burst(c.x,c.y-6,'#ffe48a',26); sfx('win');
-  const left=Object.keys(RINGS).filter(k=>!S.rings.includes(k)), first=!S.chests[f]; S.chests[f]=1;
+  const left=Object.keys(RINGS).filter(k=>!S.rings.includes(k)&&!RINGS[k].mt), first=!S.chests[f]; S.chests[f]=1;
   if(first&&left.length&&(f%5==0||f==3||f==8)){ const k=left[0]; S.rings.push(k); if(!S.ring) S.ring=k; P.act={k:'lift',i:-1,t:0,d:1.1,hit:9,list:[]}; P.hold='ring:'+k; sfx('lift'); cheer({big:1,tag:'寶箱裡有飾品！',icon:ic('r_'+k,2),title:RINGS[k].name,sub:RINGS[k].note}); }
   else { const co=40+f*12; S.coins+=co; coinFx(c.x,c.y,co); ringFx(c.x,c.y,'#ffe48a',40); const k=f>5?'crystal':'silver'; liftUp(k,2); toast(`寶箱裡有 ${co} 元和 ${ITEMS[k].name}`); } save(); hud(); }
-function bossDown(e){ const m=maps.mine; bump('boss'); if(e.k=='boss2') bump('king'); S.chests['b'+m.floor]=1; S.coins+=e.k=='boss2'?300:150; shots=[]; m.enemies.length=0; addChest(m,{x:13*T+8,y:9*T}); m.spots.push({id:'down',t:`往下到第 ${m.floor+1} 層`,x:m.exit.x,y:m.exit.y,r:18}); P.stop=calm?0:.3; ringFx(e.x,e.y-20,'#ffe48a',90); coinFx(e.x,e.y-20,150); cheer({big:1,tag:'打敗守衛！',icon:mobPic(e.k,60),title:ENEMIES[e.k].name,sub:`獎金 ${e.k=='boss2'?300:150} 元，寶箱出現了`}); for(let i=0;i<4;i++) later(i*.15,()=>burst(e.x+rand(-20,20),e.y-rand(0,40),'#ffe48a',16)); }
+function bossDown(e){ if(e.k=='boss3') return giantDown(e); const m=maps.mine; bump('boss'); if(e.k=='boss2') bump('king'); S.chests['b'+m.floor]=1; S.coins+=e.k=='boss2'?300:150; shots=[]; m.enemies.length=0; addChest(m,{x:13*T+8,y:9*T}); m.spots.push({id:'down',t:`往下到第 ${m.floor+1} 層`,x:m.exit.x,y:m.exit.y,r:18}); P.stop=calm?0:.3; ringFx(e.x,e.y-20,'#ffe48a',90); coinFx(e.x,e.y-20,150); cheer({big:1,tag:'打敗守衛！',icon:mobPic(e.k,60),title:ENEMIES[e.k].name,sub:`獎金 ${e.k=='boss2'?300:150} 元，寶箱出現了`}); for(let i=0;i<4;i++) later(i*.15,()=>burst(e.x+rand(-20,20),e.y-rand(0,40),'#ffe48a',16)); }
 function shoot(x,y,a,s,dmg,k='i_candy'){ shots.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:3.2,dmg,k}); }
 function updateShots(dt){ const m=maps[S.map]; for(const b of [...shots]){ b.x+=b.vx*dt; b.y+=b.vy*dt; b.t-=dt; const tx=Math.floor(b.x/T), ty=Math.floor(b.y/T); if(b.t<0||m.solid[ty*m.w+tx]){ shots.splice(shots.indexOf(b),1); continue; } if(Math.hypot(b.x-S.x,b.y-S.y+10)<10){ shots.splice(shots.indexOf(b),1); hurtMe(b.dmg); if(!wild()) return; } } }
-function bossAI(e,dt,dx,dy,d,m){ const rage=e.hp<e.max*.5;
+function bossAI(e,dt,dx,dy,d,m){ if(e.k=='boss3'&&(d>190||S.y>23*T)) return; const rage=e.hp<e.max*.5;
   if(e.st=='idle'){ const s=rage?42:30; if(d>34) move(m,e,dx/d*s*dt,dy/d*s*dt); if(e.tm<=0){ e.n++; e.st=e.n%2?'wind':'cast'; e.tm=rage?.55:.7; } }
   else if(e.st=='wind'){ if(e.tm<=0){ e.st='dash'; e.tm=.6; e.vx=dx/d*165; e.vy=dy/d*165; } }
   else if(e.st=='dash'){ move(m,e,e.vx*dt,e.vy*dt); if(e.tm<=0){ e.st='idle'; e.tm=rage?.7:1.2; P.shake=.12; } }
-  else if(e.st=='cast'&&e.tm<=0){ if(e.k=='boss1'||rage){ const n=rage?12:8, o=rand(0,1); for(let i=0;i<n;i++) shoot(e.x,e.y-14,o+i/n*Math.PI*2,70,e.k=='boss2'?16:12); sfx('swing'); }
+  else if(e.st=='cast'&&e.tm<=0){ if(e.k!='boss2'||rage){ const n=rage?12:8, o=rand(0,1); for(let i=0;i<n;i++) shoot(e.x,e.y-14,o+i/n*Math.PI*2,70,e.k=='boss1'?12:16,e.k=='boss3'?'i_snowb':'i_candy'); sfx('swing'); }
     if(e.k=='boss2'&&m.enemies.length<6) for(const s of [-1,1]) m.enemies.push({k:'mole',x:e.x+s*24,y:e.y+4,hp:30,max:30,st:'idle',tm:.6,vx:0,vy:0,kx:0,ky:0,hit:0,a:0,d:3}); e.st='idle'; e.tm=rage?.8:1.3; }
 }
 function drawMine(m,W,H){ // 礦坑的黑暗和頭目血條
