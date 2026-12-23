@@ -53,9 +53,9 @@ const ITEMS = {
 // seed = 一包種子的行情；sec = 每個生長階段的秒數（共三階段，每階段都要澆水）
 // lv = 店面到第幾級才買得到種子（紅蘿蔔例外：收成 6 個後解鎖）
 const CROPS = {
-  radish:{seed:6, sec:14, lv:0}, carrot:{seed:12, sec:22, lv:1}, corn:{seed:20, sec:32, lv:1}, pumpkin:{seed:40, sec:45, lv:2},
+  radish:{seed:6, sec:30, lv:0}, carrot:{seed:12, sec:46, lv:1}, corn:{seed:20, sec:66, lv:1}, pumpkin:{seed:40, sec:100, lv:2},
   // 季節限定：0 春 1 夏 2 秋 3 冬；again = 收成後會再長；n = 一次收幾個
-  strawberry:{seed:18, sec:20, lv:0, season:0, again:1}, tomato:{seed:26, sec:24, lv:0, season:1, again:1}, yam:{seed:22, sec:24, lv:0, season:2, n:2}, cabbage:{seed:26, sec:28, lv:0, season:3},
+  strawberry:{seed:18, sec:46, lv:0, season:0, again:1}, tomato:{seed:26, sec:56, lv:0, season:1, again:1}, yam:{seed:22, sec:54, lv:0, season:2, n:2}, cabbage:{seed:26, sec:64, lv:0, season:3},
 };
 const CROP_KEYS = Object.keys(CROPS);
 const RECIPES = [

@@ -42,12 +42,12 @@ function choose(c){
     if(list.includes(w)){ const n=Math.min(2,S.inv[w]); S.inv[w]-=n; say(`正好要找${ITEMS[w].name}！`); return {k:w,n,p:boost(sellPrice(w)),gift:Math.round(sellPrice(w)*n*.5)}; }
     say(`有${ITEMS[w].name}嗎？真可惜…`); return null; }
   if(!list.length){ say('今天沒賣東西嗎？'); return null; }
-  let p; const k=list.includes(S.hot)&&Math.random()<.5?S.hot:pick(list), _=p=sellPrice(k), r=p/(ITEMS[k].base*(S.hot==k?1.4:1)*(fest()?1.25:1));
+  let p; const k=list.includes(S.hot)&&Math.random()<.5?S.hot:pick(list), _=p=sellPrice(k), many=Math.max(0,(S.today.sales[k]?.n||0)-6), r=p/(ITEMS[k].base*(S.hot==k?1.4:1)*(fest()?1.25:1))+many*.05; // 同一種一天賣超過 6 個，客人會慢慢買膩
   if(Math.random()<(S.shop?1/(1+Math.exp((r-1.28)*6)):.96)){
     const n=Math.min(S.inv[k],1+(r<.92&&Math.random()<.7?1:0)+(r<.75&&Math.random()<.6?1:0));
     S.inv[k]-=n; S.cost[k]=S.cost[k]||0; p=boost(p); say(r<.85?'好便宜！':pick(['看起來好好吃！','就買這個！','我喜歡這個'])); return {k,n,p};
   }
-  S.today.miss++; say(`${ITEMS[k].name}有點貴…`); return null;
+  S.today.miss++; say(many>3?`${ITEMS[k].name}買過了，有別的嗎？`:`${ITEMS[k].name}有點貴…`); return null;
 }
 function finish(c,b,tip){ tip+=b.gift||0; const rev=b.p*b.n; log(b.k,b.n,rev); S.coins+=rev+tip; S.today.tips+=tip; me().sold+=rev+tip; bump('sold',b.n);
   float(c.map,c.x,c.y-46,`+${rev}`+(tip?`　小費 +${tip}`:''),'#ffe48a'); const cn=chain('coin',6); if(S.map==c.map){ coinFx(c.x,c.y-30,rev+tip); praise('coin',cn,c.x,c.y-62); } for(let i=0;i<6&&S.map==c.map;i++) parts.push({x:c.x,y:c.y-30,vx:rand(-40,40),vy:rand(-80,-30),t:.5,col:'#ffc83c'}); if(tip){ c.say='謝謝老闆！'; c.sayT=1.5; } sfx('coin',pitch(cn)); hud(); }
@@ -158,7 +158,7 @@ const priceRow=k=>{ const r=S.price[k]/ITEMS[k].base; return `<div class="row sa
 const listed=()=>[...new Set(S.shelf.slice(0,SHOP[S.shop].slots).filter(Boolean))];
 V.stall=()=>wrap(SHOP[S.shop].name, `<p class="sub">點一格，選要賣的東西。${S.shop?'':'客人會自己來買。'}</p><div class="slots">${Array.from({length:SHOP[S.shop].slots},(_,i)=>slotBtn(i)).join('')}</div>${S.shop&&listed().length?'<h3>要賣多少？</h3>'+listed().map(priceRow).join(''):''}${(S.stat.sold||0)>=3||S.shop?upCard():''}`);
 V.slot=()=>{ const ks=Object.keys(ITEMS).filter(k=>S.inv[k]>0&&k!='sugar'); return wrap('要擺什麼？', ks.length?`<div class="slots">${ks.map(k=>`<button data-put="${k}" class="slot ${S.shelf[slotAt]==k?'on':''}">${ic('i_'+k,3)}<b>${ITEMS[k].name}<br>${S.inv[k]} 個</b></button>`).join('')}${S.shelf[slotAt]?'<button data-put="" class="slot none"><span class="plus">✕</span><b>收起來</b></button>':''}</div>`:'<p class="empty">倉庫裡還沒有商品。先去收成作物，或到森林採集。</p>'); };
-V.counter=()=>wrap('櫃台', `<p class="sub">客人排隊時，站在這裡按動作鍵結帳，會拿到小費。今日熱門：${ITEMS[S.hot].name}</p><div class="disc"><b>促銷</b>${[100,90,80,70].map(d=>`<button data-disc="${d}" class="${S.disc==d?'on':''}">${d==100?'不打折':d/10+' 折'}</button>`).join('')}<small>打折時客人來得更快，但每件收得比較少</small></div><button class="big alt" data-go="decor">店面裝潢（${S.decor.length}/${DECOR.length}）</button><h3>定價</h3>${listed().map(priceRow).join('')||'<p class="empty">架上還沒有商品，走到展示架旁擺上去吧。</p>'}${upCard()}`);
+V.counter=()=>wrap('櫃台', `<p class="sub">客人排隊時，站在這裡按動作鍵結帳，會拿到小費。同一種商品賣太多，客人會買膩，多擺幾種比較好賣。今日熱門：${ITEMS[S.hot].name}</p><div class="disc"><b>促銷</b>${[100,90,80,70].map(d=>`<button data-disc="${d}" class="${S.disc==d?'on':''}">${d==100?'不打折':d/10+' 折'}</button>`).join('')}<small>打折時客人來得更快，但每件收得比較少</small></div><button class="big alt" data-go="decor">店面裝潢（${S.decor.length}/${DECOR.length}）</button><h3>定價</h3>${listed().map(priceRow).join('')||'<p class="empty">架上還沒有商品，走到展示架旁擺上去吧。</p>'}${upCard()}`);
 
 V.box=()=>wrap('倉庫', `<div class="slots">${Object.keys(ITEMS).filter(k=>S.inv[k]>0).map(k=>`<div class="slot">${ic('i_'+k,3)}<b>${ITEMS[k].name}<br>${S.inv[k]} 個</b></div>`).join('')||'<p class="empty">倉庫是空的。</p>'}</div>`);
 V.work=()=>wrap('工坊', hello('work',canTool()?'材料齊了！要我現在動手嗎？':'帶礦石和翅膀來，我幫你打造更好的工具。')+UPGRADES.filter(u=>u.at<=S.shop).map(u=>{ const l=S.up[u.id], mx=u.name.length, s=u.id=='sword'?1.4:2; if(l>=mx) return row(ic(u.icon[mx-1],s),u.name[mx-1],'已經是最好的了','','off');

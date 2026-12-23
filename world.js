@@ -337,7 +337,7 @@ function roll(){ if(!wild()||P.roll||P.rollCd>0||fade||P.act) return; let x=(key
 function unstick(){ const m=maps[S.map]; for(let r=2;r<80;r+=3) for(let a=0;a<16;a++){ const x=S.x+Math.cos(a*.3927)*r, y=S.y+Math.sin(a*.3927)*r; if(x>8&&x<m.w*T-8&&!blocked(m,x,y)){ S.x=x; S.y=y; return; } } }
 function updateField(dt){
   const sp=(S.proj.lib?1.2:1)*(treeLv()>=2?1.1:1)*dt;
-  S.plots.forEach((p,i)=>{ if(FX[i]>0) FX[i]-=dt; if(p.c&&p.g<3){ if(S.up.water||S.rain) p.w=1; if(p.w){ p.p+=sp; if(p.p>=CROPS[p.c].sec) grow(p,i); } } });
+  S.plots.forEach((p,i)=>{ if(FX[i]>0) FX[i]-=dt; if(p.c&&p.g<3){ if(S.up.water||S.rain) p.w=1; if(p.w){ p.p+=sp; if(p.p>=CROPS[p.c].sec*((S.stat.harvest||0)<6?.5:1)) grow(p,i); } } });
 }
 function grow(p,i){ p.g++; if(p.g==3){ S.grown=(S.grown||0)+1; p.s=S.grown%10==0?1:0; } // 每長成 10 株，第 10 株是閃亮大作物
   p.p=0; p.w=S.up.water?1:0; FX[i]=.35; const [x,y]=plotXY(i); if(S.map=='farm'){ for(let n=0;n<5;n++) parts.push({x:x+rand(-6,6),y:y+rand(-8,2),vx:0,vy:-28,t:.5,col:p.g>=3?'#ffe48a':'#c8f59a',g:0}); if(p.g>=3) sfx('ripe'); } }
@@ -371,7 +371,7 @@ function spawnWild(dt){
 }
 function updateSpawns(dt){
   spawnWild(dt);
-  if((spawnC-=dt)<0){ spawnC=rand(.8,1.2)*[7,6.5,6,5.8][S.shop]*DISC[S.disc]*(S.proj.inn?.75:1)*(fest()?.55:1)*(S.rain?1.25:1)*(S.shop>=2?.93**S.decor.length:1)*(treeLv()>=4?.92:1); if(customers.length<[6,6,13,18][S.shop] && S.t/DAY_SECONDS<.94) addCustomer(); }
+  if((spawnC-=dt)<0){ spawnC=rand(.8,1.2)*[7,7,7,6][S.shop]*DISC[S.disc]*(S.proj.inn?.88:1)*(fest()?.55:1)*(S.rain?1.25:1)*(S.shop>=2?.96**S.decor.length:1)*(treeLv()>=4?.92:1); if(customers.length<[6,6,13,18][S.shop] && S.t/DAY_SECONDS<.94) addCustomer(); }
 }
 // ---- 客人：照著步驟清單走
 function addCustomer(){
