@@ -114,9 +114,9 @@ const VILLAGERS = ['阿福伯','小麥','米亞','鐵匠大熊','郵差小藍','
 const FOLK = {
   fu:  {name:'阿福伯', c:13, map:'farm', x:222, y:262, d:2, route:[[0,222,262],[.3,222,182],[.55,250,158],[.8,222,262]], like:['carrot','yam','cabbage','egg','soup'], say:['作物頭上有水滴，就是口渴了。','按住空白鍵邊走邊澆，比較省力喔。','睡一覺起來，澆過水的作物會長大一截。','蘿蔔拔起來的那一刻，最開心了！']},
   mai: {name:'小麥', c:5, map:'town', x:412, y:236, d:3, route:[[0,412,236],[.3,330,246],[.55,226,250],[.85,412,236]], like:['strawberry','berry','jam','pie','tomato'], say:['我最喜歡逛你的攤位了。','今天大家好像特別想買{hot}呢。','等你開了店，我要當第一個客人！','聽說有人從路邊攤做到鎮上最大的店。']},
-  mia: {name:'米亞', c:0, map:'town', x:500, y:172, d:0, route:[[0,500,172],[.35,330,156],[.65,110,166],[.88,500,172]], like:['fishM','fishS','grill','silver','crystal'], say:['森林入口的鼴鼠會先抖一下，再衝過來。','紫色的蝙蝠撞到人就會飛走。','森林越深處，寶物越稀有。','背包滿了就先回來吧，別逞強。']},
+  mia: {name:'米亞', c:0, map:'town', x:424, y:172, d:0, route:[[0,424,172],[.35,330,156],[.65,110,166],[.88,424,172]], like:['fishM','fishS','grill','silver','crystal'], say:['森林入口的鼴鼠會先抖一下，再衝過來。','紫色的蝙蝠撞到人就會飛走。','森林越深處，寶物越稀有。','背包滿了就先回來吧，別逞強。']},
 };
-const KEEPERS = { shop:{name:'小綠',c:4}, work:{name:'鐵匠大熊',c:3}, inn:{name:'老闆娘',c:9}, smith:{name:'隊長',c:8}, lib:{name:'館長',c:14} };
+const KEEPERS = { shop:{name:'小綠',c:4}, work:{name:'鐵匠大熊',c:3}, inn:{name:'老闆娘',c:9}, smith:{name:'隊長',c:8}, wares:{name:'木匠阿樹',c:2}, lib:{name:'館長',c:14} };
 // at = 目標地點，畫面上會有箭頭帶路
 const QUESTS = [
   {t:'清理農田裡的雜草和石頭', k:'clear', n:3, at:'field'},
@@ -140,6 +140,8 @@ const QUESTS = [
   {t:'走進森林裡的礦坑', k:'mine', n:1, at:'mine'},
   {t:'在農場蓋一間雞舍', k:'coop', n:1, at:'coop'},
   {t:'撿起雞舍裡的雞蛋', k:'egg', n:2, at:'coop'},
+  {t:'認識來訪的旅人，請他住下來', k:'invite', n:1, at:'visitor'},
+  {t:'到鄰居小路按「布置」，蓋好他的房子', k:'nbhome', n:1, at:'lane'},
   {t:'完成公布欄上的委託', k:'order', n:1, at:'board'},
   {t:'開一間自己的小店', k:'shoplv', n:2, at:'stall'},
   {t:'站櫃台幫客人結帳', k:'serve', n:3, at:'stall'},

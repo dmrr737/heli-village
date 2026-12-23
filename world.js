@@ -43,8 +43,8 @@ const deco=(m,s,x,y,solid)=>{ const a=ATLAS[s]; m.objs.push({s,x,y:y-a[3],f:y-2}
 const POND={x:18,y:13,w:8,h:5};
 function buildFarm(){
   const m=maps.farm=makeMap(30,23), r=rng(7);
-  m.rect(3,8,27,2,m.dirt); m.rect(7,10,2,3,m.dirt); m.rect(3,12,10,8,m.dirt);
-  const k=border(m,r,0,1); [[14,20],[16,19],[21,20],[25,20]].forEach(p=>m.tree(p[0],p[1],k()));
+  m.rect(0,8,30,2,m.dirt); m.rect(7,10,2,3,m.dirt); m.rect(3,12,10,8,m.dirt);
+  const k=border(m,r,1,1); [[14,20],[16,19],[21,20],[25,20]].forEach(p=>m.tree(p[0],p[1],k()));
   house(m,'houseA',3*T);
   for(const [s,x,y] of [['mail',8,7],['bush',9,11],['bush',6,11],['flower2',13,17],['flower0',10,7],['flower3',11,7],['bush',16,11],['arrow',27,7]]) m.objs.push({s,x:x*T,y:y*T,f:y*T+13});
   deco(m,'f_hay',14*T,7*T+6,1); deco(m,'f_hay',15*T+6,7*T+8,1); deco(m,'t_barrel',2*T+2,8*T,1); m.rect(20,5,3,2,m.solid);
@@ -55,14 +55,14 @@ const LAMPS=[[9*T,8*T-2],[14*T-4,8*T-2],[19*T,8*T-2],[9*T+6,17*T],[27*T-8,17*T],
 function buildTown(){
   const m=maps.town=makeMap(36,23), r=rng(11);
   m.rect(0,8,36,2,m.dirt); m.rect(9,10,18,7,m.dirt);
-  const k=border(m,r,1,1); [[2,16],[5,18],[30,14],[11,20],[19,20],[28,19],[32,17]].forEach(p=>m.tree(p[0],p[1],k()));
+  const k=border(m,r,1,1); [[2,16],[5,18],[11,20],[19,20],[28,19],[32,17]].forEach(p=>m.tree(p[0],p[1],k()));
   house(m,'houseB',3*T); house(m,'houseC',10*T);
   for(const id in LOTS){ const l=LOTS[id]; m.rect(Math.round(l.x/T),5,Math.round(l.w/T),2,m.solid); }
   deco(m,'board',BOARD.x,BOARD.y,1); m.fount={x:11*T,y:12*T-4}; m.boxes.push([m.fount.x+1,m.fount.y+26,30,20]);
   for(const [x,y] of LAMPS) deco(m,'t_lamp',x,y,1);
-  deco(m,'t_bench',10*T,16*T+6,1); deco(m,'t_bench',12*T+6,16*T+6,1); deco(m,'t_bench2',23*T,16*T+8,1); deco(m,'t_fb',29*T,11*T+8,1);
+  deco(m,'t_bench',10*T,16*T+6,1); deco(m,'t_bench',12*T+6,16*T+6,1); deco(m,'t_bench2',23*T,16*T+8,1); m.objs.push({s:'house2',x:29*T,y:14*T-58,f:14*T-6}); m.rect(29,11,4,2,m.solid);
   deco(m,'t_table',29*T,17*T,1); deco(m,'t_barrel',13*T+2,7*T+8,1); deco(m,'planter',31*T+8,7*T+4,1);
-  for(const [s,x,y] of [['bush',8,11],['bush',27,11],['flower1',4,16],['flower0',8,15],['flower2',31,12],['arrow',33,7],['bush',2,11]]) m.objs.push({s,x:x*T,y:y*T,f:y*T+13});
+  for(const [s,x,y] of [['bush',8,11],['bush',27,11],['flower1',4,16],['flower0',8,15],['arrow',33,7],['bush',2,11]]) m.objs.push({s,x:x*T,y:y*T,f:y*T+13});
   m.boxes.push([VT.x-9,VT.y-7,18,8]);
   paint(m,5,c=>flowerTown(c,m));
 }
@@ -87,8 +87,8 @@ function buildForest(){
   spriteSigns(m);
 }
 // ---- 室內：每間房子都進得去
-const ROOM_SIZE = {home:[11,9], shop:[11,8], work:[11,8], inn:[13,9], smith:[12,8], lib:[13,8], store:[13,9], coop:[10,8], den:[11,9]};
-const DOORS = {den:{map:'home',x:150,y:86}, home:{map:'farm',x:3*T+36,y:8*T}, coop:{map:'farm',x:20*T+24,y:8*T}, shop:{x:3*T+40,y:8*T}, work:{x:10*T+23,y:8*T}, store:{x:17*T+36,y:13*T},
+const ROOM_SIZE = {home:[11,9], shop:[11,8], work:[11,8], inn:[13,9], smith:[12,8], lib:[13,8], store:[13,9], coop:[10,8], den:[11,9], wares:[13,8], nbh:[9,8]};
+const DOORS = {nbh:{map:'lane',x:28*T,y:9*T}, wares:{x:29*T+29,y:14*T}, den:{map:'home',x:150,y:86}, home:{map:'farm',x:3*T+36,y:8*T}, coop:{map:'farm',x:20*T+24,y:8*T}, shop:{x:3*T+40,y:8*T}, work:{x:10*T+23,y:8*T}, store:{x:17*T+36,y:13*T},
   inn:{x:LOTS.inn.x+24,y:8*T}, smith:{x:LOTS.smith.x+22,y:8*T}, lib:{x:LOTS.lib.x+40,y:8*T}};
 const doorMap = id => DOORS[id].map||'town';
 const doorOpen = id => id=='coop' ? !!S.coop : id=='store' ? S.shop>=2 : PROJECTS.some(p=>p.id==id) ? !!S.proj[id] : true;
@@ -96,7 +96,7 @@ function buildRoom(id){
   let [w,h]=ROOM_SIZE[id]; if(id=='store'&&S.shop>=3) w=17;
   const m=maps[id]=makeMap(w,h), W=w*T, H=h*T, cx0=W/2; m.room=id; m.rect(0,0,w,2,m.solid);
   const g=m.ground=document.createElement('canvas'); g.width=W; g.height=H; const c=g.getContext('2d');
-  const tx=id=='coop'?'shop':id=='den'?(S.dens?.[S.den]||'home'):id, fl=ATLAS['fl_'+tx], wl=ATLAS['wl_'+tx];
+  const tx=id=='coop'?'shop':id=='den'?(S.dens?.[S.den]||'home'):id=='wares'?'shop':id=='nbh'?(NB[S.nbIn]?.style||'home'):id, fl=ATLAS['fl_'+tx], wl=ATLAS['wl_'+tx];
   for(let y=2;y<h;y++) for(let x=0;x<w;x++) c.drawImage(img, fl[0]+(x==0?0:16), fl[1]+(y==2?0:16),16,16,x*T,y*T,16,16);
   for(let x=0;x<w;x++) c.drawImage(img,wl[0],wl[1],16,32,x*T,0,16,32);
   c.fillStyle='rgba(40,36,80,.18)'; c.fillRect(0,32,W,3);
@@ -110,6 +110,8 @@ function buildRoom(id){
     flat('window',46,1); flat('rug',62,72); put('stove',10,24); put('fridge',28,14); put('kcounter',46,25); put('dresser',80,13); put('bed',149,26,34);
     put('table',14,72,26); put('stool',54,84,5); put('chest',150,102); put('plant',10,110,8); top('i_soup',20,76,107); m.cat={x:93,y:92};
     spot('cook','煮料理',26,52,26); spot('who','換角色',112,54,20); spot('bed','上床睡覺',146,64,20); spot('box','看倉庫',150,122,20); spot('cat','摸摸貓咪',93,96,17); c.fillStyle='#34325a'; c.fillRect(165,70,11,31); c.fillStyle='#b87b46'; c.fillRect(167,72,9,27); c.fillStyle='#e0ac70'; c.fillRect(167,72,9,2); c.fillStyle='#ffc83c'; c.fillRect(168,86,2,3); spot('den','去自己的房間',160,88,17);
+  } else if(id=='wares'){
+    put('rack',8,12,8); flat('window',52,1); flat('paint',96,10); put('counter2',146,42,20); keeper(168,40); put('crate',192,58,10); spot('wares','和阿樹買家具',168,74,24); m.show=[[30,62],[84,62],[30,108],[84,108],[140,108]]; m.show.forEach(([x,y],i)=>{ c.fillStyle='rgba(52,50,90,.16)'; c.fillRect(x-22,y-12,44,14); spot('ware-'+i,'看這件家具',x,y+8,17); });
   } else if(id=='shop'){
     put('jars',8,6); put('jars',38,6); flat('window',72,1); put('jars2',108,6); put('jars2',138,6); put('counter2',65,56,20); keeper(88,54);
     for(const [k,x,y] of [['radish',12,82],['carrot',12,102],['corn',146,82],['pumpkin',146,102]]){ put('crate',x,y,10); top('i_'+k,x-2,y-7,y+15); top('i_'+k,x+5,y-6,y+15.1); }
@@ -220,7 +222,7 @@ const farmSpots = () => [
 const townSpots = () => [
   ...(S.shop<2?[{id:'stall', t:'整理攤位', x:19*T, y:13*T+6, r:34}]:[]), {id:'board', t:'看委託', x:BOARD.x+16, y:BOARD.y+6, r:22}, {id:'wish', t:'向噴水池許願', x:12*T, y:15*T-2, r:20}, {id:'vtree', t:treeLv()>=1&&S.tgift!=S.day?'撿樹下的種子':(S.glow||0)>0?'把微光送給合力樹':'看看合力樹', x:VT.x, y:VT.y+6, r:24}, ...(fest()?[{id:'contest', t:'參加料理大賽', x:HOST.x, y:HOST.y, r:24}]:[]),
   ...PROJECTS.filter(p=>!S.proj[p.id]).map(p=>({id:'proj-'+p.id, t:'看重建計畫', x:LOTS[p.id].x+LOTS[p.id].w/2, y:8*T+4, r:22})), ...folkSpots() ];
-const hasMail = () => S.day<=LETTERS.length && S.mail!=S.day;
+const hasMail = () => S.mail!=S.day && !!todayLetter();
 // 雞群在院子裡散步
 const YARD={x0:15*T,x1:27*T,y0:10*T+8,y1:12*T+6}, HENS=[0,1,2,3].map(i=>({x:(17+i*2.5)*T,y:11.4*T,tm:i,vx:0,vy:0,peck:0,f:1}));
 function updateHens(dt){ for(const h of HENS){ if((h.tm-=dt)<0){ h.tm=rand(1,3.2); const g=Math.random(); h.peck=g<.45; h.vx=g>.6?rand(-17,17):0; h.vy=g>.6?rand(-9,9):0; if(h.vx) h.f=Math.sign(h.vx); } h.x=clamp(h.x+h.vx*dt,YARD.x0,YARD.x1); h.y=clamp(h.y+h.vy*dt,YARD.y0,YARD.y1); } }
@@ -230,7 +232,7 @@ function cast(){ const cxp=(POND.x+POND.w/2)*T, cyp=(POND.y+POND.h/2)*T, dx=cxp-
 const biting=()=>P.fish&&P.fish.t>P.fish.bite;
 function reel(){ const f=P.fish; if(f.t<.4) return; P.fish=null; if(f.t>f.bite){ burst(f.x,f.y,'#bfe8ff',14); const r=Math.random(); bump('fish'); liftUp(r<.62?'fishS':r<.94?'fishM':'fishG'); if(r>=.94) toast('哇！是傳說中的黃金鯉魚！'); } else toast('太早拉了，等浮標沉下去再拉'); }
 function updateFish(dt,moving){ const f=P.fish; if(!f) return; const w=f.t; f.t+=dt; if(w<=f.bite&&f.t>f.bite){ sfx('bell'); burst(f.x,f.y,'#bfe8ff',8); } if(f.t>f.bite+1){ P.fish=null; toast('魚跑掉了，再試一次'); } else if(moving) P.fish=null; }
-function nearSpot(){ let b=null,bd=1e9; for(const s of (S.map=='farm'?farmSpots():S.map=='town'?townSpots():maps[S.map].spots).concat(decoSpots())){ const d=dist(s,S); if(d<(s.r||22)&&d<bd){b=s;bd=d;} } return b; }
+function nearSpot(){ let b=null,bd=1e9; for(const s of (S.map=='farm'?farmSpots():S.map=='town'?townSpots():S.map=='lane'||S.map=='nbh'||S.map=='forest'?maps[S.map].spots.concat(folkSpots()):maps[S.map].spots).concat(decoSpots())){ const d=dist(s,S); if(d<(s.r||22)&&d<bd){b=s;bd=d;} } return b; }
 
 let lastPlot=-1;
 const DUR={till:.46, water:.55, plant:.4, clear:.42, harvest:.95};
@@ -320,8 +322,9 @@ function updatePlayer(dt){
   updateWork(dt);
   if(fade) return;
   if(blocked(maps[S.map],S.x,S.y)) unstick();
-  if(S.map=='farm'||S.map=='town'){
-    const farm=S.map=='farm';
+  if(S.map=='lane'){ if(S.x>maps.lane.w*T-10) go('farm',16,9*T,0); else if(P.moving&&P.dir==1) for(const id of residents()){ const d=homeOf(id); if(Math.abs(S.x-d.x)<9&&S.y<d.y-6&&S.y>d.y-16){ enterNb(id); break; } } }
+  else if(S.map=='farm'||S.map=='town'){
+    const farm=S.map=='farm'; if(farm&&S.x<9) return go('lane',maps.lane.w*T-18,9*T,2);
     if(S.x>maps[S.map].w*T-10) farm?go('town',16,9*T,0):go('forest',16,16*T,0,()=>toast('越往東走，怪物越強'));
     else if(!farm&&S.x<9) go('farm',maps.farm.w*T-18,9*T,2);
     else if(P.moving&&P.dir==1) for(const id in DOORS){ const d=DOORS[id]; if(doorMap(id)==S.map&&doorOpen(id)&&Math.abs(S.x-d.x)<9&&S.y<d.y-6&&S.y>d.y-16){ enter(id); break; } }
@@ -430,13 +433,13 @@ function drawCrop(p,i,x,y){
   if(p.c&&!p.w&&p.g<3){ const b=Math.sin(clock*4+i)*.8; cx.fillStyle='#34325a'; cx.beginPath(); cx.arc(x+13,y+b,3.6,0,7); cx.fill(); cx.fillStyle='#7fd0ff'; cx.beginPath(); cx.arc(x+13,y+.5+b,2,0,7); cx.moveTo(x+11.2,y-.3+b); cx.lineTo(x+13,y-2.8+b); cx.lineTo(x+14.8,y-.3+b); cx.fill(); }
 }
 function mark(x,y){ const b=Math.abs(Math.sin(clock*4))*5; cx.fillStyle='#34325a'; cx.beginPath(); cx.moveTo(x-8,y-13-b); cx.lineTo(x+8,y-13-b); cx.lineTo(x,y-1-b); cx.fill(); cx.fillStyle='#ffc83c'; cx.beginPath(); cx.moveTo(x-5.4,y-11.5-b); cx.lineTo(x+5.4,y-11.5-b); cx.lineTo(x,y-3.6-b); cx.fill(); }
-const PLACE={deco:()=>[16.5*T,11*T], vtree:()=>[VT.x,VT.y-treeArt(treeLv(),season()).height-14], field:()=>[8*T,13*T], mail:()=>[8*T+8,7*T], fish:()=>[POND.x*T-6,14*T], tree:()=>[TREE_X[0],6*T], stall:()=>S.shop>=2?[DOORS.store.x,DOORS.store.y-60]:[19*T,13*T-46], board:()=>[BOARD.x+16,BOARD.y-30], mai:()=>[FOLK.mai.x,FOLK.mai.y-32]};
-const AT={deco:'farm',field:'farm',home:'farm',mail:'farm',fish:'farm',coop:'farm',tree:'farm',forest:'forest',mine:'forest'}, ORDER=['farm','town','forest'];
+const PLACE={visitor:()=>{ const v=visitor(); return v?[FOLK[v].x,FOLK[v].y-46]:[-99,-99]; }, lane:()=>[22*T,7*T], deco:()=>[16.5*T,11*T], vtree:()=>[VT.x,VT.y-treeArt(treeLv(),season()).height-14], field:()=>[8*T,13*T], mail:()=>[8*T+8,7*T], fish:()=>[POND.x*T-6,14*T], tree:()=>[TREE_X[0],6*T], stall:()=>S.shop>=2?[DOORS.store.x,DOORS.store.y-60]:[19*T,13*T-46], board:()=>[BOARD.x+16,BOARD.y-30], mai:()=>[FOLK.mai.x,FOLK.mai.y-32]};
+const AT={deco:'farm',field:'farm',home:'farm',mail:'farm',fish:'farm',coop:'farm',tree:'farm',forest:'forest',mine:'forest'}, ORDER=['lane','farm','town','forest']; Object.defineProperty(AT,'visitor',{get(){ const v=visitor(); return v?FOLK[v].map:S.map; }}); AT.lane='lane'; AT.wares='town';
 function drawGuide(){ // 黃色箭頭：目標在別張地圖時，指向出口
   const q=QUESTS[S.quest]; if(!q||panel||build||S.map=='mine') return; const m=maps[S.map];
   if(m.room){ if((S.map=='store'?'stall':S.map)!=q.at&&(S.y<m.h*T-44||Math.abs(S.x-m.w*T/2)>24)) mark(m.w*T/2,m.h*T-12); return; }
   const a=ORDER.indexOf(S.map), b=ORDER.indexOf(AT[q.at]||'town');
-  if(a<b) return mark((m.w-1.6)*T,8.6*T); if(a>b) return mark(1.6*T,S.map=='forest'?15*T:8.6*T); if(S.map=='forest'){ if(q.at=='mine') mark(CAVE.x+32,CAVE.y-54); return; }
+  if(a<b) return mark((m.w-1.6)*T,8.6*T); if(a>b) return mark(1.6*T,S.map=='forest'?15*T:8.6*T); if(S.map=='forest'&&q.at!='visitor'){ if(q.at=='mine') mark(CAVE.x+32,CAVE.y-54); return; }
   if(q.at=='inn'||q.at=='smith'){ const p=PROJECTS.find(p=>!S.proj[p.id]); if(p) mark(LOTS[p.id].x+LOTS[p.id].w/2,4*T); return; }
   if(q.at=='field'&&target()>=0) return;
   const p=PLACE[q.at]?PLACE[q.at]():[DOORS[q.at].x,DOORS[q.at].y-62]; mark(p[0],p[1]);
@@ -452,7 +455,7 @@ function render(){
   const L=[]; drawDecoObjs(m,L);
   const vis=(x,y)=>x>cam.x-90&&x<cam.x+W+10&&y>cam.y-70&&y<cam.y+H+50;
   for(const o of m.objs) if(vis(o.x,o.y)) L.push([o.f,()=>spr(cx,o.s,o.x,o.y)]);
-  for(const id in FOLK){ const f=FOLK[id]; if(f.map==S.map) L.push([f.y,()=>{ shadow(f.x,f.y+2,5); person(f.c,f.x,f.y,f.d,f.w||0,f.mv,'n'); }]); }
+  for(const id in FOLK){ const f=FOLK[id]; if(f.map==S.map) L.push([f.y,()=>{ shadow(f.x,f.y+2,5); person(f.c,f.x,f.y,f.d,f.w||0,f.mv,'n'); if(f.nb&&!S.nb[id]) label('！',f.x,f.y-36+Math.sin(clock*4),'#34325a',9,'#ffc83c'); else if(f.emo) label(f.emo,f.x,f.y-35,'#34325a',7,'#fff'); }]); }
   if(S.map=='farm'){
     drawPlots();
     S.plots.forEach((p,i)=>{ if(!p.c&&!p.deb||i>=(S.up.field?40:24)) return; const x=(FIELD.x+i%8)*T, y=(FIELD.y+(i>>3))*T; L.push([y+12,()=>drawCrop(p,i,x,y)]); });
@@ -469,10 +472,12 @@ function render(){
       if(S.proj[p.id]) L.push([8*T-6,()=>spr(cx,p.sprite,l.x,8*T-58)]);
       else L.push([7*T,()=>{ cx.fillStyle='rgba(120,70,30,.3)'; cx.beginPath(); cx.roundRect(l.x+2,5*T,l.w-4,2.4*T,5); cx.fill(); spr(cx,'bigrock',l.x+4,4.6*T); spr(cx,'log',l.x+l.w-22,5.4*T); spr(cx,'sign',l.x+l.w/2-8,6.5*T); }]);
     }
+  } else if(S.map=='lane'){
   } else if(m.room){
     if(m.keeper){ const k=m.keeper; L.push([k.y,()=>person(k.c,k.x,k.y,3,0,0,'n')]); }
     if(m.guests) for(const g of m.guests) L.push([g.y,()=>person(g.c,g.x,g.y,g.d,0,0,'n')]);
     if(m.cat) L.push([m.cat.y,()=>{ const a=ATLAS.cat; cx.drawImage(img,a[0]+Math.floor(clock*5)%8*48,a[1],48,16,m.cat.x-24,m.cat.y-10,48,16); }]);
+    if(m.show){ const l=wares(); m.show.forEach(([x,y],i)=>L.push([y,()=>drawDeco({k:l[i],x:x/T-FURN[l[i]].w/2,y:y/T-FURN[l[i]].h,l:'o'})])); }
     if(m.slots) m.slots.forEach((s,i)=>{ const k=S.shelf[i], n=k?S.inv[k]||0:0; if(k&&n) L.push([s.y-14,()=>{ for(let j=0;j<Math.min(3,n);j++) spr(cx,'i_'+k,s.x-15+j*8,s.y-32); }]); else L.push([s.y-14,()=>label('＋',s.x,s.y-26,'#fff3a8',8)]); });
   } else {
     if(m.mine){ L.push([m.start.y-14,()=>spr(cx,'ladder',m.start.x-8,m.start.y-38)]); if(m.spots.some(s=>s.id=='down')) spr(cx,'hole',m.exit.x-10,m.exit.y-9); if(m.chest) L.push([m.chest.y,()=>spr(cx,'f_chest',m.chest.x-10,m.chest.y-14)]); for(const b of shots) L.push([b.y+10,()=>{ shadow(b.x,b.y+10,4); spr(cx,b.k,b.x-8,b.y-8); }]); }
@@ -500,10 +505,11 @@ function render(){
   const tag=(n,x,y)=>label(n,x,y,'#fff',7,'#34325acc');
   if(S.map=='farm'){
     const i=target(); if(i>=0&&playing()&&!P.act&&!P.sit){ const k=plotAction(i).k, a=k=='till'||k=='water'?areaOf(k,i):[i]; cx.strokeStyle='#fff'; cx.lineWidth=1; for(const j of a.length?a:[i]) cx.strokeRect((FIELD.x+j%8)*T+.5,(FIELD.y+(j>>3))*T+.5,15,15); }
-    if(!panel&&!build){ tag('我的家',DOORS.home.x,8*T-68); tag(S.coop?'雞舍':'空地',21*T+8,S.coop?8*T-68:4.6*T); tag('小鎮 ▶',28*T,6.6*T); }
+    if(!panel&&!build){ tag('我的家',DOORS.home.x,8*T-68); tag(S.coop?'雞舍':'空地',21*T+8,S.coop?8*T-68:4.6*T); tag('小鎮 ▶',28*T,6.6*T); tag('◀ 鄰居小路',2.9*T,10.7*T); }
+  } else if(S.map=='lane'){ if(!panel&&!build) laneTags(tag);
   } else if(S.map=='town'){
     if(f>.72){ cx.globalCompositeOperation='lighter'; for(const [x,y] of LAMPS){ const g=cx.createRadialGradient(x+6,y-48,2,x+6,y-40,52); g.addColorStop(0,'rgba(255,170,90,.26)'); g.addColorStop(1,'rgba(255,150,80,0)'); cx.fillStyle=g; cx.fillRect(x-50,y-96,112,112); } cx.globalCompositeOperation='source-over'; }
-    if(!panel){ tag('種子店',DOORS.shop.x,8*T-68); tag('工坊',DOORS.work.x,8*T-68); tag('合力樹',VT.x,VT.y+12); tag('公布欄',BOARD.x+16,BOARD.y-36); for(const p of PROJECTS) S.proj[p.id]?tag(p.name,DOORS[p.id].x,8*T-68):tag('待重建',LOTS[p.id].x+LOTS[p.id].w/2,4.2*T); tag('◀ 農場',2.2*T,6.6*T); tag('森林 ▶',34*T,6.6*T); }
+    if(!panel){ tag('家具店',DOORS.wares.x,14*T-68); tag('種子店',DOORS.shop.x,8*T-68); tag('工坊',DOORS.work.x,8*T-68); tag('合力樹',VT.x,VT.y+12); tag('公布欄',BOARD.x+16,BOARD.y-36); for(const p of PROJECTS) S.proj[p.id]?tag(p.name,DOORS[p.id].x,8*T-68):tag('待重建',LOTS[p.id].x+LOTS[p.id].w/2,4.2*T); tag('◀ 農場',2.2*T,6.6*T); tag('森林 ▶',34*T,6.6*T); }
   } else if(S.map=='forest') label('◀ 小鎮',4.6*T,12.6*T,'#fff',7,'#34325acc');
   for(const c of customers) if(c.say&&c.map==S.map) label(c.say,c.x,c.y-36,'#34325a',7,'#fff');
   drawGuide(); drawBuild(W,H);

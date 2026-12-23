@@ -14,7 +14,7 @@ function useTree(i){ const t=S.trees[i];
   if(!treeRipe(t)) return toast(treeText(i));
   t.got=S.day; shakeTree[i]=.5; sfx('pull'); for(let n=0;n<12;n++) parts.push({x:TREE_X[i]+rand(-14,14),y:7*T-rand(10,30),vx:rand(-16,16),vy:rand(0,20),t:.8,col:pick(['#7fbf4c','#9ad84c','#5fae3a']),g:30}); later(.35,()=>liftUp(t.k,2)); }
 // 鎮民依時間走動
-function updateFolk(dt){ const f=S.t/DAY_SECONDS; for(const id in FOLK){ const o=FOLK[id], g=[...o.route].reverse().find(r=>f>=r[0]), dx=g[1]-o.x, dy=g[2]-o.y, d=Math.hypot(dx,dy); o.mv=d>2&&!(o.map==S.map&&dist(o,S)<24); if(!o.mv) continue; o.x+=dx/d*26*dt; o.y+=dy/d*26*dt; o.w=(o.w||0)+dt*8; o.d=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?3:1); } }
+function updateFolk(dt){ placeNb(); const f=S.t/DAY_SECONDS; for(const id in FOLK){ if(FOLK[id].nb) continue; const o=FOLK[id], g=[...o.route].reverse().find(r=>f>=r[0]), dx=g[1]-o.x, dy=g[2]-o.y, d=Math.hypot(dx,dy); o.mv=d>2&&!(o.map==S.map&&dist(o,S)<24); if(!o.mv) continue; o.x+=dx/d*26*dt; o.y+=dy/d*26*dt; o.w=(o.w||0)+dt*8; o.d=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?3:1); } }
 // 市集日料理大賽
 const RIVALS=['阿福伯','麵包師傅','老闆娘'];
 function enterContest(k){ if(S.contest==S.day||!S.inv[k]) return; S.inv[k]--; S.contest=S.day; const mine=Math.round(ITEMS[k].base*rand(.85,1.2)+10), top=Math.min(175,46+S.day*4);
