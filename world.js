@@ -1,6 +1,6 @@
 // ===== 地圖、角色、怪物與畫面 =====
 const T = 16, $ = id => document.getElementById(id);
-const cv = $('game'), cx = cv.getContext('2d');
+const cv = $('game'); let cx = cv.getContext('2d');
 const raw = new Image(); let img = raw; // img 會隨季節換色
 const rand = (a,b) => a + Math.random()*(b-a), pick = a => a[Math.floor(Math.random()*a.length)];
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v)), dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
@@ -313,7 +313,7 @@ function updatePlayer(dt){
   if(P.moving){
     if(l>1){x/=l;y/=l;}
     if(P.swing<=0) P.dir=Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?3:1);
-    const sp=(wild()?84:94)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(P.odd?.k=='rocky'?.8:1); move(maps[S.map],S,x*sp*dt,y*sp*dt); P.walk+=dt*10;
+    const sp=(wild()?84:94)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(P.ride?1.55:1)*(P.odd?.k=='rocky'?.8:1); move(maps[S.map],S,x*sp*dt,y*sp*dt); P.walk+=dt*10;
   }
   for(const k of ['swing','inv','buff','shake','comboT','rollCd']) if(P[k]>0) P[k]-=dt;
   if(wild()&&P.swing<=0&&P.buf>0&&!P.roll){ const b=P.buf; P.buf=-9; if(clock-b<.3) act(true); }
@@ -321,7 +321,8 @@ function updatePlayer(dt){
   updateWork(dt);
   if(fade) return;
   if(blocked(maps[S.map],S.x,S.y)) unstick();
-  if(S.map=='lane'){ if(S.x>maps.lane.w*T-10) go('farm',16,9*T,0); else if(P.moving&&P.dir==1) for(const id of residents()){ const d=homeOf(id); if(Math.abs(S.x-d.x)<9&&S.y<d.y-6&&S.y>d.y-16){ enterNb(id); break; } } }
+  if(S.map=='derby'){ if(S.x>maps.derby.w*T-10) go('lane',16,9*T,0); }
+  else if(S.map=='lane'){ if(S.x>maps.lane.w*T-10) go('farm',16,9*T,0); else if(S.x<9) go('derby',maps.derby.w*T-18,9*T,2); else if(P.moving&&P.dir==1) for(const id of residents()){ const d=homeOf(id); if(Math.abs(S.x-d.x)<9&&S.y<d.y-6&&S.y>d.y-16){ enterNb(id); break; } } }
   else if(S.map=='farm'||S.map=='town'){
     const farm=S.map=='farm'; if(farm&&S.x<9) return go('lane',maps.lane.w*T-18,9*T,2);
     if(S.x>maps[S.map].w*T-10) farm?go('town',16,9*T,0):go('forest',16,16*T,0,()=>toast('越往東走，怪物越強'));
@@ -434,8 +435,8 @@ function drawCrop(p,i,x,y){
   if(p.c&&!p.w&&p.g<3){ const b=Math.sin(clock*4+i)*.8; cx.fillStyle='#34325a'; cx.beginPath(); cx.arc(x+13,y+b,3.6,0,7); cx.fill(); cx.fillStyle='#7fd0ff'; cx.beginPath(); cx.arc(x+13,y+.5+b,2,0,7); cx.moveTo(x+11.2,y-.3+b); cx.lineTo(x+13,y-2.8+b); cx.lineTo(x+14.8,y-.3+b); cx.fill(); }
 }
 function mark(x,y){ const b=Math.abs(Math.sin(clock*4))*5; cx.fillStyle='#34325a'; cx.beginPath(); cx.moveTo(x-8,y-13-b); cx.lineTo(x+8,y-13-b); cx.lineTo(x,y-1-b); cx.fill(); cx.fillStyle='#ffc83c'; cx.beginPath(); cx.moveTo(x-5.4,y-11.5-b); cx.lineTo(x+5.4,y-11.5-b); cx.lineTo(x,y-3.6-b); cx.fill(); }
-const PLACE={visitor:()=>{ const v=visitor(); return v?[FOLK[v].x,FOLK[v].y-46]:[-99,-99]; }, lane:()=>[22*T,7*T], deco:()=>[16.5*T,11*T], vtree:()=>[VT.x,VT.y-treeArt(treeLv(),season()).height-14], field:()=>[8*T,13*T], mail:()=>[8*T+8,7*T], fish:()=>[POND.x*T-6,14*T], tree:()=>[TREE_X[0],6*T], stall:()=>S.shop>=2?[DOORS.store.x,DOORS.store.y-60]:[19*T,13*T-46], board:()=>[BOARD.x+16,BOARD.y-30], mai:()=>[FOLK.mai.x,FOLK.mai.y-32]};
-const AT={deco:'farm',field:'farm',home:'farm',mail:'farm',fish:'farm',coop:'farm',tree:'farm',forest:'forest',mine:'forest'}, ORDER=['lane','farm','town','forest']; Object.defineProperty(AT,'visitor',{get(){ const v=visitor(); return v?FOLK[v].map:S.map; }}); AT.lane='lane'; AT.mount='forest'; AT.wares='town';
+const PLACE={visitor:()=>{ const v=visitor(); return v?[FOLK[v].x,FOLK[v].y-46]:[-99,-99]; }, lane:()=>[22*T,7*T], derby:()=>myHorse()?[21*T,4*T]:[7*T,3*T], deco:()=>[16.5*T,11*T], vtree:()=>[VT.x,VT.y-treeArt(treeLv(),season()).height-14], field:()=>[8*T,13*T], mail:()=>[8*T+8,7*T], fish:()=>[POND.x*T-6,14*T], tree:()=>[TREE_X[0],6*T], stall:()=>S.shop>=2?[DOORS.store.x,DOORS.store.y-60]:[19*T,13*T-46], board:()=>[BOARD.x+16,BOARD.y-30], mai:()=>[FOLK.mai.x,FOLK.mai.y-32]};
+const AT={deco:'farm',field:'farm',home:'farm',mail:'farm',fish:'farm',coop:'farm',tree:'farm',forest:'forest',mine:'forest'}, ORDER=['derby','lane','farm','town','forest']; Object.defineProperty(AT,'visitor',{get(){ const v=visitor(); return v?FOLK[v].map:S.map; }}); AT.lane='lane'; AT.derby='derby'; AT.mount='forest'; AT.wares='town';
 function drawGuide(){ // 黃色箭頭：目標在別張地圖時，指向出口
   if(S.map=='mount'&&!panel) return mtGuide();
   const q=QUESTS[S.quest]; if(!q||panel||build||S.map=='mine') return; const m=maps[S.map];
@@ -474,6 +475,7 @@ function render(){
       if(S.proj[p.id]) L.push([8*T-6,()=>spr(cx,p.sprite,l.x,8*T-58)]);
       else L.push([7*T,()=>{ cx.fillStyle='rgba(120,70,30,.3)'; cx.beginPath(); cx.roundRect(l.x+2,5*T,l.w-4,2.4*T,5); cx.fill(); spr(cx,'bigrock',l.x+4,4.6*T); spr(cx,'log',l.x+l.w-22,5.4*T); spr(cx,'sign',l.x+l.w/2-8,6.5*T); }]);
     }
+  } else if(S.map=='derby'){ drawDerbyObjs(L);
   } else if(S.map=='lane'){
   } else if(m.room){
     if(m.keeper){ const k=m.keeper; L.push([k.y,()=>person(k.c,k.x,k.y,3,0,0,'n')]); }
@@ -510,6 +512,7 @@ function render(){
   if(S.map=='farm'){
     const i=target(); if(i>=0&&playing()&&!P.act&&!P.sit){ const k=plotAction(i).k, a=k=='till'||k=='water'||k=='harvest'?areaOf(k,i):[i]; cx.strokeStyle='#fff'; cx.lineWidth=1; for(const j of a.length?a:[i]) cx.strokeRect((FIELD.x+j%8)*T+.5,(FIELD.y+(j>>3))*T+.5,15,15); }
     if(!panel&&!build){ tag('我的家',DOORS.home.x,8*T-68); tag(S.coop?'雞舍':'空地',21*T+8,S.coop?8*T-68:4.6*T); tag('小鎮 ▶',28*T,6.6*T); tag('◀ 鄰居小路',2.9*T,10.7*T); }
+  } else if(S.map=='derby'){ if(!panel) derbyTags(tag);
   } else if(S.map=='lane'){ if(!panel&&!build) laneTags(tag);
   } else if(S.map=='town'){
     if(f>.72){ cx.globalCompositeOperation='lighter'; for(const [x,y] of LAMPS){ const g=cx.createRadialGradient(x+6,y-48,2,x+6,y-40,52); g.addColorStop(0,'rgba(255,170,90,.26)'); g.addColorStop(1,'rgba(255,150,80,0)'); cx.fillStyle=g; cx.fillRect(x-50,y-96,112,112); } cx.globalCompositeOperation='source-over'; }
@@ -527,6 +530,7 @@ function drawFish(){ const f=P.fish, up=biting(), y=f.y+(up?3+Math.sin(clock*30)
   if(k>=1){ cx.strokeStyle='rgba(255,255,255,.5)'; cx.beginPath(); cx.ellipse(f.x,f.y+3,4+(clock*5)%5,2+(clock*2.5)%2.5,0,0,7); cx.stroke(); }
   spr(cx,'bob',Math.round(bx-3),Math.round(by-3)); if(up) label('！',S.x,S.y-40,'#fff',12,'#d9372f'); }
 function drawPlayer(){
+  if(P.ride) return drawRider(myHorse().c,me().c,S.x,S.y,P.dir,P.moving);
   shadow(S.x,S.y+2,6);
   if(P.roll){ const a=ATLAS['a'+me().c]; P.roll.trail.slice(-6).forEach(([x,y],i)=>{ cx.globalAlpha=.1+i*.07; cx.drawImage(img,a[0]+P.dir*96,a[1],16,32,Math.round(x-8),Math.round(y-26),16,32); }); cx.globalAlpha=1; return actFrame(1); }
   if(P.inv>0&&Math.floor(P.inv*14)%2) return;

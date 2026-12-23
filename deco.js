@@ -42,7 +42,7 @@ const boxOf=(k,x,y)=>FURN[k].house?[x*T+1,y*T,FURN[k].w*T-2,2*T]:[x*T+1,y*T+1,FU
 // 從出口走得到所有重要的地方，才可以放
 function reachOK(m,box,extra=[]){ const old=m.boxes; m.boxes=old.concat([box]); const seen=new Uint8Array(m.w*m.h), start=S.map=='farm'?[28,8]:S.map=='lane'?[30,8]:[5,m.h-1], q=[start]; seen[m.i(...start)]=1;
   while(q.length){ const [x,y]=q.pop(); for(const [a,b] of DV){ const X=x+a, Y=y+b; if(X<0||Y<0||X>=m.w||Y>=m.h||seen[m.i(X,Y)]||blocked(m,X*T+8,Y*T+8)) continue; seen[m.i(X,Y)]=1; q.push([X,Y]); } } m.boxes=old;
-  const need=S.map=='farm'?[[1,8],[5,8],[8,8],[21,8],[17,15],[21,12],...TREE_X.map(x=>[Math.floor(x/T),8])]:S.map=='lane'?[...extra,...m.deco.filter(d=>FURN[d.k].house).map(d=>[d.x+(FURN[d.k].w>>1),d.y+2])]:[[5,7]]; if(S.map=='farm') for(let y=0;y<5;y++) for(let x=0;x<8;x++) need.push([FIELD.x+x,FIELD.y+y]);
+  const need=S.map=='farm'?[[1,8],[5,8],[8,8],[21,8],[17,15],[21,12],...TREE_X.map(x=>[Math.floor(x/T),8])]:S.map=='lane'?[[1,8],...extra,...m.deco.filter(d=>FURN[d.k].house).map(d=>[d.x+(FURN[d.k].w>>1),d.y+2])]:[[5,7]]; if(S.map=='farm') for(let y=0;y<5;y++) for(let x=0;x<8;x++) need.push([FIELD.x+x,FIELD.y+y]);
   const me0=[Math.floor(S.x/T),Math.floor(S.y/T)]; if(!blocked(m,me0[0]*T+8,me0[1]*T+8)) need.push(me0); return need.every(([x,y])=>seen[m.i(x,y)]); }
 function whyNot(k,x,y){ const F=FURN[k], m=maps[S.map], lay=F.lay||'o', farm=S.map=='farm', lane=S.map=='lane', solid=lay=='o'&&!F.walk; if(!fits(F)) return F.house?'房子要蓋在鄰居小路':F.at=='farm'?'這個要放在戶外':'這個要放在房間裡';
   if(decoList(m).length>=DECO_MAX) return '東西太多了，先收回一些吧';

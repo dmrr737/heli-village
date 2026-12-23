@@ -172,6 +172,8 @@ const QUESTS = [
   {t:'完成公布欄上的委託', k:'order', n:1, at:'board'},
   {t:'開一間自己的小店', k:'shoplv', n:2, at:'stall'},
   {t:'站櫃台幫客人結帳', k:'serve', n:3, at:'stall'},
+  {t:'從鄰居小路往西走，到賽馬場養一匹馬', k:'horse', n:1, at:'derby'},
+  {t:'到賽馬場跑完一場比賽或練習', k:'race', n:1, at:'derby'},
   {t:'到工坊打造一把魔杖', k:'wand', n:1, at:'work'},
   {t:'打敗礦坑第 5 層的守衛', k:'boss', n:1, at:'mine'},
   {t:'在農場種一棵果樹', k:'tree', n:1, at:'tree'},

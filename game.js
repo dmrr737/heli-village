@@ -8,14 +8,14 @@ const DEBRIS=['weed','weed','twig','weed','rock','weed',null,'twig'];
 function freshState(){
   const o={v:5,day:1,t:0,coins:START_COINS,inv:{},seeds:{radish:6},cost:{seed_radish:6},price:{},disc:100,shop:0,shelf:[],love:{},met:{},
     plots:Array.from({length:40},(_,i)=>({deb:i%8>1&&i%8<6&&i<8?DEBRIS[i%4]:Math.random()<.6?pick(DEBRIS):null,till:0,c:null,g:0,p:0,w:0})),up:{hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0},proj:{},bag:{},hp:100,sel:'radish',
-    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'radish',offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
+    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'radish',offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,horses:{},rd:{},bets:{},fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
   o.today.start=o.coins; for(const k in ITEMS) o.price[k]=ITEMS[k].base; return o;
 }
 const me=()=>S.players[S.cur]||{c:0,kills:0,crops:0,sold:0,days:0};
 const playing=()=>started&&!panel&&!build;
 function save(){ if(net.on) return pushState(); try{ localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }catch(e){} }
 function load(){ try{ const o=JSON.parse(localStorage.getItem(SAVE_KEY)); if(!o) return null; const f=freshState(), n=Object.assign({},f,o,{up:{...f.up,...o.up},today:{...newDay(),...o.today}});
-  n.v=5; if(n.map=='mount'){ n.map='forest'; n.x=TRAIL.x-6; n.y=TRAIL.y+8; } if(n.map=='nbh') n.map='home',n.x=140,n.y=72; if(n.map=='den'&&!n.dens?.[n.den]) n.map='home',n.x=140,n.y=72; if(n.map=='mine'){ n.map='forest'; n.x=CAVE.x+32; n.y=CAVE.y+14; } for(const k in n.inv) if(n.inv[k]>0) n.seen[k]=1;
+  n.v=5; if(n.map=='derby') n.map='home',n.x=140,n.y=72; if(n.map=='mount'){ n.map='forest'; n.x=TRAIL.x-6; n.y=TRAIL.y+8; } if(n.map=='nbh') n.map='home',n.x=140,n.y=72; if(n.map=='den'&&!n.dens?.[n.den]) n.map='home',n.x=140,n.y=72; if(n.map=='mine'){ n.map='forest'; n.x=CAVE.x+32; n.y=CAVE.y+14; } for(const k in n.inv) if(n.inv[k]>0) n.seen[k]=1;
   if(o.v<3){ n.map='farm'; n.x=8*T; n.y=10*T; n.bag={}; for(const k in o.bag) n.inv[k]=(n.inv[k]||0)+o.bag[k]; }
   if(o.v==1){ n.orders=n.offers=null; n.stat={...n.stat,clear:3,sleep:1}; n.shelf=Object.keys(ITEMS).filter(k=>o.inv[k]>0&&ITEMS[k].kind!='mat'&&k!='sugar').slice(0,2); } // 舊版存檔轉換
   if(o.v<5){ for(const k in ITEMS) n.price[k]??=ITEMS[k].base; n.offers=null; n.quest=0; while(QUESTS[n.quest]&&(n.stat[QUESTS[n.quest].k]||0)>=QUESTS[n.quest].n) n.quest++; } // 做過的目標直接跳過
@@ -56,7 +56,7 @@ const has=need=>Object.entries(need).every(([k,n])=>(S.inv[k]||0)>=n);
 const spend=need=>{ for(const k in need) S.inv[k]-=need[k]; };
 
 // ---- 聲音（程式合成，不需音檔）
-let ac; const TONES={fire:[[180,.05],[320,.06],[520,.1]],boom:[[140,.08],[90,.16]],ice:[[1568,.05],[2093,.06],[1760,.05],[2637,.14]],zap:[[1200,.03],[300,.03],[1500,.03],[200,.1]],odd:[[330,.1],[311,.1],[247,.2]],music:[[659,.16],[784,.16],[988,.2],[880,.16],[784,.16],[659,.2],[587,.16],[659,.36]],spark:[[784,.06],[1175,.12]],tick:[[1047,.03]],find:[[659,.07],[988,.07],[1319,.16]],grand:[[523,.1],[523,.05],[659,.1],[784,.1],[1047,.14],[1319,.3]],star:[[1568,.09],[1319,.09],[1047,.09],[784,.2]],down:[[330,.05],[494,.05],[659,.1]],get:[[660,.07],[880,.1]],coin:[[988,.06],[1319,.14]],dig:[[150,.07]],plant:[[330,.06],[440,.06]],water:[[520,.05],[420,.05],[600,.05]],swing:[[240,.05]],hit:[[180,.06],[110,.07]],ouch:[[200,.1],[130,.15]],win:[[523,.09],[659,.09],[784,.2]],no:[[200,.12]],spin:[[300,.05],[420,.05],[560,.07]],roll:[[260,.05],[190,.06]],pull:[[120,.06],[260,.08]],lift:[[523,.07],[659,.07],[784,.07],[1047,.22]],ripe:[[880,.06],[1175,.1]],door:[[330,.05],[220,.08]],hen:[[880,.05],[740,.05],[988,.09]],meow:[[700,.08],[900,.1],[640,.16]],bell:[[1319,.08],[1047,.16]],night:[[523,.18],[440,.18],[392,.18],[330,.4]]};
+let ac; const TONES={hoof:[[95,.05]],neigh:[[880,.09],[1040,.1],[760,.1],[620,.16]],gun:[[523,.1],[784,.22]],fire:[[180,.05],[320,.06],[520,.1]],boom:[[140,.08],[90,.16]],ice:[[1568,.05],[2093,.06],[1760,.05],[2637,.14]],zap:[[1200,.03],[300,.03],[1500,.03],[200,.1]],odd:[[330,.1],[311,.1],[247,.2]],music:[[659,.16],[784,.16],[988,.2],[880,.16],[784,.16],[659,.2],[587,.16],[659,.36]],spark:[[784,.06],[1175,.12]],tick:[[1047,.03]],find:[[659,.07],[988,.07],[1319,.16]],grand:[[523,.1],[523,.05],[659,.1],[784,.1],[1047,.14],[1319,.3]],star:[[1568,.09],[1319,.09],[1047,.09],[784,.2]],down:[[330,.05],[494,.05],[659,.1]],get:[[660,.07],[880,.1]],coin:[[988,.06],[1319,.14]],dig:[[150,.07]],plant:[[330,.06],[440,.06]],water:[[520,.05],[420,.05],[600,.05]],swing:[[240,.05]],hit:[[180,.06],[110,.07]],ouch:[[200,.1],[130,.15]],win:[[523,.09],[659,.09],[784,.2]],no:[[200,.12]],spin:[[300,.05],[420,.05],[560,.07]],roll:[[260,.05],[190,.06]],pull:[[120,.06],[260,.08]],lift:[[523,.07],[659,.07],[784,.07],[1047,.22]],ripe:[[880,.06],[1175,.1]],door:[[330,.05],[220,.08]],hen:[[880,.05],[740,.05],[988,.09]],meow:[[700,.08],[900,.1],[640,.16]],bell:[[1319,.08],[1047,.16]],night:[[523,.18],[440,.18],[392,.18],[330,.4]]};
 // 背景音樂：村莊輕快、森林低沉
 const TUNE={v:[[76,79,81,79,76,74,72,0,74,76,79,76,74,72,69,0,72,74,76,79,81,79,84,0,81,79,76,74,72,74,72,0],[48,55,43,50,45,52,41,48]],f:[[69,0,72,71,0,69,64,0,65,0,69,67,0,64,62,0,69,0,72,74,0,72,76,0,74,72,71,69,0,68,69,0],[45,45,41,41,38,38,40,40]]};
 let music=true, beat=0, nextT=0;
@@ -73,7 +73,7 @@ let toastT; function toast(t){ const e=$('toast'); e.textContent=t; e.classList.
 function hud(){
   if(!started) return; trayHud();
   { const G=S.goals||[], n=G.filter(g=>g.done).length, e=$('goals'), g0=Math.max(0,S.glow||0); $('glowc').hidden=!(g0||S.poured); $('glown').textContent=g0; e.hidden=!G.length||wild()&&innerWidth<600; const now=G.map(gNow), ch=hud.g?.length==now.length?now.findIndex((v,i)=>v>hud.g[i]&&!G[i].done):-1; if(ch>=0){ hud.m=ch; hud.mt=clock+2; } hud.g=now; const live=hud.mt>clock&&G[hud.m]&&gDef(G[hud.m]); e.classList.toggle('go',!!live); e.innerHTML=live?`${gDef(G[hud.m]).t} ${now[hud.m]}/${G[hud.m].n}`:`小目標 ${G.map(g=>`<i class="d ${g.done?'on':''}"></i>`).join('')}`; }
-  $('day').textContent=`第 ${S.day} 天・${SEASONS[season()]}${fest()?'・市集日':S.rain?'・雨':''}`; const mx=maxHp(); $('hpbar').style.width=clamp(S.hp/mx,0,1)*100+'%'; $('hpn').textContent=`${Math.max(0,S.hp)}/${mx}`; $('lv').textContent=level();
+  $('day').textContent=`第 ${S.day} 天・${SEASONS[season()]}${fest()?'・市集日':raceDay()?'・賽馬日':S.rain?'・雨':''}`; const mx=maxHp(); $('hpbar').style.width=clamp(S.hp/mx,0,1)*100+'%'; $('hpn').textContent=`${Math.max(0,S.hp)}/${mx}`; $('lv').textContent=level();
   const n=bagCount(); $('bagn').textContent=`${n}/${BAGS[S.up.bag]}`; $('bag').classList.toggle('full',n>=BAGS[S.up.bag]); $('atk').textContent=atk();
   const q=QUESTS[S.quest]; $('quest').innerHTML=q?`<b>目標</b> ${q.t}${q.n>1&&q.k!='shoplv'?`（${Math.min(S.stat[q.k]||0,q.n)}/${q.n}）${pbar(S.stat[q.k]||0,q.n)}`:''}`:'<b>村莊重建完成！</b> 繼續挑戰更高利潤';
   const food=FOODS.reduce((a,k)=>a+(S.inv[k]||0),0);
@@ -109,6 +109,7 @@ function interact(id){
   if(id=='den') return Object.keys(S.dens).some(n=>n!=S.cur)?openPanel('dens'):visitDen(S.cur);
   if(id=='vtree') return visitTree();
   if(id=='cave') return openPanel('mine');
+  if(id=='booth') return openBooth();
   if(id=='trail') return openPanel('mt');
   if(id=='gate') return openPanel('gate');
   if(a=='rest') return restAt(+b);
@@ -132,7 +133,7 @@ function interact(id){
   openPanel(id=='smith'?'guild':id);
 }
 function openPanel(id){ if(cook) endCook(false); panel=id; keys.act=false; joy.x=joy.y=0; draw(); $('modal').classList.add('on'); $('modal').classList.toggle('low',id=='talk'); $('box').scrollTop=0; if(id=='end'){ $('box').classList.add('fresh'); countUp(); } if(id!='stall') $('toast').classList.remove('on'); }
-function closePanel(){ if(cook) endCook(false); if((['title','end','wait'].includes(panel)||(panel=='who'&&needWho))) return; panel=null; document.activeElement?.blur(); $('modal').classList.remove('on'); save(); hud(); }
+function closePanel(){ if(cook) endCook(false); if(race) endRace(2); if(panel=='raced'&&clock-raceEnd<1.2) return; if(panel=='vs'&&inviteFrom){ sendOp(inviteFrom.f,{a:'vsno',n:S.cur}); inviteFrom=null; } if((['title','end','wait'].includes(panel)||(panel=='who'&&needWho))) return; panel=null; document.activeElement?.blur(); $('modal').classList.remove('on'); save(); hud(); }
 const V={}; // 每個面板的內容
 const wrap=(title,body,sub='')=>`<header><h2>${title}</h2>${panel=='title'||panel=='end'||(panel=='who'&&needWho)?'':'<button class="x" data-close aria-label="關閉">✕</button>'}</header>${sub?`<p class="sub">${sub}</p>`:''}${body}`;
 const wallet=()=>`<span class="wal">${ic('i_coin',1.5)}${S.coins} 元</span>`;
@@ -175,7 +176,7 @@ V.mine=()=>{ const max=S.deep||0, st=[1]; for(let f=6;f<=max+1;f+=5) if(max>=f-1
 V.gift=()=>{ const f=FOLK[slotAt], ks=Object.keys(ITEMS).filter(k=>S.inv[k]>0); return wrap('送禮物給'+f.name, ks.length?`<p class="sub">每天可以送一次。送對喜歡的東西，感情會進步很多。</p><div class="slots">${ks.map(k=>`<button class="slot" data-gift="${k}">${ic('i_'+k,3)}<b>${ITEMS[k].name}<br>${S.inv[k]} 個</b></button>`).join('')}</div>`:'<p class="empty">倉庫裡還沒有東西可以送。</p>'); };
 let bookNote='', wareAt='';
 V.book=()=>{ const ks=Object.keys(ITEMS), ms=Object.keys(ENEMIES), n=ks.filter(k=>S.seen[k]).length+ms.filter(k=>S.seen['m_'+k]).length; return wrap('收藏圖鑑', `<p class="sub">收集了 ${n}/${ks.length+ms.length} 種，每 8 種有獎金。點一下看介紹。</p><p class="bnote" id="bnote">${bookNote}</p><div class="slots small">${ks.map(k=>`<button data-note="${k}" class="slot ${S.seen[k]?'':'unk'}">${ic('i_'+k,2)}<b>${S.seen[k]?ITEMS[k].name:'？？？'}</b></button>`).join('')}${ms.map(k=>{ const a=ATLAS[k], s=Math.min(1,40/(k=='ghost'?48:a[3])); return `<button data-note="${k}" class="slot ${S.seen['m_'+k]?'':'unk'}"><i class="ic" style="width:${(k=='ghost'?16:a[2])*s}px;height:${a[3]*s}px;background-position:-${(a[0]+(k=='ghost'?384:0))*s}px -${a[1]*s}px;background-size:${raw.naturalWidth*s}px ${raw.naturalHeight*s}px"></i><b>${S.seen['m_'+k]?ENEMIES[k].name:'？？？'}</b></button>`; }).join('')}</div>`); };
-V.old=()=>'<h2>遊戲更新了</h2><p>請重新整理頁面，再輸入房號連線。進度都還在。</p><div class="foot"><button class="big" onclick="location.reload()">重新整理</button></div>'; V.mt=mtPanel; V.gate=gatePanel; V.cook=cookPanel; V.cooking=cookingPanel; V.cooked=cookedPanel; V.meal=mealPanel; V.wares=warePanel; V.ware=()=>wrap(FURN[wareAt].name,wareRow(wareAt),wallet()); V.furn=furnPanel; V.dens=densPanel; V.goals=noteBook; V.vtree=treePanel;
+V.old=()=>'<h2>遊戲更新了</h2><p>請重新整理頁面，再輸入房號連線。進度都還在。</p><div class="foot"><button class="big" onclick="location.reload()">重新整理</button></div>'; V.stable=stablePanel; V.derby=derbyPanel; V.race=racePanel; V.raced=racedPanel; V.vs=vsPanel; V.mt=mtPanel; V.gate=gatePanel; V.cook=cookPanel; V.cooking=cookingPanel; V.cooked=cookedPanel; V.meal=mealPanel; V.wares=warePanel; V.ware=()=>wrap(FURN[wareAt].name,wareRow(wareAt),wallet()); V.furn=furnPanel; V.dens=densPanel; V.goals=noteBook; V.vtree=treePanel;
 V.rings=()=>wrap('飾品', S.rings.length?`<p class="sub">一次戴一個，隨時可以換。</p>${S.rings.map(k=>`<div class="row">${ic('r_'+k,1.5)}<div class="g"><b>${RINGS[k].name}</b><small>${RINGS[k].note}</small></div><div class="btns"><button data-ring="${k}"><b>${S.ring==k?'戴著':'戴上'}</b></button></div></div>`).join('')}`:'<p class="empty">還沒有飾品。聽說礦坑的寶箱裡有。</p>');
 V.talk=()=>`<div class="hello">${talk.face=='me'?face(me().c,3):talk.face=='fu'||talk.face=='board'?ic('board',2):talk.face=='mail'?ic('mail',4):talk.face=='flag'?ic('flag',3):String(talk.face).startsWith('mob:')?mobPic(talk.face.slice(4),80):talk.face=='coin'?ic('i_coin',4):talk.face=='sap'?ic('i_sapling',4):face(talk.face,3,'n')}<p><b>${esc(talk.name)}</b><br>${talk.text}</p></div><div class="foot">${talk.btns.length?talk.btns.map(([t,f],i)=>`<button class="big ${i?'alt':''}" data-${f}>${t}</button>`).join(''):'<button class="big alt" data-close>好</button>'}</div>`;
 
@@ -205,7 +206,7 @@ const roomBox=()=>{ if(!FIREBASE_URL) return ''; let c=''; try{ c=localStorage.g
 V.title=()=>{ const old=load(); return `<div class="title"><h1>合力村物語</h1><p>白天種田開店，走進森林冒險，一起把村莊蓋回來。</p></div>${chooser()}<div class="foot">${old?`<button class="big" data-start="load">繼續第 ${old.day} 天</button><button class="big alt" data-start="new">${sure?'會刪除舊進度，確定？':'開新村莊'}</button>`:'<button class="big" data-start="new">開始遊戲</button>'}</div>
   ${roomBox()}<p class="keys"><kbd>方向鍵</kbd>或<kbd>WASD</kbd>移動　<kbd>空白鍵</kbd>動作、攻擊　<kbd>數字鍵</kbd>選種子　<kbd>F</kbd>吃料理　<kbd>X</kbd>翻滾</p><p class="cred">像素素材：LimeZu（limezu.itch.io）等。作物與道具圖示為本遊戲繪製。</p>`; };
 V.who=()=>wrap(needWho?'換下一位玩家':'換角色', chooser()+`<div class="foot"><button class="big" data-join>進入村莊</button></div>`+roster(), '村莊的金幣和建築大家共用。');
-V.menu=()=>wrap('選單', `<div class="foot"><button class="big alt" data-go="goals">村莊手帳</button><button class="big alt" data-go="book">收藏圖鑑</button><button class="big alt" data-go="rings">飾品</button><button class="big alt" data-go="code">存檔碼</button>${net.on?'<button class="big alt" data-rooms>班級房間</button>':''}</div><div class="row"><div class="g"><b>操作</b><small>方向鍵或 WASD 移動，空白鍵動作或攻擊（連續第三下是迴旋斬），X 翻滾閃避，Z 放魔法（冒險時按 1、2、3 換魔法），G 餐盒，數字鍵選種子，F 吃料理，B 布置農場或房間，空白鍵或 Esc 關閉視窗</small></div></div><div class="row"><div class="g"><b>音效</b></div><div class="btns"><button data-mute><b>${muted?'開啟':'關閉'}</b></button></div></div><div class="row"><div class="g"><b>音樂</b></div><div class="btns"><button data-music><b>${music?'關閉':'開啟'}</b></button></div></div><div class="row"><div class="g"><b>畫面特效</b><small>柔和模式會關掉震動、停頓和彩帶</small></div><div class="btns"><button data-calm><b>${calm?'柔和':'一般'}</b></button></div></div>${net.on?'':`<div class="row"><div class="g"><b>重新開始</b><small>會刪除這台電腦上的村莊進度</small></div><div class="btns"><button data-reset><b>${sure?'確定刪除？':'刪除進度'}</b></button></div></div>`}<h3>倉庫</h3><p>${Object.keys(ITEMS).filter(k=>S.inv[k]>0).map(k=>`<span class="need ok">${ic('i_'+k,1.5)}${ITEMS[k].name} ${S.inv[k]}</span>`).join('')||'倉庫是空的。'}</p>${roster()}`);
+V.menu=()=>wrap('選單', `<div class="foot"><button class="big alt" data-go="goals">村莊手帳</button><button class="big alt" data-go="book">收藏圖鑑</button><button class="big alt" data-go="rings">飾品</button><button class="big alt" data-go="code">存檔碼</button>${net.on?'<button class="big alt" data-rooms>班級房間</button>':''}</div><div class="row"><div class="g"><b>操作</b><small>方向鍵或 WASD 移動，空白鍵動作或攻擊（連續第三下是迴旋斬），X 翻滾閃避，Z 放魔法（冒險時按 1、2、3 換魔法），G 餐盒，數字鍵選種子，F 吃料理，B 布置農場或房間，H 騎馬，空白鍵或 Esc 關閉視窗</small></div></div><div class="row"><div class="g"><b>音效</b></div><div class="btns"><button data-mute><b>${muted?'開啟':'關閉'}</b></button></div></div><div class="row"><div class="g"><b>音樂</b></div><div class="btns"><button data-music><b>${music?'關閉':'開啟'}</b></button></div></div><div class="row"><div class="g"><b>畫面特效</b><small>柔和模式會關掉震動、停頓和彩帶</small></div><div class="btns"><button data-calm><b>${calm?'柔和':'一般'}</b></button></div></div>${net.on?'':`<div class="row"><div class="g"><b>重新開始</b><small>會刪除這台電腦上的村莊進度</small></div><div class="btns"><button data-reset><b>${sure?'確定刪除？':'刪除進度'}</b></button></div></div>`}<h3>倉庫</h3><p>${Object.keys(ITEMS).filter(k=>S.inv[k]>0).map(k=>`<span class="need ok">${ic('i_'+k,1.5)}${ITEMS[k].name} ${S.inv[k]}</span>`).join('')||'倉庫是空的。'}</p>${roster()}`);
 V.win=()=>wrap('村莊重建完成！', `<p>第 ${S.day} 天，三棟建築都蓋好了。金幣和素材缺一不可，這是大家一起完成的。</p>${roster()}<div class="foot"><button class="big" data-close>繼續經營</button></div>`);
 function draw(){ const b=$('box'), y=b.scrollTop, nick=$('nick')?.value; b.className=panel=='title'?'tt':''; b.innerHTML=(V[panel]||(()=>projPanel(panel.slice(5))))(); paintTrees(b); b.scrollTop=y; if(nick&&$('nick')) $('nick').value=nick; }
 
@@ -213,11 +214,11 @@ function begin(){ join(); for(const k in ITEMS) S.price[k]??=ITEMS[k].base; if(!
 async function doConnect(code,make){ const r=await connect(code); if(!r) return; const n=$('nick')?.value||''; let seed=null; if(!r.val) seed=make=='copy'?load():freshState();
   enterRoom(r.val,seed); if($('nick')) $('nick').value=n; S.map='home'; S.x=140; S.y=72; S.hp=100; S.bag={}; if(seed&&!S.offers) rollDay(); begin(); }
 function join(){ let n=cleanName($('nick').value||'')||`村民${pickC+1}號`; S.cur=n; S.players[n]=Object.assign({kills:0,crops:0,sold:0,days:0},S.players[n],{c:pickC}); }
-function endDay(force){ if(ended) return; if(cook) endCook(false); closeBuild(); P.sit=null; if(fade){ if(!force) return; fade=null; } if(net.on&&!force){ if(net.leader) endNight(); return; } ended=true; net.sleep=false; $('toast').classList.remove('on'); if(wild()) emptyBag(); enemies=forestE; shots=[]; me().days++; P.act=P.fish=null; panel=null; $('modal').classList.remove('on'); sfx('night'); if(!net.on||net.owner) customers.forEach(c=>{ if(c.buy) finish(c,c.buy,0); }); customers.length=0;
+function endDay(force){ if(ended) return; if(cook) endCook(false); if(race) endRace(2); inviteFrom=null; P.ride=0; closeBuild(); P.sit=null; if(fade){ if(!force) return; fade=null; } if(net.on&&!force){ if(net.leader) endNight(); return; } ended=true; net.sleep=false; $('toast').classList.remove('on'); if(wild()) emptyBag(); enemies=forestE; shots=[]; me().days++; P.act=P.fish=null; panel=null; $('modal').classList.remove('on'); sfx('night'); if(!net.on||net.owner) customers.forEach(c=>{ if(c.buy) finish(c,c.buy,0); }); customers.length=0;
   bump('sleep'); fade={t:0,fn(){ S.map='home'; S.x=162; S.y=60; P.dir=3; openPanel('end'); save(); }}; }
 function nextDay(){ ended=false; S.best=Math.max(S.best||0,Object.values(S.today.sales).reduce((a,v)=>a+v.rev,0)+S.today.tips); S.day++; S.t=0; S.today=newDay(); S.today.start=S.coins; S.plots.forEach((p,i)=>{ if(p.c&&p.g<3&&p.w) grow(p,i); if(!p.till&&!p.deb&&Math.random()<.12&&!farmHas('scare',i)) p.deb='weed'; }); const nh=morningHelp(); if(nh) setTimeout(()=>toast(`鄰居幫你澆了 ${nh} 株作物`),3200); S.hens.forEach((h,i)=>{ S.eggs[i]=Math.min(3,(S.eggs[i]||0)+(h.pet==S.day-1?2:1)); }); wake(); paintSeason(); rollDay(); rollGoals(); fillForest(); if(net.on) backup(); save(); morning(); }
 function wake(){ closeBuild(); P.sit=null; S.hp=maxHp(); P.buff=0; P.odd=null; S.buf={}; S.mp=999; P.act=P.fish=P.roll=null; enemies=forestE; S.map='home'; S.x=140; S.y=72; P.dir=3; }
-function morning(){ const d1=(S.day-1)%SEASON_DAYS==0; toast(d1?`${SEASONS[season()]}天到了！種子店有新種子`:fest()?'今天是市集日，客人特別多！':S.rain?'今天下雨，作物不用澆水':'早安！'); }
+function morning(){ const d1=(S.day-1)%SEASON_DAYS==0; toast(d1?`${SEASONS[season()]}天到了！種子店有新種子`:fest()?'今天是市集日，客人特別多！':raceDay()?'今天是賽馬大會！賽馬場在鄰居小路的西邊':S.rain?'今天下雨，作物不用澆水':'早安！'); }
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; const d=b.dataset; b.blur();
@@ -297,6 +298,7 @@ document.addEventListener('change',e=>{ const k=e.target.dataset.price; if(k){ e
 // ---- 鍵盤與觸控
 addEventListener('keydown',e=>{
   if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){ if(e.key=='Enter'){ e.target.blur(); if(e.target.tagName=='INPUT') document.querySelector('[data-start],[data-join]')?.click(); } if(e.key=='Escape') closePanel(); return; }
+  if(panel=='race') return raceKey(e);
   if(panel=='cooking'){ if(e.code=='Space'||e.code=='Enter'){ e.preventDefault(); if(!e.repeat) cookTap(); } else if(e.code=='Escape') endCook(true); return; }
   if(build&&!panel) return buildKeyDown(e);
   if(e.code=='Escape') return panel?closePanel():started&&openPanel('menu');
@@ -306,7 +308,7 @@ addEventListener('keydown',e=>{
   if(panel=='talk'&&!e.repeat&&(e.code=='Space'||e.code=='Enter')){ e.preventDefault(); const b=document.querySelector('#box .foot [data-close]')&&talk.btns.length&&talk.btns[0][1]=='give'?document.querySelector('#box .foot [data-close]'):document.querySelector('#box .foot button'); if(b) b.click(); return; }
   if(!playing()||e.repeat) return; keys[e.code]=true;
   if(e.code=='Space'||e.code=='KeyE'||e.code=='Enter'){ e.preventDefault(); keys.act=true; act(true); if(panel) keys.act=false; }
-  if(e.code=='KeyC'&&net.on&&others().length) return openPanel('say'); if(e.code=='KeyF') wild()?eat():openPanel('meal'); if(e.code=='KeyG') openPanel('meal'); if(e.code=='KeyZ') castSpell(); if(wild()&&/^[123]$/.test(e.key)) return pickEl(ELS[e.key-1]); if(e.code=='KeyX') roll(); if(e.code=='KeyB') openBuild();
+  if(e.code=='KeyC'&&net.on&&others().length) return openPanel('say'); if(e.code=='KeyF') wild()?eat():openPanel('meal'); if(e.code=='KeyG') openPanel('meal'); if(e.code=='KeyZ') castSpell(); if(wild()&&/^[123]$/.test(e.key)) return pickEl(ELS[e.key-1]); if(e.code=='KeyX') roll(); if(e.code=='KeyB') openBuild(); if(e.code=='KeyH') toggleRide();
   const n=+e.key; if(n>=1&&openCrops()[n-1]){ S.sel=openCrops()[n-1]; hud(); }
 });
 addEventListener('keyup',e=>{ keys[e.code]=false; if(['Space','KeyE','Enter'].includes(e.code)) keys.act=false; });
@@ -316,6 +318,7 @@ const sm=e=>{ const r=stick.getBoundingClientRect(); let x=(e.clientX-r.left-r.w
 stick.addEventListener('pointerdown',e=>{ stick.setPointerCapture(e.pointerId); sm(e); }); stick.addEventListener('pointermove',e=>{ if(stick.hasPointerCapture(e.pointerId)) sm(e); });
 for(const t of ['pointerup','pointercancel']) stick.addEventListener(t,()=>{ joy.x=joy.y=0; knob.style.transform=''; });
 $('mate').addEventListener('click',()=>{ if(playing()) openPanel('say'); });
+$('rideb').addEventListener('click',()=>{ if(playing()) toggleRide(); });
 $('actb').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!playing()) return; act(true); if(!panel) keys.act=true; }); for(const t of ['pointerup','pointercancel','pointerleave']) $('actb').addEventListener(t,()=>keys.act=false);
 $('magicb').addEventListener('pointerdown',e=>{ e.preventDefault(); if(playing()) castSpell(); });
 document.addEventListener('pointerdown',e=>{ if(e.target.id=='ckc') cookTap(); });
@@ -327,7 +330,7 @@ document.addEventListener('visibilitychange',()=>{ if(started) save(); });
 function step(dt){
   clock+=dt;
   if(fade){ const w=fade.t; fade.t+=dt; if(w<.46&&fade.t>=.46){ fade.fn(); } if(fade.t>.96) fade=null; }
-  netStep(dt); if(started){ joyStep(dt); coinTick(dt); buildStep(dt); cookStep(dt); }
+  netStep(dt); if(started){ joyStep(dt); coinTick(dt); buildStep(dt); cookStep(dt); raceStep(dt); rideStep(); }
   if(net.on&&net.ready&&started&&!ended&&!fade&&S.night==S.day) endDay(true); // 上次在結算畫面離開：重新進房時補上結算，才能換日
   if(net.on&&started&&!ended){ // 連線時，打開視窗也不會讓世界停下來
     S.t=Math.min(DAY_SECONDS,S.t+dt); if(net.leader) updateField(dt); if(net.owner){ updateSpawns(dt); updateCustomers(dt); } updateHens(dt); updateFolk(dt); if(net.leader&&S.t>=DAY_SECONDS) endNight(); }
@@ -344,6 +347,6 @@ let last=0, saveT=0;
 function loop(t){ const dt=Math.min(.05,(t-last)/1000||0); last=t; try{ step(dt); render(); }catch(err){ console.error(err); } if(started){ tick(); if((saveT+=dt)>5){ saveT=0; save(); } } requestAnimationFrame(loop); }
 function boot(){
   document.documentElement.style.setProperty('--atlas','url(atlas.png)'); { const e=document.querySelector('.coin'), a=ATLAS.i_coin; e.style.cssText=`background-position:-${a[0]*1.5}px -${a[1]*1.5}px;background-size:${raw.naturalWidth*1.5}px ${raw.naturalHeight*1.5}px`; }
-  S=freshState(); buildFarm(); buildLane(); buildTown(); buildForest(); buildMount(); refreshVillage(); buildRooms(); rollDay(); resize(); openPanel('title'); requestAnimationFrame(loop);
+  S=freshState(); buildFarm(); buildLane(); buildDerby(); buildTown(); buildForest(); buildMount(); refreshVillage(); buildRooms(); rollDay(); resize(); openPanel('title'); requestAnimationFrame(loop);
 }
 raw.onload=boot; raw.onerror=()=>{ $('box').textContent='圖片沒有載入成功，請重新整理頁面。'; $('modal').classList.add('on'); }; raw.src='atlas.png';

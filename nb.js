@@ -52,7 +52,7 @@ function enterNb(id){ const h=homeOf(id); if(!h) return; S.nbIn=id; buildRoom('n
 const nbLetter=()=>{ const r=residents(); if(S.day<=LETTERS.length||S.day%3||!r.length) return null; const id=r[(S.day/3)%r.length], b=NB[id], i=Math.floor(S.day/3)%3; return {from:b.name,text:['謝謝你讓我住下來。這裡的早晨聞起來有泥土和麵包的味道。','昨天散步經過你的田，長得真好。我偷偷幫你澆了一株。','多了一點，分你一些。改天來我家坐坐吧！'][i],gift:['item',b.like[i%b.like.length],2]}; };
 const todayLetter=()=>S.day<=LETTERS.length?LETTERS[S.day-1]:nbLetter();
 // ---- 鄰居小路
-function buildLane(){ const m=maps.lane=makeMap(32,26), r=rng(19); m.rect(3,8,29,2,m.dirt); m.rect(15,10,2,13,m.dirt); m.rect(8,21,16,2,m.dirt);
-  const k=border(m,r,0,1); [[4,22],[26,22]].forEach(p=>m.tree(p[0],p[1],k())); for(const [s,x,y] of [['bush',13,10],['bush',18,10],['flower0',14,23],['flower3',17,23],['arrow',30,7]]) m.objs.push({s,x:x*T,y:y*T,f:y*T+13});
+function buildLane(){ const m=maps.lane=makeMap(32,26), r=rng(19); m.rect(0,8,32,2,m.dirt); m.rect(15,10,2,13,m.dirt); m.rect(8,21,16,2,m.dirt);
+  const k=border(m,r,1,1); [[4,22],[26,22]].forEach(p=>m.tree(p[0],p[1],k())); for(const [s,x,y] of [['bush',13,10],['bush',18,10],['flower0',14,23],['flower3',17,23],['arrow',30,7]]) m.objs.push({s,x:x*T,y:y*T,f:y*T+13});
   paint(m,9); }
-const laneTags=tag=>{ for(const id of residents()){ const h=homeOf(id); tag(NB[id].name+'的家',h.x,h.y-68); } tag('農場 ▶',29.6*T,6.6*T); };
+const laneTags=tag=>{ for(const id of residents()){ const h=homeOf(id); tag(NB[id].name+'的家',h.x,h.y-68); } tag('農場 ▶',29.6*T,6.6*T); tag('◀ 賽馬場',2.8*T,6.6*T); };
