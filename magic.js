@@ -16,7 +16,7 @@ const mealPanel=()=>{ const l=edibles(); return wrap('餐盒',(fxNow().length?`<
 // ---- 料理鍋
 const MATS=new Set(['wood','orei','wing','dust','silver','crystal','can','boot','diaper']), STONE=['orei','silver','crystal'], SWEET=['berry','strawberry','sugar','apple','peach','orange'];
 let pot=[], cook=null, hush=false;
-const potKinds=()=>Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0&&!['food','odd'].includes(ITEMS[k].kind)&&k!='puffer'&&k!='pearl');
+const potKinds=()=>Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0&&!['food','odd'].includes(ITEMS[k].kind)&&k!='puffer'&&k!='pearl'&&ITEMS[k].kind!='pack');
 const tally=l=>l.reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{});
 function cookResult(l){ const c=tally(l), ks=Object.keys(c), r=RECIPES.find(r=>Object.keys(r.need).length==ks.length&&ks.every(k=>r.need[k]==c[k])); if(r) return {k:r.out,n:1,r};
   const all=f=>l.every(f), some=f=>l.some(f), n=l.length>=4?2:1; if(all(k=>MATS.has(k))) return {k:all(k=>k=='wood')?'twig':all(k=>k=='wing'||k=='dust')?'wingy':all(k=>STONE.includes(k))?'rocky':'goo',n:1};

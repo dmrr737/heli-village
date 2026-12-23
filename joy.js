@@ -96,13 +96,13 @@ const glowUp=(n,x=S.x,y=S.y-30)=>{ S.glow=(S.glow||0)+n; if(started) float(S.map
 // ---- 每日小目標：農場、商店、冒險各一個。沒做完會留到明天，做完的隔天早上換新
 const GOALS=[
   {k:'harvest',w:'f',t:'收成作物',n:[4,6,8],ok:()=>1},{k:'fish',w:'f',t:'釣到魚',n:[1,2],ok:()=>1},{k:'plant',w:'f',t:'播種',n:[5,8],ok:()=>1},{k:'egg',w:'f',t:'撿雞蛋',n:[2],ok:()=>S.hens.length>0},
-  {k:'sold',w:'s',t:'賣出商品',n:[4,6,9],ok:()=>1},{k:'cook',w:'s',t:'煮料理',n:[1,2],ok:()=>S.stat.gather>0},{k:'order',w:'s',t:'完成委託',n:[1],ok:()=>S.stat.order>0},{k:'serve',w:'s',t:'幫客人結帳',n:[4,6],ok:()=>S.shop>=2},{k:'gift',w:'s',t:'送禮物給鎮民',n:[1],ok:()=>S.stat.gift>0},
+  {k:'sold',w:'s',t:'賣出商品',n:[4,6,9],ok:()=>1},{k:'cook',w:'s',t:'煮料理',n:[1,2],ok:()=>S.stat.gather>0},{k:'order',w:'s',t:'完成點單',n:[1,2,3],ok:()=>S.stat.order>0},{k:'merge',w:'s',t:'整理升級作物',n:[5,8,12],ok:()=>S.stat.merge>0},{k:'serve',w:'s',t:'幫客人結帳',n:[4,6],ok:()=>S.shop>=2},{k:'gift',w:'s',t:'送禮物給鎮民',n:[1],ok:()=>S.stat.gift>0},
   {k:'gather',w:'a',t:'採集素材',n:[5,8],ok:()=>1},{k:'kill',w:'a',t:'打敗怪物',n:[3,5,7],ok:()=>1},{k:'mine',w:'a',t:'探索礦坑樓層',n:[2,3],ok:()=>S.deep>0}];
 const gDef=g=>GOALS.find(d=>d.k==g.k), gNow=g=>g.done?g.n:clamp((S.stat[g.k]||0)-g.b,0,g.n);
 const W_NAME={f:'農場',s:'商店',a:'冒險'};
 function rollGoals(){ if(!S.stat.sleep&&S.day<2) return; const old=S.goals||[]; S.goals=['f','s','a'].map(w=>{ const o=old.find(g=>gDef(g)?.w==w); if(o&&!o.done) return o; const l=GOALS.filter(d=>d.w==w&&d.ok()&&d.k!=o?.k), d=pick(l.length?l:GOALS.filter(d=>d.w==w)); return {k:d.k,n:d.n[Math.min(d.n.length-1,Math.floor(S.day/6))],b:S.stat[d.k]||0,done:0}; }); }
 // 印章：一輩子的紀錄，一階一階往上
-const ACH=[['harvest','收成','i_radish',[10,50,150,400]],['sold','賣出','i_coin',[10,60,200,600]],['kill','打怪','sword1',[10,40,120,300]],['gather','採集','i_wood',[10,50,150,400]],['fish','釣魚','i_fishS',[1,10,30,80]],['cook','料理','i_soup',[1,10,40,100]],['furn','布置','i_wood',[1,10,30,80]],['order','委託','board',[1,8,25,60]],['mine','探險','ladder',[1,10,30,80]],['gift','送禮','i_berry',[1,8,25,60]]];
+const ACH=[['harvest','收成','i_radish',[10,50,150,400]],['sold','賣出','i_coin',[10,60,200,600]],['kill','打怪','sword1',[10,40,120,300]],['gather','採集','i_wood',[10,50,150,400]],['fish','釣魚','i_fishS',[1,10,30,80]],['cook','料理','i_soup',[1,10,40,100]],['furn','布置','i_wood',[1,10,30,80]],['order','點單','board',[1,8,25,60]],['merge','整理','i_carrot3',[5,60,250,800]],['mine','探險','ladder',[1,10,30,80]],['gift','送禮','i_berry',[1,8,25,60]]];
 const TIER=['','銅','銀','金','彩虹'];
 function checkJoy(){ // 只有負責時間的那台會發獎勵
   if(!started) return;
@@ -135,7 +135,7 @@ function noteBook(){ return wrap('村莊手帳', `<h3>小目標</h3>${S.goals?.l
 function treePanel(){ const lv=treeLv(), a=treeArt(lv,season()), n=Math.max(0,S.glow||0); return wrap('合力樹', `<div class="vt"><canvas data-tree width="${a.width}" height="${a.height}"></canvas><div><b>${TREE_NAME[lv]}</b>${treeRow()}<p class="sub">種田、開店、冒險都能拿到微光，兩種人一起才養得快。</p></div></div>
   <button class="big" data-pour ${n?'':'disabled'}>${n?`送出 ${n} 點微光`:'還沒有微光，完成目標就會得到'}</button><h3>長大後的變化</h3><ul class="vg">${TREE_GAIN.slice(1).map((t,i)=>`<li class="${i<lv?'ok':''}">${i<lv?'✓ ':''}${t}</li>`).join('')}</ul>`); }
 function paintTrees(root){ root.querySelectorAll('canvas[data-tree]').forEach(c=>c.getContext('2d').drawImage(treeArt(treeLv(),season()),0,0)); }
-function visitTree(){ if(treeLv()>=1&&S.tgift!=S.day){ S.tgift=S.day; const k=pick(openCrops()), n=treeLv()>=5?6:3; S.seeds[k]=(S.seeds[k]||0)+n; dropFx(k,VT.x,VT.y-40,n); sfx('get'); float('town',S.x,S.y-40,`樹下有 ${n} 包${ITEMS[k].name}種子`,'#fff3a8'); save(); return hud(); } openPanel('vtree'); }
+function visitTree(){ if(treeLv()>=1&&S.tgift!=S.day){ S.tgift=S.day; const k=giftSeed(), n=treeLv()>=5?6:3; S.seeds[k]=(S.seeds[k]||0)+n; dropFx(k,VT.x,VT.y-40,n); sfx('get'); float('town',S.x,S.y-40,`樹下有 ${n} 包${ITEMS[k].name}種子`,'#fff3a8'); save(); return hud(); } openPanel('vtree'); }
 
 // ---- 每日結算：數字慢慢數上去
 function countUp(){ const e=document.querySelector('[data-count]'); if(!e) return; const n=+e.dataset.count, t0=performance.now(); let i=0; if(calm||n<2) return; const f=t=>{ if(!e.isConnected) return; const k=clamp((t-t0-350)/1100,0,1); e.textContent=Math.round(n*(1-(1-k)**2))+' 元'; if(Math.floor(k*9)>i){ i=Math.floor(k*9); sfx('tick',pitch(i)); } if(k<1) requestAnimationFrame(f); else { e.classList.add('done'); if(document.querySelector('.rec')){ sfx('win'); confetti(60); } } }; e.textContent='0 元'; requestAnimationFrame(f); }

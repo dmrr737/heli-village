@@ -5,7 +5,7 @@ const LOCAL_KEYS=new Set(['map','x','y','hp','sel','cur','bag','ring','starDay',
 const LIST_KEYS=new Set(['plots','hens','eggs','shelf','trees','orders','rings','decor','goals']);
 const INC=/^(coins$|glow$|poured$|inv\/|seeds\/|furn\/|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
 const net={on:false,leader:false,owner:false,peers:{},base:{},id:Math.random().toString(36).slice(2,10),sleep:false,status:'',code:''};
-const APP_VER=14; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
+const APP_VER=15; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
 const others=()=>Object.entries(net.peers).filter(([id])=>id!=net.id).map(([id,p])=>({id,...p}));
 const cleanName=n=>n.replace(/[.#$\[\]\/]/g,'').trim();
 
@@ -51,7 +51,7 @@ function applyKeys(keys,flat){ const old={day:S.day,shop:S.shop,decor:S.decor.le
   if(S.coop&&!old.coop) toast('農場的雞舍蓋好了！');
   if(S.quest>old.quest&&started){ cheer({tag:'目標完成',icon:gl(3),title:QUESTS[S.quest-1]?.t||'做得好',sub:'微光 +1，15 元'}); }
   if(S.day!=old.day) onNewDay(); else if(S.night==S.day&&!ended&&started) endDay(true);
-  netJoy(old); if(net.leader) checkQuest(); if(started) hud(); if(panel=='end'||panel=='board') draw(); }
+  netJoy(old); if(net.leader) checkQuest(); if(started) hud(); if(panel=='end'||panel=='board') draw(); if(keys.has('inv')||keys.has('orders')) mergeSync(); }
 function onNewDay(){ net.sleep=false; ended=false; paintSeason(); fillForest(); if(!started) return; wake(); if(panel=='end'||panel=='wait'){ panel=null; $('modal').classList.remove('on'); } morning(); }
 
 // ---- 夥伴的位置

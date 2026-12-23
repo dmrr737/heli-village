@@ -4,30 +4,26 @@ const START_COINS = 100;
 
 // base = 市場行情；kind 用來分類
 const ITEMS = {
-  radish:  {name:'櫻桃蘿蔔', base:15, kind:'crop'},
-  carrot:  {name:'紅蘿蔔',   base:28, kind:'crop'},
-  corn:    {name:'玉米',     base:45, kind:'crop'},
-  pumpkin: {name:'南瓜',     base:90, kind:'crop'},
-  strawberry:{name:'草莓',   base:22, kind:'crop'},
-  tomato:  {name:'番茄',     base:30, kind:'crop'},
-  yam:     {name:'地瓜',     base:27, kind:'crop'},
-  cabbage: {name:'白菜',     base:62, kind:'crop'},
-  berry:   {name:'野莓',     base:8,  kind:'wild'},
-  mushroom:{name:'蘑菇',     base:10, kind:'wild'},
-  herb:    {name:'山藥草',   base:14, kind:'wild'}, iceflower:{name:'冰晶花', base:46, kind:'wild'},
+  asparagus:{name:'蘆筍', base:17, kind:'crop'}, carrot:{name:'胡蘿蔔', base:9, kind:'crop'}, onion:{name:'洋蔥', base:12, kind:'crop'}, strawberry:{name:'草莓', base:36, kind:'crop'},
+  corn:{name:'玉米', base:9, kind:'crop'}, pineapple:{name:'鳳梨', base:13, kind:'crop'}, watermelon:{name:'西瓜', base:19, kind:'crop'}, tomato:{name:'番茄', base:38, kind:'crop'},
+  potato:{name:'馬鈴薯', base:9, kind:'crop'}, yam:{name:'地瓜', base:12, kind:'crop'}, pumpkin:{name:'南瓜', base:20, kind:'crop'}, grape:{name:'葡萄', base:40, kind:'crop'},
+  radish:{name:'櫻桃蘿蔔', base:9, kind:'crop'}, cauli:{name:'花椰菜', base:14, kind:'crop'}, cabbage:{name:'高麗菜', base:18, kind:'crop'}, blueberry:{name:'藍莓', base:42, kind:'crop'},
+  berry:   {name:'野莓',     base:5,  kind:'wild'},
+  mushroom:{name:'蘑菇',     base:6, kind:'wild'},
+  herb:    {name:'山藥草',   base:9, kind:'wild'}, iceflower:{name:'冰晶花', base:30, kind:'wild'},
   soup:    {name:'蘿蔔湯',   base:58, kind:'food', heal:40},
   jam:     {name:'莓果醬',   base:52, kind:'food', heal:25},
   pie:     {name:'南瓜派',   base:150,kind:'food', heal:100, buff:60},
-  apple:   {name:'蘋果',     base:34, kind:'fruit'},
-  peach:   {name:'水蜜桃',   base:42, kind:'fruit'},
-  orange:  {name:'橘子',     base:30, kind:'fruit'},
+  apple:   {name:'蘋果',     base:22, kind:'fruit'},
+  peach:   {name:'水蜜桃',   base:28, kind:'fruit'},
+  orange:  {name:'橘子',     base:20, kind:'fruit'},
   applepie:{name:'蘋果派',   base:150,kind:'food', heal:75, fx:['buy']},
-  egg:     {name:'雞蛋',     base:24, kind:'egg'},
-  fishS:   {name:'小溪魚',   base:16, kind:'fish'},
-  fishM:   {name:'大鱸魚',   base:38, kind:'fish'},
-  fishG:   {name:'黃金鯉魚', base:130,kind:'fish'},
-  shrimp:  {name:'溪蝦', base:12, kind:'fish'}, crab:{name:'招潮蟹', base:26, kind:'fish'}, puffer:{name:'河豚', base:46, kind:'fish'}, lobster:{name:'大龍蝦', base:110, kind:'fish'},
-  can:     {name:'破鐵罐', base:2, kind:'mat'}, boot:{name:'破鞋子', base:2, kind:'mat'}, diaper:{name:'尿布', base:1, kind:'mat'}, pearl:{name:'珍珠', base:160, kind:'mat'},
+  egg:     {name:'雞蛋',     base:16, kind:'egg'},
+  fishS:   {name:'小溪魚',   base:10, kind:'fish'},
+  fishM:   {name:'大鱸魚',   base:22, kind:'fish'},
+  fishG:   {name:'黃金鯉魚', base:90,kind:'fish'},
+  shrimp:  {name:'溪蝦', base:7, kind:'fish'}, crab:{name:'招潮蟹', base:14, kind:'fish'}, puffer:{name:'河豚', base:26, kind:'fish'}, lobster:{name:'大龍蝦', base:60, kind:'fish'},
+  can:     {name:'破鐵罐', base:2, kind:'mat'}, boot:{name:'破鞋子', base:2, kind:'mat'}, diaper:{name:'尿布', base:1, kind:'mat'}, pearl:{name:'珍珠', base:120, kind:'mat'},
   grill:   {name:'烤魚',     base:36, kind:'food', heal:30, fx:['fish']},
   omelet:  {name:'蛋包飯',   base:110,kind:'food', heal:60, fx:['harvest']},
   salad:   {name:'田園沙拉', base:96, kind:'food', heal:45, fx:['speed']},
@@ -35,40 +31,49 @@ const ITEMS = {
   bento:   {name:'勇氣便當', base:92, kind:'food', heal:50, buff:90},
   // fx = 特殊效果，說明在 magic.js 的 FXN
   friedmush:{name:'香煎蘑菇', base:42, kind:'food', heal:30, fx:['speed']}, cornsoup:{name:'玉米濃湯', base:135, kind:'food', heal:55, fx:['harvest']}, roastyam:{name:'烤地瓜', base:78, kind:'food', heal:35, fx:['speed']},
-  tomatofish:{name:'番茄燉魚', base:135, kind:'food', heal:60, fx:['fish']}, cabbageroll:{name:'白菜捲', base:155, kind:'food', heal:65, fx:['guard']}, fruitplate:{name:'水果拼盤', base:150, kind:'food', heal:50, fx:['buy']},
+  tomatofish:{name:'番茄燉魚', base:135, kind:'food', heal:60, fx:['fish']}, cabbageroll:{name:'高麗菜捲', base:155, kind:'food', heal:65, fx:['guard']}, fruitplate:{name:'水果拼盤', base:150, kind:'food', heal:50, fx:['buy']},
   orangetea:{name:'蜜橘熱茶', base:88, kind:'food', heal:20, fx:['magic']}, crystaljelly:{name:'水晶果凍', base:115, kind:'food', heal:30, fx:['magic','guard']}, ghostmochi:{name:'幽靈麻糬', base:86, kind:'food', heal:15, fx:['hide']},
   skewer:{name:'元氣烤串', base:66, kind:'food', heal:35, buff:60}, goldsoup:{name:'黃金鯉魚湯', base:250, kind:'food', heal:100, fx:['sell','fish']}, feast:{name:'豐收大鍋', base:275, kind:'food', heal:120, fx:['harvest','sell']},
   stir:{name:'家常炒菜', base:34, kind:'food', heal:28}, fishstew:{name:'鮮魚湯', base:38, kind:'food', heal:35}, sweets:{name:'水果冰杯', base:24, kind:'food', heal:18},
   hotpot:{name:'暖暖火鍋', base:98, kind:'food', heal:70, fx:['guard']}, sundae:{name:'冰花聖代', base:102, kind:'food', heal:35, fx:['speed','magic']},
   friedshrimp:{name:'炸溪蝦', base:64, kind:'food', heal:35, fx:['fish']}, crabsoup:{name:'螃蟹濃湯', base:142, kind:'food', heal:60, fx:['guard','warm']}, lobsterfeast:{name:'龍蝦大餐', base:230, kind:'food', heal:100, fx:['sell','harvest']},
+  onionsoup:{name:'洋蔥湯', base:60, kind:'food', heal:40, fx:['warm']}, juice:{name:'西瓜汁', base:60, kind:'food', heal:35, fx:['speed']}, bakepotato:{name:'奶油烤馬鈴薯', base:60, kind:'food', heal:40}, caulisoup:{name:'花椰菜濃湯', base:60, kind:'food', heal:45, fx:['warm']},
   goo:{name:'黏糊糊料理', base:6, kind:'odd', heal:5, odd:'身體會冒泡泡'}, rocky:{name:'硬邦邦拼盤', base:12, kind:'odd', heal:5, odd:'肚子像石頭一樣硬，受傷減半'}, twig:{name:'木頭清湯', base:6, kind:'odd', heal:5, odd:'會變成一棵樹，怪物認不出你'}, wingy:{name:'酥炸翅膀', base:16, kind:'odd', heal:5, odd:'身體輕飄飄，走路加快'},
   wood:    {name:'木材',     base:6,  kind:'mat'},
-  orei:    {name:'礦石',     base:14, kind:'mat'},
-  wing:    {name:'蝙蝠翅膀', base:16, kind:'mat'},
-  dust:    {name:'幽靈粉',   base:26, kind:'mat'},
-  silver:  {name:'銀礦',     base:32, kind:'mat'},
-  crystal: {name:'水晶',     base:60, kind:'mat'},
+  orei:    {name:'礦石',     base:10, kind:'mat'},
+  wing:    {name:'蝙蝠翅膀', base:12, kind:'mat'},
+  dust:    {name:'幽靈粉',   base:18, kind:'mat'},
+  silver:  {name:'銀礦',     base:24, kind:'mat'},
+  crystal: {name:'水晶',     base:40, kind:'mat'},
   sugar:   {name:'糖',       base:4,  kind:'buy'},
 };
 // seed = 一包種子的行情；sec = 每個生長階段的秒數（共三階段，每階段都要澆水）
-// lv = 店面到第幾級才買得到種子（紅蘿蔔例外：收成 6 個後解鎖）
+// season：0 春 1 夏 2 秋 3 冬；tier：0 一開始就有、1 收成 6 個後、2 大攤位以後；rare：種子只能從冒險取得
 const CROPS = {
-  radish:{seed:6, sec:30, lv:0}, carrot:{seed:12, sec:46, lv:1}, corn:{seed:20, sec:66, lv:1}, pumpkin:{seed:40, sec:100, lv:2},
-  // 季節限定：0 春 1 夏 2 秋 3 冬；again = 收成後會再長；n = 一次收幾個
-  strawberry:{seed:18, sec:46, lv:0, season:0, again:1}, tomato:{seed:26, sec:56, lv:0, season:1, again:1}, yam:{seed:22, sec:54, lv:0, season:2, n:2}, cabbage:{seed:26, sec:64, lv:0, season:3},
+  carrot:{seed:4, sec:26, season:0, tier:0}, onion:{seed:5, sec:36, season:0, tier:1}, asparagus:{seed:7, sec:50, season:0, tier:2}, strawberry:{seed:15, sec:60, season:0, rare:1},
+  corn:{seed:4, sec:28, season:1, tier:0}, pineapple:{seed:6, sec:40, season:1, tier:1}, watermelon:{seed:8, sec:54, season:1, tier:2}, tomato:{seed:15, sec:60, season:1, rare:1},
+  potato:{seed:4, sec:28, season:2, tier:0}, yam:{seed:5, sec:38, season:2, tier:1}, pumpkin:{seed:8, sec:56, season:2, tier:2}, grape:{seed:15, sec:60, season:2, rare:1},
+  radish:{seed:4, sec:28, season:3, tier:0}, cauli:{seed:6, sec:42, season:3, tier:1}, cabbage:{seed:8, sec:54, season:3, tier:2}, blueberry:{seed:15, sec:60, season:3, rare:1},
 };
 const CROP_KEYS = Object.keys(CROPS);
+// 二合一升級：一袋（2 個）、一籃（4 個）、禮盒（8 個）。PACK 是價格倍數，都比單賣高
+const PACK = [0,1,2.4,5.8,14], PACK_NAME = ['','','一袋','一籃',''];
+for(const k of CROP_KEYS) for(const l of [2,3,4]) ITEMS[k+l]={name:l==4?ITEMS[k].name+'禮盒':PACK_NAME[l]+ITEMS[k].name, base:Math.round(ITEMS[k].base*PACK[l]), kind:'pack', lv:l, root:k};
 const RECIPES = [
-  {out:'soup', need:{radish:2, mushroom:1}, note:'暖呼呼，回復 40 點體力', lv:0},
+  {out:'soup', need:{carrot:2, mushroom:1}, note:'暖呼呼，回復 40 點體力', lv:0},
   {out:'grill',need:{fishS:1, wood:1},      note:'香噴噴，回復 30 點體力', lv:0},
   {out:'jam',  need:{berry:3, sugar:2},     note:'酸酸甜甜，回復 25 點體力', lv:1},
   {out:'omelet',need:{egg:2, carrot:1},     note:'營養滿分，回復 60 點體力', lv:1},
   // folk = 和這位鎮民變成好朋友（3 顆心）後學會
-  {out:'salad', need:{radish:1, carrot:1, egg:1}, note:'阿福伯的家傳菜，回復 45 點體力', folk:'fu'},
+  {out:'salad', need:{carrot:1, onion:1, egg:1}, note:'阿福伯的家傳菜，回復 45 點體力', folk:'fu'},
   {out:'cake',  need:{berry:3, egg:1, sugar:1},  note:'小麥最愛的點心，回復 50 點體力', folk:'mai'},
-  {out:'bento', need:{fishM:1, radish:1},        note:'米亞的冒險秘方，回復 50 點，還會變強 90 秒', folk:'mia'},
+  {out:'bento', need:{fishM:1, herb:1},        note:'米亞的冒險秘方，回復 50 點，還會變強 90 秒', folk:'mia'},
   {out:'applepie', need:{apple:2, egg:1, sugar:1}, note:'剛出爐，回復 75 點體力', lv:2},
   {out:'pie',  need:{pumpkin:1, berry:2},   note:'體力全滿，還會變強 60 秒', lv:2},
+  {out:'onionsoup', need:{onion:2, mushroom:1}, note:'甜甜的，身體會暖起來', lv:0},
+  {out:'juice', need:{watermelon:1, berry:1}, note:'夏天就是要喝這個，走路變快', lv:0},
+  {out:'bakepotato', need:{potato:2, wood:1}, note:'外皮脆脆的，回復 40 點體力', lv:0},
+  {out:'caulisoup', need:{cauli:2, mushroom:1}, note:'冬天的暖身湯，回復 45 點體力', lv:0},
 ];
 // find = 自己試煮才會發現，hint 是食譜頁上的提示
 RECIPES.push(
@@ -76,10 +81,13 @@ RECIPES.push(
   {out:'cornsoup', need:{corn:2,egg:1}, find:1, hint:'兩根黃澄澄的，加一顆溫溫的蛋。'}, {out:'tomatofish', need:{tomato:2,fishM:1}, find:1, hint:'大魚想泡在紅紅的湯裡，要兩顆才夠紅。'},
   {out:'cabbageroll', need:{cabbage:1,carrot:1,egg:1}, find:1, hint:'冬天的葉子當被子，包住橘色的和圓圓的。'}, {out:'fruitplate', need:{apple:1,peach:1,orange:1}, find:1, hint:'三種樹上的朋友，各來一顆。'},
   {out:'orangetea', need:{orange:2,sugar:1}, find:1, hint:'兩顆橘子，一匙甜。喝了手指會發光。'}, {out:'crystaljelly', need:{crystal:1,berry:2,sugar:1}, find:1, hint:'亮晶晶的石頭，其實可以做甜點？加兩顆莓果和糖。'},
-  {out:'ghostmochi', need:{dust:2,sugar:2}, find:1, hint:'白白的粉和甜甜的粉，一樣多。'}, {out:'skewer', need:{mushroom:1,carrot:1,wood:1}, find:1, hint:'紅蘿蔔和小傘，串在一根樹枝上。'},
-  {out:'hotpot', need:{herb:2,radish:1,fishS:1}, find:1, hint:'山上的綠葉兩把，加上田裡和池塘的朋友，圍爐囉。'}, {out:'sundae', need:{iceflower:1,berry:2,sugar:1}, find:1, hint:'雪地裡的花，配兩顆莓果和一匙甜。'},
+  {out:'ghostmochi', need:{dust:2,sugar:2}, find:1, hint:'白白的粉和甜甜的粉，一樣多。'}, {out:'skewer', need:{mushroom:1,carrot:1,wood:1}, find:1, hint:'胡蘿蔔和小傘，串在一根樹枝上。'},
+  {out:'hotpot', need:{herb:2,mushroom:1,fishS:1}, find:1, hint:'山上的綠葉兩把，加上小傘和池塘的朋友，圍爐囉。'}, {out:'sundae', need:{iceflower:1,berry:2,sugar:1}, find:1, hint:'雪地裡的花，配兩顆莓果和一匙甜。'},
   {out:'friedshrimp', need:{shrimp:3}, find:1, hint:'溪裡跳來跳去的，三隻一起下鍋。'}, {out:'crabsoup', need:{crab:2,corn:1}, find:1, hint:'兩隻愛揮手的，加一根黃澄澄的。'}, {out:'lobsterfeast', need:{lobster:1,tomato:1,herb:1}, find:1, hint:'海裡的大鉗子，配紅番茄和山上的綠葉。'},
-  {out:'goldsoup', need:{fishG:1,radish:1,mushroom:1}, find:1, hint:'傳說中的魚，只要配最平凡的兩樣東西。'}, {out:'feast', need:{radish:1,carrot:1,corn:1,pumpkin:1}, find:1, hint:'田裡的四大天王，全部到齊！'});
+  {out:'goldsoup', need:{fishG:1,herb:1,mushroom:1}, find:1, hint:'傳說中的魚，只要配最平凡的兩樣東西。'}, {out:'feast', need:{carrot:1,corn:1,pumpkin:1,radish:1}, find:1, hint:'春天、夏天、秋天、冬天，各派一個代表！'});
+// 料理行情 = 材料行情的 1.7 倍多一點，讓煮飯划算，但不會太誇張
+for(const r of RECIPES) ITEMS[r.out].base=Math.round(Object.entries(r.need).reduce((a,[k,n])=>a+ITEMS[k].base*n,0)*1.7+8);
+ITEMS.feast.base=168; // 要跨四個季節才湊得齊
 const FOODS = Object.keys(ITEMS).filter(k=>ITEMS[k].kind=='food').sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal);  // 回復力由小到大
 // 雞舍
 const COOP = {coin:1800, need:{wood:10}, get hen(){ return [900,1500,2400][Math.max(0,S.hens.length-1)]||2400; }, max:4, names:['小白','咕咕','花花','蛋蛋']};
@@ -152,11 +160,12 @@ const KEEPERS = { shop:{name:'小綠',c:4}, work:{name:'鐵匠大熊',c:3}, inn:
 const QUESTS = [
   {t:'清理農田裡的雜草和石頭', k:'clear', n:3, at:'field'},
   {t:'用鋤頭翻土', k:'till', n:3, at:'field'},
-  {t:'撒下蘿蔔種子', k:'plant', n:3, at:'field'},
+  {t:'撒下胡蘿蔔種子', k:'plant', n:3, at:'field'},
   {t:'幫種子澆水', k:'water', n:3, at:'field'},
   {t:'作物口渴就澆水，長大後拔起來', k:'harvest', n:3, at:'field'},
-  {t:'把蘿蔔擺上攤位', k:'shelf', n:1, at:'stall'},
+  {t:'把胡蘿蔔擺上攤位', k:'shelf', n:1, at:'stall'},
   {t:'等客人來買東西', k:'sold', n:3, at:'stall'},
+  {t:'按 M 打開整理台，把兩根胡蘿蔔疊成一袋', k:'merge', n:1, at:'stall'},
   {t:'回家上床睡覺，結束這一天', k:'sleep', n:1, at:'home'},
   {t:'看看家門口的信箱', k:'mail', n:1, at:'mail'},
   {t:'把微光送給小鎮的合力樹', k:'pour', n:1, at:'vtree'},
@@ -171,13 +180,15 @@ const QUESTS = [
   {t:'走進森林裡的礦坑', k:'mine', n:1, at:'mine'},
   {t:'認識來訪的旅人，請他住下來', k:'invite', n:1, at:'visitor'},
   {t:'到鄰居小路按「布置」，蓋好他的房子', k:'nbhome', n:1, at:'lane'},
-  {t:'完成公布欄上的委託', k:'order', n:1, at:'board'},
+  {t:'在整理台完成一張客人點單', k:'order', n:1, at:'stall'},
   {t:'在農場蓋一間雞舍', k:'coop', n:1, at:'coop'},
   {t:'撿起雞舍裡的雞蛋', k:'egg', n:2, at:'coop'},
   {t:'開一間自己的小店', k:'shoplv', n:2, at:'stall'},
+  {t:'整理出一個禮盒', k:'giftbox', n:1, at:'stall'},
   {t:'站櫃台幫客人結帳', k:'serve', n:3, at:'stall'},
   {t:'從賽馬場再往西走，到海邊釣一次魚', k:'sea', n:1, at:'beach'},
   {t:'到工坊打造一把魔杖', k:'wand', n:1, at:'work'},
+  {t:'冒險時找到一包稀有種子', k:'rare', n:1, at:'forest'},
   {t:'打敗礦坑第 5 層的守衛', k:'boss', n:1, at:'mine'},
   {t:'在農場種一棵果樹', k:'tree', n:1, at:'tree'},
   {t:'幫店裡添一樣裝潢', k:'decor', n:1, at:'stall'},
@@ -193,9 +204,9 @@ const QUESTS = [
 // 信箱：第幾天收到什麼信
 const LETTERS = [
   {from:'爺爺', text:'這塊田就交給你了。雜草多了點，慢慢來，土地不會虧待認真的人。'},
-  {from:'小麥', text:'歡迎搬來！沿著農場右邊的路走，就會到小鎮。我常在攤位附近，來找我聊天吧。', gift:['seed','radish',3]},
+  {from:'小麥', text:'歡迎搬來！沿著農場右邊的路走，就會到小鎮。我常在攤位附近，來找我聊天吧。', gift:['seed','carrot',3]},
   {from:'米亞', text:'小鎮再往東走就是森林。第一次去別走太深，記得帶點吃的。', gift:['item','soup',1]},
-  {from:'小綠', text:'聽說你的蘿蔔很受歡迎！攤位做大一點，我就多進幾種種子給你。', gift:['seed','carrot',3]},
+  {from:'小綠', text:'聽說你的胡蘿蔔很受歡迎！攤位做大一點，我就多進幾種種子給你。', gift:['seed','onion',3]},
   {from:'鐵匠大熊', text:'鋤頭鈍了吧？帶幾塊礦石來工坊，我幫你換把好的。', gift:['item','orei',2]},
   {from:'爺爺', text:'池塘裡有一條金色的鯉魚，我釣了三十年只見過兩次。你運氣好的話，說不定會遇到。'},
   {from:'全體鎮民', text:'自從你來了，小鎮越來越熱鬧。謝謝你！', gift:['item','jam',1]},

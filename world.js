@@ -115,7 +115,7 @@ function buildRoom(id){
     put('rack',8,12,8); flat('window',52,1); flat('paint',96,10); put('counter2',146,42,20); keeper(168,40); put('crate',192,58,10); spot('wares','和阿樹買家具',168,74,24); m.show=[[30,62],[84,62],[30,108],[84,108],[140,108]]; m.show.forEach(([x,y],i)=>{ c.fillStyle='rgba(52,50,90,.16)'; c.fillRect(x-22,y-12,44,14); spot('ware-'+i,'看這件家具',x,y+8,17); });
   } else if(id=='shop'){
     put('jars',8,6); put('jars',38,6); flat('window',72,1); put('jars2',108,6); put('jars2',138,6); put('counter2',65,56,20); keeper(88,54);
-    for(const [k,x,y] of [['radish',12,82],['carrot',12,102],['corn',146,82],['pumpkin',146,102]]){ put('crate',x,y,10); top('i_'+k,x-2,y-7,y+15); top('i_'+k,x+5,y-6,y+15.1); }
+    for(const [k,x,y] of CROP_KEYS.filter(k=>CROPS[k].season==season()).map((k,i)=>[k,i<2?12:146,i%2?102:82])){ put('crate',x,y,10); top('i_'+k,x-2,y-7,y+15); top('i_'+k,x+5,y-6,y+15.1); }
     spot('shop','和小綠買種子',88,90,22);
   } else if(id=='work'){
     put('forge',12,3); flat('rack',62,8); flat('rack',98,8); put('anvil',58,58,10); put('counter2',88,58,20); keeper(111,56); put('crate',148,40,10); put('crate',148,54,10); put('stool',18,92,5); top('i_orei',146,33,56); top('i_wood',147,46,70);
@@ -221,7 +221,7 @@ const farmSpots = () => [
   {id:'fish', t:'釣魚', x:POND.x*T-8, y:15*T+8, r:26}, {id:'fish', t:'釣魚', x:21*T, y:POND.y*T-4, r:26}, {id:'fish', t:'釣魚', x:24*T, y:POND.y*T-4, r:26}, {id:'fish', t:'釣魚', x:22*T, y:(POND.y+POND.h)*T+8, r:30},
   ...HENS.slice(0,S.hens.length).map((h,i)=>({id:'hen-'+i, t:'摸摸'+S.hens[i].name, x:h.x, y:h.y, r:17})), ...folkSpots() ];
 const townSpots = () => [
-  ...(S.shop<2?[{id:'stall', t:'整理攤位', x:19*T, y:13*T+6, r:34}]:[]), {id:'board', t:'看委託', x:BOARD.x+16, y:BOARD.y+6, r:22}, {id:'wish', t:'向噴水池許願', x:12*T, y:15*T-2, r:20}, {id:'vtree', t:treeLv()>=1&&S.tgift!=S.day?'撿樹下的種子':(S.glow||0)>0?'把微光送給合力樹':'看看合力樹', x:VT.x, y:VT.y+6, r:24}, ...(fest()?[{id:'contest', t:'參加料理大賽', x:HOST.x, y:HOST.y, r:24}]:[]),
+  ...(S.shop<2?[{id:'stall', t:'整理攤位', x:19*T, y:13*T+6, r:34}]:[]), {id:'board', t:'看點單', x:BOARD.x+16, y:BOARD.y+6, r:22}, {id:'wish', t:'向噴水池許願', x:12*T, y:15*T-2, r:20}, {id:'vtree', t:treeLv()>=1&&S.tgift!=S.day?'撿樹下的種子':(S.glow||0)>0?'把微光送給合力樹':'看看合力樹', x:VT.x, y:VT.y+6, r:24}, ...(fest()?[{id:'contest', t:'參加料理大賽', x:HOST.x, y:HOST.y, r:24}]:[]),
   ...PROJECTS.filter(p=>!S.proj[p.id]).map(p=>({id:'proj-'+p.id, t:'看重建計畫', x:LOTS[p.id].x+LOTS[p.id].w/2, y:8*T+4, r:22})), ...folkSpots() ];
 const hasMail = () => S.mail!=S.day && !!todayLetter();
 // 雞群在院子裡散步
@@ -279,14 +279,14 @@ function act(fresh){
   for(const e of [...enemies]) if(spin?Math.hypot(e.x-S.x,e.y-S.y)<36+ENEMIES[e.k].r*.6:Math.hypot(e.x-hx,e.y-4-hy)<18+ENEMIES[e.k].r*.5) hurtEnemy(e,spin?1.5:1);
   for(const n of [...nodes]) if(Math.hypot(n.x-hx,n.y-hy)<16){
     n.hp--; n.sh=.2; sfx('hit',3-n.hp*2); P.stop=calm?0:.03; burst(n.x,n.y-4,S.map=='mine'||n.k=='ore'?'#d8d2e0':'#a8d468',4);
-    if(n.hp<=0){ const N=NODES[n.k]; const lucky=!N.odds||Math.random()<N.odds; if(!lucky||takeBag(N.item,N.n,n)>0){ nodes.splice(nodes.indexOf(n),1); ringFx(n.x,n.y,'#fff',16); burst(n.x,n.y,S.map=='mine'||n.k=='ore'?'#b8b2c0':'#7fbf4c'); bump('gather'); } else n.hp=1; }
+    if(n.hp<=0){ const N=NODES[n.k]; const lucky=!N.odds||Math.random()<N.odds; if(!lucky||takeBag(N.item,N.n,n)>0){ nodes.splice(nodes.indexOf(n),1); ringFx(n.x,n.y,'#fff',16); burst(n.x,n.y,S.map=='mine'||n.k=='ore'?'#b8b2c0':'#7fbf4c'); bump('gather'); rareRoll(n,.025); } else n.hp=1; }
     break;
   }
 }
 function hurtEnemy(e,mul=1,o={}){ if(e.hp<=0||!enemies.includes(e)) return; const ice=!o.dmg&&e.fz>0; if(ice){ e.fz=0; mul*=1.6; burst(e.x,e.y-12,'#dff4ff',14); ringFx(e.x,e.y-8,'#dff4ff',30); }
   const a=Math.max(1,Math.round((o.dmg||atk())*mul)); e.hp-=a; e.hit=.18; const d=Math.max(1,dist(e,S)); const kb=ENEMIES[e.k].ai=='boss'?12:o.kb??150; e.kx=(e.x-S.x)/d*kb; e.ky=(e.y-S.y)/d*kb;
   float(S.map,e.x,e.y-22,(ice?'碎冰 ':o.tag?o.tag+' ':'')+'-'+a+(mul>1?'！':''),o.col||(mul>1?'#ffe48a':'#fff')); sfx('hit',mul>1?-4:0); e.sq=.16; P.stop=calm||o.soft&&e.hp>0?0:e.hp<=0?.08:mul>1?.06:.035; P.shake=mul>1?.14:.08; burst(e.x,e.y-10,mul>1?'#ffe48a':'#fff',mul>1?9:4);
-  if(e.hp<=0){ enemies.splice(enemies.indexOf(e),1); burst(e.x,e.y-6,e.k=='ghost'?'#e8e0f4':'#ffb45c',14); takeBag(ENEMIES[e.k].drop, (e.k=='ghost'||Math.random()<.3?2:1)+(S.ring=='luck'&&Math.random()<.6?1:0),e); ringFx(e.x,e.y-10,'#fff',30); { const n=chain('kill',5); sfx('down',pitch(n)); praise('kill',n,S.x,S.y-46); } see('m_'+e.k); gainXp(ENEMIES[e.k].xp); if(ENEMIES[e.k].ai=='boss') bossDown(e); me().kills++; S.today.k[e.k]=(S.today.k[e.k]||0)+1; bump('kill'); }
+  if(e.hp<=0){ enemies.splice(enemies.indexOf(e),1); burst(e.x,e.y-6,e.k=='ghost'?'#e8e0f4':'#ffb45c',14); takeBag(ENEMIES[e.k].drop, (e.k=='ghost'||Math.random()<.3?2:1)+(S.ring=='luck'&&Math.random()<.6?1:0),e); ringFx(e.x,e.y-10,'#fff',30); { const n=chain('kill',5); sfx('down',pitch(n)); praise('kill',n,S.x,S.y-46); } see('m_'+e.k); gainXp(ENEMIES[e.k].xp); if(ENEMIES[e.k].ai=='boss') findRare(e,4); else rareRoll(e,{mine:.08,mount:.12}[S.map]||.06); if(ENEMIES[e.k].ai=='boss') bossDown(e); me().kills++; S.today.k[e.k]=(S.today.k[e.k]||0)+1; bump('kill'); }
 }
 function hurtMe(n){
   if(P.inv>0||P.roll) return; if(fxOn('guard')) n=Math.max(1,Math.round(n*.5)); S.hp-=n; P.inv=.9; P.stop=calm?0:.05; P.shake=.18; P.fish=null; sfx('ouch'); float(S.map,S.x,S.y-26,'-'+n,'#ff8a78');
@@ -375,7 +375,7 @@ function updateSpawns(dt){
 }
 // ---- 客人：照著步驟清單走
 function addCustomer(){
-  const left=Math.random()<.5, Y=9*T+rand(-6,6), end={x:left?35*T:12,y:Y}, c={c:Math.floor(rand(0,15)),map:'town',x:left?12:35*T,y:Y,d:0,w:0,mv:1,tm:0,vip:S.shop>0&&Math.random()<.14};
+  const left=Math.random()<.5, Y=9*T+rand(-6,6), end={x:left?35*T:12,y:Y}, c={c:Math.floor(rand(0,15)),map:'town',x:left?12:35*T,y:Y,d:0,w:0,mv:1,tm:0,vip:Math.random()<(S.shop?.2:.12)};
   const col=15.5*T;
   if(S.shop<2){
     const slots=S.shop?[0,1,2,3,4,5]:[0,1,2,3], slot=slots.find(i=>!customers.some(o=>o.slot==i)); if(slot===undefined) return; c.slot=slot;
@@ -491,7 +491,7 @@ function render(){
     for(const n of m.nodes) if(vis(n.x,n.y)) L.push([n.y+4,()=>{ const s=n.sh>0?rand(-1.5,1.5):0; spr(cx,ATLAS[n.k]?n.k:'i_'+NODES[n.k].item, n.x-8+s, n.y-9); }]);
     for(const e of enemies) if(vis(e.x,e.y)) L.push([e.y,()=>drawEnemy(e)]);
   }
-  for(const c of customers) if(c.map==S.map) L.push([c.y,()=>{ shadow(c.x,c.y+2,5); person(c.c,c.x,c.y,c.d,c.w,c.mv,'n'); if(c.vip&&!c.say) spr(cx,'i_star',c.x-8,c.y-44); if(c.buy) spr(cx,'i_'+c.buy.k,c.x-8,c.y-42); if(c.inLine&&queue()[0]==c&&!c.say) label('結帳！',c.x,c.y-50+Math.sin(clock*5),'#34325a',7,'#ffc83c'); }]);
+  for(const c of customers) if(c.map==S.map) L.push([c.y,()=>{ shadow(c.x,c.y+2,5); person(c.c,c.x,c.y,c.d,c.w,c.mv,'n'); if(c.vip&&!c.say) label('！',c.x,c.y-40,'#34325a',9,'#ffc83c'); if(c.buy) spr(cx,'i_'+c.buy.k,c.x-8,c.y-42); if(c.inLine&&queue()[0]==c&&!c.say) label('結帳！',c.x,c.y-50+Math.sin(clock*5),'#34325a',7,'#ffc83c'); }]);
   if(net.on) drawPeers(L);
   L.push([S.y,drawPlayer]);
   L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());

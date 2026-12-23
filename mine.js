@@ -71,7 +71,7 @@ function makeMine(f){
 const addChest=(m,o)=>{ m.chest={x:o.x,y:o.y}; m.spots.push({id:'chest',t:'打開寶箱',x:o.x,y:o.y+2,r:20}); };
 function toFloor(f){ const m=makeMine(f); go('mine',m.start.x,m.start.y+2,3,()=>{ maps.mine=m; enemies=m.enemies; shots=[]; S.deep=Math.max(S.deep||0,f); bump('mine'); toast(isBoss(f)?`第 ${f} 層：強大的守衛！`:`礦坑第 ${f} 層`); }); sfx('door'); }
 function toSurface(){ sfx('door'); go('forest',CAVE.x+32,CAVE.y+12,3,()=>{ enemies=forestE; shots=[]; }); }
-function openChest(){ const m=maps.mine, f=m.floor, c=m.chest; m.chest=null; m.spots=m.spots.filter(s=>s.id!='chest'); burst(c.x,c.y-6,'#ffe48a',26); sfx('win');
+function openChest(){ const m=maps.mine, f=m.floor, c=m.chest; findRare(c,2); m.chest=null; m.spots=m.spots.filter(s=>s.id!='chest'); burst(c.x,c.y-6,'#ffe48a',26); sfx('win');
   const left=Object.keys(RINGS).filter(k=>!S.rings.includes(k)&&!RINGS[k].mt), first=!S.chests[f]; S.chests[f]=1;
   if(first&&left.length&&(f%5==0||f==3||f==8)){ const k=left[0]; S.rings.push(k); if(!S.ring) S.ring=k; P.act={k:'lift',i:-1,t:0,d:1.1,hit:9,list:[]}; P.hold='ring:'+k; sfx('lift'); cheer({big:1,tag:'寶箱裡有飾品！',icon:ic('r_'+k,2),title:RINGS[k].name,sub:RINGS[k].note}); }
   else { const co=40+f*12; S.coins+=co; coinFx(c.x,c.y,co); ringFx(c.x,c.y,'#ffe48a',40); const k=f>5?'crystal':'silver'; liftUp(k,2); toast(`寶箱裡有 ${co} 元和 ${ITEMS[k].name}`); } save(); hud(); }
@@ -91,7 +91,7 @@ function drawMine(m,W,H){ // 礦坑的黑暗和頭目血條
 }
 
 // ---- 收藏圖鑑
-function see(k){ if(S.seen[k]) return; S.seen[k]=1; if(started&&!hush&&(NOTES[k]||k.startsWith('m_'))) found(k); const n=Object.keys(S.seen).length; if(started&&n%8==0){ const c=n*8; S.coins+=c; toast(`收藏圖鑑達到 ${n} 種！獎勵 ${c} 元`); sfx('win'); } }
+function see(k){ if(S.seen[k]||ITEMS[k]?.lv>1) return; S.seen[k]=1; if(started&&!hush&&(NOTES[k]||k.startsWith('m_'))) found(k); const n=Object.keys(S.seen).length; if(started&&n%8==0){ const c=n*8; S.coins+=c; toast(`收藏圖鑑達到 ${n} 種！獎勵 ${c} 元`); sfx('win'); } }
 
 // ---- 轉場：貓咪剪影
 function catPath(x,y,R){ const p=(a,b)=>[x+a*R,y+b*R]; cx.moveTo(...p(-1,0)); cx.lineTo(...p(-.9,-1.18)); cx.lineTo(...p(-.36,-.8)); cx.quadraticCurveTo(...p(0,-.88),...p(.36,-.8)); cx.lineTo(...p(.9,-1.18)); cx.lineTo(...p(1,0)); cx.bezierCurveTo(...p(1.02,.62),...p(.5,.86),...p(0,.86)); cx.bezierCurveTo(...p(-.5,.86),...p(-1.02,.62),...p(-1,0)); cx.closePath(); }
