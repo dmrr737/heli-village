@@ -91,14 +91,14 @@ const SHOP = [
   {name:'鎮上大店',   slots:10, coin:1200, need:{wood:20, wing:10, dust:8}, gain:['更大的店面和 10 個展示架','種子店提供大包裝特價','客人更多']},
 ];
 const SWORDS = [{name:'石劍', atk:12},{name:'銅劍', atk:20},{name:'冰晶劍', atk:32},{name:'王者之劍', atk:50}];
-const BAGS = [12, 20, 30];
+const BAGS = [12, 20, 30, 45];
 // at = 店面到第幾級才出現在工坊
 const UPGRADES = [
   {id:'hoe',   at:0, name:['銅鋤頭','水晶鋤頭'],   note:['一次翻 3 格土','一次翻 9 格土'],       coin:[80,300],  need:[{orei:2},{orei:6,wing:4}], icon:['hoe1','hoe2']},
   {id:'can',   at:0, name:['銅澆水壺','水晶澆水壺'], note:['一次澆 3 格','一次澆 9 格'],         coin:[80,300],  need:[{orei:2},{orei:6,wing:4}], icon:['can1','can2']},
   {id:'sword', at:0, name:['銅劍','冰晶劍','王者之劍'], note:['攻擊力 12 變 20','攻擊力 20 變 32','攻擊力 32 變 50'], coin:[120,350,1000], need:[{orei:4},{orei:8,dust:6},{silver:12,crystal:8}], icon:['sword1','sword2','sword3']},
   {id:'wand',  at:1, name:['見習魔杖','水晶魔杖','星光魔杖'], note:['學會火焰魔法，按 Z 施放','學會冰霜魔法，能凍住怪物','學會閃電魔法，一次打三隻'], coin:[150,400,900], need:[{wood:5,dust:3},{dust:6,silver:4},{silver:8,crystal:6}], icon:['wand1','wand2','wand3']},
-  {id:'bag',   at:0, name:['大背包','登山背包'],   note:['可以裝 20 件','可以裝 30 件'],         coin:[100,240], need:[{wing:4},{wing:8}], icon:['i_bag','i_bag']},
+  {id:'bag',   at:0, name:['大背包','登山背包','探險家背包'],   note:['可以裝 20 件','可以裝 30 件','可以裝 45 件'],         coin:[100,240,600], need:[{wing:4},{wing:8},{silver:8,crystal:4}], icon:['i_bag','i_bag','i_bag']},
   {id:'field', at:1, name:['擴建農田'],            note:['24 格變 40 格'],                       coin:[120],     need:[{wood:10}], icon:['i_hoe']},
   {id:'water', at:2, name:['灑水系統'],            note:['作物自動澆水'],                        coin:[600],     need:[{orei:8,dust:6}], icon:['i_can']},
 ];
