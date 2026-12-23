@@ -345,8 +345,9 @@ function step(dt){
 }
 let last=0, saveT=0;
 function loop(t){ const dt=Math.min(.05,(t-last)/1000||0); last=t; try{ step(dt); render(); }catch(err){ console.error(err); } if(started){ tick(); if((saveT+=dt)>5){ saveT=0; save(); } } requestAnimationFrame(loop); }
+const ATLAS_URL='atlas.png?'+(document.querySelector('script[src*="atlas.js"]')?.src.split('?')[1]||''); // 圖片跟著 ?v= 更新，避免瀏覽器用到舊圖
 function boot(){
-  document.documentElement.style.setProperty('--atlas','url(atlas.png)'); { const e=document.querySelector('.coin'), a=ATLAS.i_coin; e.style.cssText=`background-position:-${a[0]*1.5}px -${a[1]*1.5}px;background-size:${raw.naturalWidth*1.5}px ${raw.naturalHeight*1.5}px`; }
+  document.documentElement.style.setProperty('--atlas',`url(${ATLAS_URL})`); { const e=document.querySelector('.coin'), a=ATLAS.i_coin; e.style.cssText=`background-position:-${a[0]*1.5}px -${a[1]*1.5}px;background-size:${raw.naturalWidth*1.5}px ${raw.naturalHeight*1.5}px`; }
   S=freshState(); buildFarm(); buildLane(); buildDerby(); buildTown(); buildForest(); buildMount(); refreshVillage(); buildRooms(); rollDay(); resize(); openPanel('title'); requestAnimationFrame(loop);
 }
-raw.onload=boot; raw.onerror=()=>{ $('box').textContent='圖片沒有載入成功，請重新整理頁面。'; $('modal').classList.add('on'); }; raw.src='atlas.png';
+raw.onload=boot; raw.onerror=()=>{ $('box').textContent='圖片沒有載入成功，請重新整理頁面。'; $('modal').classList.add('on'); }; raw.src=ATLAS_URL;
