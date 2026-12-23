@@ -320,6 +320,7 @@ function step(dt){
   clock+=dt;
   if(fade){ const w=fade.t; fade.t+=dt; if(w<.46&&fade.t>=.46){ fade.fn(); } if(fade.t>.96) fade=null; }
   netStep(dt); if(started){ joyStep(dt); coinTick(dt); buildStep(dt); cookStep(dt); }
+  if(net.on&&net.ready&&started&&!ended&&!fade&&S.night==S.day) endDay(true); // 上次在結算畫面離開：重新進房時補上結算，才能換日
   if(net.on&&started&&!ended){ // 連線時，打開視窗也不會讓世界停下來
     S.t=Math.min(DAY_SECONDS,S.t+dt); if(net.leader) updateField(dt); if(net.owner){ updateSpawns(dt); updateCustomers(dt); } updateHens(dt); updateFolk(dt); if(net.leader&&S.t>=DAY_SECONDS) endNight(); }
   if(playing()&&P.stop>0) P.stop-=dt; // 打中的瞬間停頓一下
