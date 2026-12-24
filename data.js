@@ -219,6 +219,10 @@ const QUESTS = [
   {t:'蓋出一座溫室', k:'ghouse', n:1, at:'land'},
   {t:'在溫室裡收成', k:'ghcrop', n:1, at:'land'},
   {t:'讓產業鏈做出手工衣服', k:'shirt', n:3, at:'land'},
+  {t:'在研究所完成「煉金術」', k:'alchtech', n:1, at:'land'},
+  {t:'蓋煉金工坊，煉出第一瓶藥水', k:'brew', n:1, at:'land'},
+  {t:'喝下一瓶自己煉的藥水（按 G）', k:'drink', n:1, at:'land'},
+  {t:'煉出融雪藥水，帶去山頂找雪山巨人', k:'xue', n:1, at:'mount'},
 ];
 // 信箱：第幾天收到什麼信
 const LETTERS = [

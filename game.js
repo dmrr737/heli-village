@@ -8,7 +8,7 @@ const DEBRIS=['weed','weed','twig','weed','rock','weed',null,'twig'];
 function freshState(){
   const o={v:5,day:1,t:0,coins:START_COINS,inv:{},seeds:{carrot:6},cost:{seed_carrot:4},price:{},disc:100,shop:0,shelf:[],love:{},met:{},
     plots:Array.from({length:PLOT_MAX},(_,i)=>i>=40?blankPlot():({deb:i%8>1&&i%8<6&&i<8?DEBRIS[i%4]:Math.random()<.6?pick(DEBRIS):null,till:0,c:null,g:0,p:0,w:0})),up:{hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0,tractor:0},proj:{},bag:{},hp:100,sel:'carrot',
-    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'carrot',econ:0,offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,horses:{},rd:{},bets:{},filt:{},hop:{},bikes:{},trk:null,mach:{},gh:{},tech:{},rub:{},fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbs:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
+    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'carrot',econ:0,offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,alc:{},psh:{},pbk:{},pcb:{},pvu:{},pmp:{},pch:{},snow:{},slp:{},sno:0,horses:{},rd:{},bets:{},filt:{},hop:{},bikes:{},trk:null,mach:{},gh:{},tech:{},rub:{},fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbs:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
   o.today.start=o.coins; for(const k in ITEMS) o.price[k]=ITEMS[k].base; return o;
 }
 const me=()=>S.players[S.cur]||{c:0,kills:0,crops:0,sold:0,days:0};
@@ -27,7 +27,7 @@ function checkQuest(){ if(net.on&&!net.leader) return hud(); let q; while((q=QUE
 function log(k,n,rev){ const s=S.today.sales[k]||(S.today.sales[k]={n:0,rev:0,cost:0}); s.n+=n; s.rev+=rev; s.cost+=(S.cost[k]||0)*n; }
 
 const tierOpen=k=>{ const C=CROPS[k]; return !C.rare&&(!C.tier||C.tier==1&&(S.stat.harvest||0)>=6||S.shop>=1); }, cropOpen=k=>CROPS[k].season!=season()?S.map=='gh'&&S.seeds[k]>0:S.seeds[k]>0||tierOpen(k), seedP=(k,q)=>disc(inSeason(k)?q:q*2);
-const openCrops=()=>CROP_KEYS.filter(cropOpen), recipeOpen=r=>S.rec?.[r.out]?true:r.find?false:r.folk?(S.love[r.folk]||0)>=9||S.stat['learn_'+r.folk]>0:r.lv<=S.shop;
+const openCrops=()=>CROP_KEYS.filter(cropOpen).concat(S.seeds.iceflower>0?['iceflower']:[]), recipeOpen=r=>S.rec?.[r.out]?true:r.find?false:r.folk?(S.love[r.folk]||0)>=9||S.stat['learn_'+r.folk]>0:r.lv<=S.shop;
 const bigPacks=()=>{ if(S.up.tractor&&S.offers) for(const k of CROP_KEYS) if(S.offers[k]&&!S.offers[k].some(o=>o[0]==20)) S.offers[k].push([20,Math.round(20*CROPS[k].seed*.85)]); }; // 有耕耘機後，種子店賣 20 包的大包裝
 function rollDay(){
   const sell=Object.keys(ITEMS).filter(k=>ITEMS[k].kind=='crop'?cropOpen(k)&&inSeason(k):ITEMS[k].kind=='food'?!ITEMS[k].q&&known(k):ITEMS[k].kind=='wild');
@@ -81,7 +81,7 @@ function hud(){
   const n=bagCount(); $('bagn').textContent=`${n}/${BAGS[S.up.bag]}`; $('bag').classList.toggle('full',n>=BAGS[S.up.bag]); $('atk').textContent=atk();
   const q=QUESTS[S.quest]; $('quest').innerHTML=q?`<b>目標</b> ${q.t}${q.n>1&&q.k!='shoplv'?`（${Math.min(S.stat[q.k]||0,q.n)}/${q.n}）${pbar(S.stat[q.k]||0,q.n)}`:''}`:'<b>村莊重建完成！</b> 繼續挑戰更高利潤';
   const food=FOODS.reduce((a,k)=>a+(S.inv[k]||0),0);
-  const inWild=wild(); if(!cropOpen(S.sel)) S.sel=openCrops()[0]||'carrot'; $('hpc').hidden=!inWild; $('bag').hidden=!inWild; $('mpc').hidden=$('magicb').hidden=!inWild||!S.up.wand; mpHud(); $('rollb').hidden=!inWild; $('quest').hidden=inWild&&innerWidth<600; $('hot').hidden=!!maps[S.map].room&&S.map!='gh';
+  const inWild=wild(); if(!cropOpen(S.sel)||S.sel=='iceflower'&&!(S.seeds.iceflower>0)) S.sel=openCrops()[0]||'carrot'; $('hpc').hidden=!inWild; $('bag').hidden=!inWild; $('mpc').hidden=$('magicb').hidden=!inWild||!S.up.wand; mpHud(); $('rollb').hidden=!inWild; $('quest').hidden=inWild&&innerWidth<600; $('hot').hidden=!!maps[S.map].room&&S.map!='gh';
   const bar=!inWild? openCrops().map((k,i)=>`<button data-seed="${k}" class="${S.sel==k?'on':''}" aria-label="${ITEMS[k].name}種子">${gd(k,42)}<b>${S.seeds[k]||0}</b><kbd>${i+1}</kbd></button>`).join('')+`<button data-meal aria-label="餐盒">${ic('i_soup')}<b>${edibles().length?'吃':''}</b><kbd>F</kbd></button>`
     : elBtns()+`<button data-eat aria-label="吃料理">${ic('i_soup')}<b>${food}</b><kbd>F</kbd></button><button data-meal aria-label="餐盒"><b style="position:static">餐盒</b><kbd>G</kbd></button>`;
   if($('hot').dataset.h!=bar){ $('hot').innerHTML=bar; $('hot').dataset.h=bar; }
@@ -143,7 +143,7 @@ function interact(id){
   openPanel(id=='smith'?'guild':id);
 }
 function openPanel(id){ if(id!='merge') mg=null; if(cook) endCook(false); panel=id; keys.act=false; joy.x=joy.y=0; $('modal').classList.add('on'); $('modal').classList.toggle('low',id=='talk'); draw(); sc().scrollTop=0; if(id=='end'){ $('box').classList.add('fresh'); countUp(); } if(id!='stall') $('toast').classList.remove('on'); }
-function closePanel(){ if(panel=='myth'&&myth&&!myth.end) return; if(cook) endCook(false); if(race) endRace(2); if(panel=='raced'&&clock-raceEnd<1.2) return; if(panel=='vs'&&inviteFrom){ sendOp(inviteFrom.f,{a:'vsno',n:S.cur}); inviteFrom=null; } if((['title','end','wait'].includes(panel)||(panel=='who'&&needWho))) return; panel=null; document.activeElement?.blur(); $('modal').classList.remove('on'); save(); hud(); }
+function closePanel(){ if(panel=='alch') return closeAlch(); if(panel=='myth'&&myth&&!myth.end) return; if(cook) endCook(false); if(race) endRace(2); if(panel=='raced'&&clock-raceEnd<1.2) return; if(panel=='vs'&&inviteFrom){ sendOp(inviteFrom.f,{a:'vsno',n:S.cur}); inviteFrom=null; } if((['title','end','wait'].includes(panel)||(panel=='who'&&needWho))) return; panel=null; document.activeElement?.blur(); $('modal').classList.remove('on'); save(); hud(); }
 const V={}; // 每個面板的內容
 // 視窗：標題緞帶、錢袋、關閉鈕在外面，內容放在可以捲動的 .ubd
 const sc=()=>document.querySelector('#box .ubd')||$('box');
@@ -320,7 +320,7 @@ document.addEventListener('change',e=>{ const k=e.target.dataset.price; if(k){ e
 // ---- 鍵盤與觸控
 addEventListener('keydown',e=>{
   if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){ if(e.key=='Enter'){ e.target.blur(); if(e.target.tagName=='INPUT') document.querySelector('[data-start],[data-join]')?.click(); } if(e.key=='Escape') closePanel(); return; }
-  if(panel=='race') return raceKey(e); if(panel=='merge') return mergeKey(e);
+  if(panel=='alch') return; if(panel=='race') return raceKey(e); if(panel=='merge') return mergeKey(e);
   if(panel=='cooking'){ if(e.code=='Space'||e.code=='Enter'){ e.preventDefault(); if(!e.repeat) cookTap(); } else if(e.code=='Escape') endCook(true); return; }
   if(build&&!panel) return buildKeyDown(e);
   if(panel=='wait'&&e.code=='Escape') return document.querySelector('[data-awake]')?.click();
@@ -354,7 +354,7 @@ document.addEventListener('visibilitychange',()=>{ if(started) save(); });
 function step(dt){
   clock+=dt;
   if(fade){ const w=fade.t; fade.t+=dt; if(w<.46&&fade.t>=.46){ fade.fn(); } if(fade.t>.96) fade=null; }
-  netStep(dt); if(started){ joyStep(dt); coinTick(dt); buildStep(dt); cookStep(dt); raceStep(dt); rideStep(); tracStep(); bikeStep(dt); bedStep(dt); beachStep(dt); invFix(dt); shelfClean(dt); mfxStep(dt); { const b=$('mergeb'), v=!canBench()||!!build||!(S.stat.sold>0); if(b.hidden!=v) b.hidden=v; } }
+  netStep(dt); if(started){ joyStep(dt); coinTick(dt); buildStep(dt); cookStep(dt); raceStep(dt); rideStep(); tracStep(); potStep(dt); bikeStep(dt); bedStep(dt); beachStep(dt); invFix(dt); shelfClean(dt); mfxStep(dt); { const b=$('mergeb'), v=!canBench()||!!build||!(S.stat.sold>0); if(b.hidden!=v) b.hidden=v; } }
   if(net.on&&net.ready&&started&&!ended&&!fade&&S.night==S.day) endDay(true); // 上次在結算畫面離開：重新進房時補上結算，才能換日
   if(net.on&&started&&!ended){ // 連線時，打開視窗也不會讓世界停下來
     S.t=Math.min(DAY_SECONDS,S.t+dt); if(net.leader) updateField(dt); if(net.owner){ updateSpawns(dt); updateCustomers(dt); } indStep(dt); updateHens(dt); updateFolk(dt); if(net.leader&&S.t>=DAY_SECONDS) endNight(); }

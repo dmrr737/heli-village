@@ -51,7 +51,7 @@ function drawFest(){ // 市集日的燈籠
 
 // ---- 冒險等級和戒指
 const RINGS={ruby:{name:'紅寶石戒指',note:'攻擊力 +6'}, jade:{name:'翡翠戒指',note:'體力上限 +30'}, wind:{name:'疾風戒指',note:'走路變快'}, luck:{name:'幸運項鍊',note:'怪物常常多掉一份東西'}};
-const level=(p=me())=>1+Math.floor(Math.sqrt((p.xp||0)/25)), maxHp=()=>100+(level()-1)*6+(S.ring=='jade'?30:0)+(treeLv()>=3?20:0);
+const level=(p=me())=>1+Math.floor(Math.sqrt((p.xp||0)/25)), maxHp=()=>100+(level()-1)*6+(S.ring=='jade'?30:0)+(treeLv()>=3?20:0)+(fxOn('p_rest')?30:0);
 function gainXp(n){ const p=me(), a=level(); p.xp=(p.xp||0)+n; if(level()>a){ S.hp=maxHp(); cheer({big:1,tag:'冒險等級提升！',icon:ic('sword'+S.up.sword,1.4),title:`等級 ${level()}`,sub:'攻擊力 +1，體力全滿'}); ringFx(S.x,S.y-10,'#ffe48a',46); burst(S.x,S.y-20,'#ffe48a',24); } }
 
 // ---- 礦坑
@@ -102,7 +102,7 @@ function bossAI(e,dt,dx,dy,d,m){ if(e.k=='boss3'&&(d>190||S.y>23*T)) return; con
     if(e.k=='boss2'&&m.enemies.length<6) for(const s of [-1,1]) m.enemies.push({k:'mole',x:e.x+s*24,y:e.y+4,hp:30,max:30,st:'idle',tm:.6,vx:0,vy:0,kx:0,ky:0,hit:0,a:0,d:3}); e.st='idle'; e.tm=rage?.8:1.3; }
 }
 function drawMine(m,W,H){ // 礦坑的黑暗和頭目血條
-  const g=cx.createRadialGradient(S.x,S.y-10,40,S.x,S.y-10,170); g.addColorStop(0,'rgba(18,14,42,0)'); g.addColorStop(1,'rgba(18,14,42,.72)'); cx.fillStyle=g; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18);
+  const g=cx.createRadialGradient(S.x,S.y-10,fxOn('p_glow')?120:40,S.x,S.y-10,fxOn('p_glow')?300:170); g.addColorStop(0,'rgba(18,14,42,0)'); g.addColorStop(1,'rgba(18,14,42,.72)'); cx.fillStyle=g; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18);
   const b=enemies.find(e=>e.k.startsWith('boss')); if(b){ const w=W*.44, x=cam.x+(W-w)/2, y=cam.y+30; label(ENEMIES[b.k].name,cam.x+W/2,y-8,'#ffe48a',9); cx.fillStyle='#34325a'; cx.fillRect(x-1.5,y-1.5,w+3,8); cx.fillStyle='#f0413a'; cx.fillRect(x,y,w*Math.max(0,b.hp)/b.max,5); }
 }
 

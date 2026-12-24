@@ -198,7 +198,7 @@ const FX = Array.from({length:PLOT_MAX},()=>0); // 作物彈跳
 const P = {act:null, hold:null, dir:3, walk:0, moving:false, swing:0, inv:0, buff:0, shake:0};
 const DV = [[1,0],[0,-1],[-1,0],[0,1]];  // 右、上、左、下
 const keys = {}, joy = {x:0,y:0};
-const atk = () => SWORDS[S.up.sword].atk + (S.proj.smith?5:0) + (level()-1) + (S.ring=='ruby'?6:0) + (P.buff>0?8:0);
+const atk = () => SWORDS[S.up.sword].atk + (S.proj.smith?5:0) + (level()-1) + (S.ring=='ruby'?6:0) + (P.buff>0?8:0)+potAtk();
 const bagCount = () => Object.values(S.bag).reduce((a,b)=>a+b,0);
 function takeBag(item,n,from){
   const room = BAGS[S.up.bag]-bagCount(), g=Math.min(n,room);
@@ -229,7 +229,7 @@ function areaOf(kind,i){
   return out;
 }
 const plotXY = i => i>=96?(([x,y])=>[x*T+8,y*T+8])((S.plots[i].at||'0_0').split('_').map(Number)):i>=GHF.b?[(GHF.x+i%8)*T+8,(GHF.y+((i-GHF.b)>>3))*T+8]:[(FIELD.x+i%8)*T+8,(FIELD.y+(i>>3))*T+8];
-const folkSpots = () => nbSpots().concat(Object.entries(FOLK).filter(([,f])=>f.map==S.map).map(([id,f])=>({id:'folk-'+id, t:'和'+f.name+'聊天', x:f.x, y:f.y, r:22})));
+const folkSpots = () => nbSpots().concat(catSpot(),Object.entries(FOLK).filter(([,f])=>f.map==S.map).map(([id,f])=>({id:'folk-'+id, t:'和'+f.name+'聊天', x:f.x, y:f.y, r:22})));
 const farmSpots = () => [
   {id:'mail', t:hasMail()?'讀信':'看信箱', x:8*T+8, y:8*T, r:14}, ...TREE_X.map((x,i)=>({id:'tree-'+i, t:treeText(i), x, y:8*T, r:15})), ...(S.coop?[]:[{id:'coop', t:'看雞舍計畫', x:21*T+8, y:8*T+4, r:24}]),
   {id:'fish', t:'釣魚', x:POND.x*T-8, y:15*T+8, r:26}, {id:'fish', t:'釣魚', x:21*T, y:POND.y*T-4, r:26}, {id:'fish', t:'釣魚', x:24*T, y:POND.y*T-4, r:26}, {id:'fish', t:'釣魚', x:22*T, y:(POND.y+POND.h)*T+8, r:30},
@@ -245,7 +245,7 @@ function updateHens(dt){ for(const h of HENS){ if((h.tm-=dt)<0){ h.tm=rand(1,3.2
 function liftUp(k,n=1){ P.act={k:'lift',i:-1,t:0,d:.85,hit:9,list:[]}; P.hold=k; addItem(k,n,0); sfx('lift'); float(S.map,S.x,S.y-48,`${ITEMS[k].name} +${n}`,'#fff3a8'); hud(); }
 const biting=()=>P.fish&&P.fish.t>P.fish.bite;
 function updateFish(dt,moving){ const f=P.fish; if(!f) return; const w=f.t; f.t+=dt; if(w<=f.bite&&f.t>f.bite){ const r=RARE[f.k]>=2; sfx(r?'find':'bell'); burst(f.x,f.y,r?'#ffe48a':'#bfe8ff',r?16:8); float(S.map,f.x,f.y-12,r?'！！':'！',r?'#ffe48a':'#fff'); if(r) ringFx(f.x,f.y,'#ffe48a',26); } if(f.t>f.bite+[1,1.5,1.8][S.up.rod||0]){ P.fish=null; toast('魚跑掉了，再試一次'); } else if(moving) P.fish=null; }
-function nearSpot(){ let b=null,bd=1e9; for(const s of (S.map=='farm'?farmSpots():S.map=='town'?townSpots():S.map=='lane'||S.map=='nbh'||S.map=='forest'?maps[S.map].spots.concat(folkSpots()):maps[S.map].spots).concat(decoSpots())){ const d=dist(s,S); if(d<(s.r||22)&&d<bd){b=s;bd=d;} } return b; }
+function nearSpot(){ let b=null,bd=1e9; for(const s of (S.map=='farm'?farmSpots():S.map=='town'?townSpots():S.map=='lane'||S.map=='nbh'||S.map=='forest'||S.map=='mount'?maps[S.map].spots.concat(folkSpots(),snowSpots()):maps[S.map].spots).concat(decoSpots())){ const d=dist(s,S); if(d<(s.r||22)&&d<bd){b=s;bd=d;} } return b; }
 
 let lastPlot=-1;
 const DUR={till:.46, water:.55, plant:.4, clear:.42, harvest:.95};
@@ -327,7 +327,7 @@ function updatePlayer(dt){
   if(P.moving){
     if(l>1){x/=l;y/=l;}
     if(P.swing<=0) P.dir=Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?3:1);
-    const sp=(wild()?84:94)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(P.ride?1.55:P.trac?.92:P.bike?BIKES[P.bike].sp:1)*(P.odd?.k=='rocky'?.8:1); { const y0=S.y, n=Math.max(1,Math.ceil(sp*dt/4)); for(let i=0;i<n;i++) move(maps[S.map],S,x*sp*dt/n,y*sp*dt/n); if(y<-.3&&S.y==y0&&Math.abs(x)<.5) doorSlide(maps[S.map],sp*dt); } P.walk+=dt*10;
+    const sp=(wild()?84:94)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(P.ride||P.trac||P.bike?1:potSpeed())*(P.ride?1.55:P.trac?.92:P.bike?BIKES[P.bike].sp:1)*(P.odd?.k=='rocky'?.8:1); { const y0=S.y, n=Math.max(1,Math.ceil(sp*dt/4)); for(let i=0;i<n;i++) move(maps[S.map],S,x*sp*dt/n,y*sp*dt/n); if(y<-.3&&S.y==y0&&Math.abs(x)<.5) doorSlide(maps[S.map],sp*dt); } P.walk+=dt*10;
   }
   for(const k of ['swing','inv','buff','shake','comboT','rollCd']) if(P[k]>0) P[k]-=dt;
   if(wild()&&P.swing<=0&&P.buf>0&&!P.roll){ const b=P.buf; P.buf=-9; if(clock-b<.3) act(true); }

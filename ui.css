@@ -95,3 +95,10 @@ body:has(#modal.low.on) #hot,body:has(#modal.low.on) #prompt{display:none} #goal
 .uav .usw.drag i{transform:translateX(var(--p));transition:none} .uav .usw.still,.uav .usw.still i{transition:none}
 /* 鄰居的碎碎念：淺色字，慢半拍才出現 */
 .aside{display:inline-block;color:#ab9a82;font-size:.94em;animation:asd .5s .75s both} @keyframes asd{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+
+/* 女神和美人魚、藥水袋 */
+.mythw{position:relative;border-radius:22px;overflow:hidden;margin:0 0 8px;box-shadow:inset 0 0 0 4px #fff8e2,0 3px 0 #e2cf9e} .mythw canvas{display:block;width:100%;max-height:52vh;object-fit:cover;object-position:50% 20%} .mythw b{position:absolute;left:14px;top:12px;background:#fffaf0;color:#6f4a3c;border-radius:16px;padding:4px 14px;font-size:18px;font-weight:400;box-shadow:0 2px 0 #d9c594}
+.mfi{display:inline-block;width:36px;height:36px;vertical-align:middle} .fi.unk .mfi{filter:brightness(0) opacity(.35)} .potp canvas,.potp{display:block} [data-pot] canvas{display:block}
+#box .mythw canvas,#cheer [data-pot] canvas,[data-pot] canvas,[data-myth] canvas{position:static;inset:auto}
+#box .mythw canvas{width:100%;height:auto;aspect-ratio:320/214;object-fit:cover}
+.potp{width:52px;flex:none}

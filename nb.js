@@ -9,7 +9,7 @@ const warePanel=()=>wrap('家具店', hello('wares','今天擺出來的都可以
 function buyWare(k){ const F=FURN[k], p=warePrice(k); if(!F||F.house||S.coins<p) return; S.coins-=p; S.today.invest+=p; S.furn[k]=(S.furn[k]||0)+(F.n||1); bump('ware'); sfx('coin'); toast(`${F.name}送到倉庫了，按「布置」就能擺`); }
 // ---- 家具功能
 function useDeco(c){ const d=decoList(maps[S.map]).find(d=>d.c==c); if(!d) return; const u=FURN[d.k].use;
-  if(u=='mach') return machUse(c); if(u=='gh') return enterGh(); if(u=='lab') return openPanel('lab'); if(u=='bed') return interact('bed'); if(u=='book'||u=='goals'||u=='who') return openPanel(u);
+  if(u=='mach') return machUse(c); if(u=='gh') return enterGh(); if(u=='lab') return openPanel('lab'); if(u=='alch') return openAlch(); if(u=='bed') return interact('bed'); if(u=='book'||u=='goals'||u=='who') return openPanel(u);
   if(u=='grill'){ if(!(S.inv.fishS>0&&S.inv.wood>0)) return toast('烤魚需要 1 條小溪魚和 1 個木材'); const c0=(S.cost.fishS||0)+(S.cost.wood||0); S.inv.fishS--; S.inv.wood--; P.act={k:'lift',i:-1,t:0,d:.85,hit:9,list:[]}; P.hold='grill'; addItem('grill',1,c0); bump('cook'); sfx('lift'); float(S.map,S.x,S.y-48,'烤魚 +1','#fff3a8'); save(); hud(); } }
 const RANGE=3, inRange=(d,i)=>{ const x=FIELD.x+i%8, y=FIELD.y+(i>>3); return Math.abs(d.x-x)<=RANGE&&Math.abs(d.y-y)<=RANGE; };
 const farmHas=(k,i)=>Object.entries(S.deco.farm||{}).some(([c,v])=>{ if(v!=k) return false; const q=c.slice(1).split('_'); return inRange({x:+q[0],y:+q[1]},i); });
@@ -28,7 +28,7 @@ const NB_IDS=Object.keys(NB);
 for(const id of NB_IDS){ const b=NB[id]; FOLK[id]={name:b.name,c:b.c,nb:1,map:'',x:0,y:0,d:3,like:b.like,say:b.say}; FURN['nb_'+id]={name:b.name+'的家',w:b.w,h:3,s:b.s,house:id,at:'lane',coin:0}; }
 function homeOf(id){ for(const c in S.deco?.lane||{}) if(S.deco.lane[c]=='nb_'+id){ const q=c.slice(1).split('_'), w=NB[id].w; return {x:(+q[0]+w/2)*T,y:(+q[1]+3)*T,tx:+q[0],ty:+q[1]}; } return null; }
 const residents=()=>NB_IDS.filter(id=>S.nb?.[id]&&homeOf(id));
-const visitor=()=>S.day>=3&&S.day>(S.nbDay||0)?NB_IDS.find(id=>!S.nb[id]):null;
+const visitor=()=>S.day>=3&&S.day>(S.nbDay||0)?NB_IDS.find(id=>!S.nb[id]&&id!='xue'):null;
 const nbHash=n=>{ const v=Math.sin(n*127.1)*43758.5; return v-Math.floor(v); };
 function placeNb(){ const v=visitor(), f=S.t/DAY_SECONDS;
   NB_IDS.forEach((id,i)=>{ const o=FOLK[id], b=NB[id]; o.mv=false; o.emo='';
