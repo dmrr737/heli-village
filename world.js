@@ -428,7 +428,8 @@ let Z=3, cam={x:0,y:0}, clock=0;
 function resize(){ const d=window.devicePixelRatio||1; cv.width=innerWidth*d; cv.height=innerHeight*d; Z=Math.max(2,Math.round(Math.min(cv.width/360,cv.height/240))); if(cv.height>cv.width) Z=Math.max(2,Math.round(cv.width/230)); }
 function person(c,x,y,dir,walk,moving,kind='c'){ const a=ATLAS[kind+c], f=Math.floor(moving?walk:clock*5)%6; cx.drawImage(img,a[0]+(dir*6+f)*16,a[1]+(moving?32:0),16,32,Math.round(x-8),Math.round(y-28),16,32); }
 function shadow(x,y,w){ cx.fillStyle='rgba(40,40,70,.25)'; cx.beginPath(); cx.ellipse(x,y,w,w*.4,0,0,7); cx.fill(); }
-function label(text,x,y,col,size=8,bg){ if(bg=='#34325acc'){ bg='#fbf6e4f2'; col='#6f5a4c'; }
+const plain=s=>s.replace(/[◀▶]/g,'$&\uFE0E'); // iPhone 會把箭頭變成表情符號
+function label(text,x,y,col,size=8,bg){ text=plain(text); if(bg=='#34325acc'){ bg='#fbf6e4f2'; col='#6f5a4c'; }
   cx.font=`700 ${size}px "Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`; cx.textAlign='center'; cx.textBaseline='middle';
   if(bg){ const w=cx.measureText(text).width+8; cx.fillStyle=bg; cx.beginPath(); cx.roundRect(x-w/2,y-size*.8,w,size*1.6,3); cx.fill(); }
   else { cx.lineWidth=2.4; cx.lineJoin='round'; cx.strokeStyle='#34325a'; cx.strokeText(text,x,y); }

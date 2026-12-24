@@ -85,3 +85,6 @@ body:has(#modal.low.on) #hot,body:has(#modal.low.on) #prompt{display:none} #goal
 
 /* 手繪物品圖 */
 .itm{background-image:var(--items);background-repeat:no-repeat;image-rendering:auto;position:relative} .itm.gdi{background-image:var(--goods)} .itm.tq:after{content:"★";position:absolute;right:-7%;top:-14%;font:normal 13px/1 sans-serif;color:#ffb52e;-webkit-text-stroke:3px #fff;paint-order:stroke;filter:drop-shadow(0 1px 1px rgba(120,80,20,.5))} .cir2 .itm{flex:none}
+/* 手機：目標寫成一行多一點字；Safari 網址列不會蓋住視窗 */
+@media(max-width:600px){#quest{max-width:58vw;font-size:14px;line-height:1.4;padding:7px 12px;gap:7px} #quest b{font-size:12px;padding:1px 8px}}
+@supports(height:100dvh){.ubd{max-height:calc(100dvh - 150px)} .ubd:has(#lane){max-height:calc(100dvh - 84px)}}

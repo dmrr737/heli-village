@@ -20,6 +20,17 @@ function paintSeason(){
     x.putImageData(d,a[0],a[1]); }
   buildFarm(); buildLand(); buildLane(); buildDerby(); buildBeach(); buildTown(); buildForest(); buildMount(); refreshVillage(); refreshDeco();
 }
+// iPhone、iPad 記憶體不夠或切到別的 App 時，會把存在畫布裡的圖清空。每隔幾秒檢查一個點，空了就全部重畫；不動怪物、村民和進度
+let artT=0, artBad=0; const probe=document.createElement('canvas'); probe.width=probe.height=2; const probeX=probe.getContext('2d',{willReadFrequently:true});
+function artLost(){ const a=ATLAS.grass, g=maps[S.map]?.ground, m=maps[S.map]; probeX.clearRect(0,0,2,2); probeX.drawImage(img,a[0]+(a[2]>>1),a[1]+(a[3]>>1),1,1,0,0,1,1); if(g) probeX.drawImage(g,g.width>>1,g.height>>1,1,1,1,0,1,1); const d=probeX.getImageData(0,0,2,1).data; return !d[3]||!!g&&!m.mount&&!d[7]; }
+function reart(){
+  const old={...maps}, fe=[...forestE], me=[...mountE]; for(const k in treeArts) delete treeArts[k]; for(const k in picCache) delete picCache[k]; sandC=edgeM=null; paintGlow();
+  curSeason=-1; paintSeason(); if(artBad>2) img=raw; buildRooms();
+  for(const id in old){ const n=maps[id], o=old[id]; if(n!==o){ o.ground=n.ground; maps[id]=o; } o.floorV=-1; } maps.mine?.paint?.();
+  forestE.length=mountE.length=0; forestE.push(...fe); mountE.push(...me); refreshVillage(); refreshDeco(); refreshMount();
+}
+function artCheck(now){ if(!started||fade) return; const n=performance.now(); if(!now&&n-artT<3000) return; artT=n; try{ if(artLost()){ artBad++; reart(); } else artBad=0; }catch(e){ console.error(e); } }
+for(const t of ['visibilitychange','pageshow','focus']) addEventListener(t,()=>{ if(!document.hidden){ artT=0; } },true);
 function drawWeather(W,H){
   const s=season(), X=cam.x, Y=cam.y, wrap=(v,m)=>((v%m)+m)%m;
   if(S.rain){ cx.fillStyle='rgba(40,60,120,.2)'; cx.fillRect(X-9,Y-9,W+18,H+18); cx.strokeStyle='rgba(200,225,255,.6)'; cx.lineWidth=.8; cx.beginPath();
@@ -59,13 +70,13 @@ function makeMine(f){
   for(let i=0;i<(isBoss(f)?4:15);i++){ const p=away(24); if(!p) continue; const q=Math.random(), k=f>=5&&q<.16?'n_crystal':f>=2&&q<.42?'n_silver':q<.72?'ore':'n_rock'; m.nodes.push({k,tx:p[0][0],ty:p[0][1],x:p[1].x,y:p[1].y+1,hp:NODES[k].hits,sh:0}); }
   if(f%3==0){ const p=away(60); if(p) addChest(m,p[1]); }
   // 畫地板和岩壁
-  const g=m.ground=document.createElement('canvas'); g.width=w*T; g.height=h*T; const c=g.getContext('2d'), S0=(x,y)=>x<0||y<0||x>=w||y>=h||m.solid[y*w+x], fl=ATLAS[f<5?'fl_smith':'fl_work'], wl=ATLAS.wl_work;
+  m.paint=()=>{ const g=m.ground=document.createElement('canvas'); g.width=w*T; g.height=h*T; const c=g.getContext('2d'), S0=(x,y)=>x<0||y<0||x>=w||y>=h||m.solid[y*w+x], fl=ATLAS[f<5?'fl_smith':'fl_work'], wl=ATLAS.wl_work;
   c.fillStyle='#1f1d36'; c.fillRect(0,0,g.width,g.height);
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const X=x*T,Y=y*T;
     if(!S0(x,y)){ c.drawImage(img,fl[0]+16,fl[1]+16,16,16,X,Y,16,16); if(S0(x,y-1)){ c.fillStyle='rgba(15,12,35,.35)'; c.fillRect(X,Y,16,4); } if(S0(x-1,y)){ c.fillStyle='rgba(15,12,35,.35)'; c.fillRect(X,Y,3,16); } if(Math.random()<.06){ c.fillStyle='rgba(20,18,40,.4)'; c.fillRect(X+4,Y+6,3,2); c.fillRect(X+9,Y+10,2,2); } }
     else if(!S0(x,y+1)){ c.drawImage(img,wl[0],wl[1]+16,16,16,X,Y,16,16); c.fillStyle='#4b465f'; c.fillRect(X,Y,16,3); c.fillStyle='rgba(20,18,40,.35)'; if((x+y)%3==0) c.fillRect(X+5,Y+7,6,2); }
     else { c.fillStyle='#34305060'; if((x*7+y*3)%5==0) c.fillRect(X+3,Y+5,8,3); } }
-  const tint=['rgba(60,40,20,.12)','rgba(40,60,130,.22)','rgba(120,30,60,.2)'][Math.min(2,Math.floor((f-1)/5))]; c.globalCompositeOperation='source-atop'; c.fillStyle=tint; c.fillRect(0,0,g.width,g.height);
+  const tint=['rgba(60,40,20,.12)','rgba(40,60,130,.22)','rgba(120,30,60,.2)'][Math.min(2,Math.floor((f-1)/5))]; c.globalCompositeOperation='source-atop'; c.fillStyle=tint; c.fillRect(0,0,g.width,g.height); }; m.paint();
   return m;
 }
 const addChest=(m,o)=>{ m.chest={x:o.x,y:o.y}; m.spots.push({id:'chest',t:'打開寶箱',x:o.x,y:o.y+2,r:20}); };

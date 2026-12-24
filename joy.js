@@ -3,8 +3,8 @@
 let calm=false; try{ calm=localStorage.getItem('heli-calm')=='1'||(localStorage.getItem('heli-calm')===null&&matchMedia('(prefers-reduced-motion:reduce)').matches); }catch(e){}
 
 // ---- 微光圖示（程式繪製）
-const GLOW=(()=>{ const c=document.createElement('canvas'); c.width=c.height=12; const x=c.getContext('2d'), R=['....oo....','...oyyo...','...oyyo...','.oooywooo.','oyyywwwyyo','oyywwwwyyo','.oooywooo.','...oyyo...','...oyyo...','....oo....'];
-  R.forEach((r,j)=>[...r].forEach((k,i)=>{ if(k=='.') return; x.fillStyle={o:'#b8742a',y:'#ffd45a',w:'#fffbe0'}[k]; x.fillRect(i+1,j+1,1,1); })); document.documentElement.style.setProperty('--glow',`url(${c.toDataURL()})`); return c; })();
+const GLOW=document.createElement('canvas'); function paintGlow(){ const c=GLOW; c.width=c.height=12; const x=c.getContext('2d'), R=['....oo....','...oyyo...','...oyyo...','.oooywooo.','oyyywwwyyo','oyywwwwyyo','.oooywooo.','...oyyo...','...oyyo...','....oo....'];
+  R.forEach((r,j)=>[...r].forEach((k,i)=>{ if(k=='.') return; x.fillStyle={o:'#b8742a',y:'#ffd45a',w:'#fffbe0'}[k]; x.fillRect(i+1,j+1,1,1); })); document.documentElement.style.setProperty('--glow',`url(${c.toDataURL()})`); } paintGlow();
 const gl=(s=2)=>`<i class="gl" style="width:${12*s}px;height:${12*s}px"></i>`;
 
 // ---- 連續動作：越做越高的音階
