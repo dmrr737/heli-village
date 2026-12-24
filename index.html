@@ -82,8 +82,8 @@ table{width:100%;border-collapse:collapse;margin:8px 0;font-variant-numeric:tabu
 @keyframes msel{50%{transform:translateY(-5px) scale(1.08)}} @keyframes msame{50%{box-shadow:0 0 0 6px #ffe98a,0 0 18px 4px rgba(255,220,100,.9)}} @keyframes mboom{0%{transform:scale(.2)}28%{transform:scale(1.55,1.25)}46%{transform:scale(.86,1.18)}64%{transform:scale(1.14,.92)}82%{transform:scale(.96,1.04)}} @keyframes min{0%{transform:translateY(-34px) scale(.5);opacity:0}}
 #lane{position:sticky;top:-20px;z-index:2;height:264px;margin:0 -6px 8px;overflow:hidden;border-radius:14px;border:4px solid #7c4727;background:linear-gradient(#ffe9c4,#f8d3a0 74%,#e9b878 74%)} #lane .wire{position:absolute;left:0;top:8px;width:100%;height:14px} .wire path{fill:none;stroke:#6b6478;stroke-width:3}
 .cu{position:absolute;left:0;top:0;width:142px;height:256px;padding:0;border:0;background:none;cursor:pointer;text-align:center;will-change:transform;touch-action:none} .cu canvas{position:absolute;inset:auto auto 38px 50%;width:48px;height:96px;margin-left:-24px;image-rendering:pixelated;pointer-events:none} .desk{position:absolute;left:0;right:0;bottom:0;height:42px;background:linear-gradient(#d79a5c 0 9px,#a8693a 9px);border-top:3px solid #7c4727;pointer-events:none}
-.tk{position:absolute;left:50%;top:18px;width:122px;margin-left:-61px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 6px;background:#fffdf4;border:2px solid #b89a6a;border-radius:4px;padding:13px 4px 4px;box-shadow:0 3px 0 rgba(90,50,20,.25);transform-origin:50% -8px;animation:sway 3.2s ease-in-out var(--sw,0s) infinite;color:var(--ink);pointer-events:none} .tk:before{content:"";position:absolute;left:50%;top:-15px;width:12px;height:24px;margin-left:-6px;border-radius:4px 4px 3px 3px;background:linear-gradient(90deg,#e9b26a 0 44%,#8a5228 44% 56%,#e9b26a 56%);border:2px solid #7c4727} .tk b{flex:1 0 100%;font-size:14px;line-height:1.2} .tk span{display:grid;justify-items:center} .tk i{font-style:normal;font-weight:900;font-size:15px;line-height:1.1} .tk i.gd,.tk i.gdx{line-height:0} .tk .ok{background:#dff3cc;border-radius:8px} .tk .ok i{color:#2f7a2a} .tk em{flex:1 0 100%;font-style:normal;font-weight:900;font-size:15px;color:#8a4a12;background:none;padding:0;margin:0}
-.cu.go .tk{border-color:#4f9a35;background:#f1fbe4} .cu.go .tk em{background:var(--gold);border-radius:6px;color:var(--ink);margin:2px 6px 0} .cu.want .tk{box-shadow:0 0 0 4px #ffd23c,0 0 14px 3px rgba(255,200,60,.8)} .cu.over .tk{box-shadow:0 0 0 5px #ff8a4a} .cu.over canvas{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 5px #ffb040)} .cu:focus-visible .tk{outline:3px solid var(--ink)} .cu.mv .tk,.cu.out .tk{animation-duration:.7s;animation-name:swayb} .cu.out .tk{opacity:.92}
+.tick{position:absolute;left:50%;top:18px;width:122px;margin-left:-61px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 6px;background:#fffdf4;border:2px solid #b89a6a;border-radius:4px;padding:13px 4px 4px;box-shadow:0 3px 0 rgba(90,50,20,.25);transform-origin:50% -8px;animation:sway 3.2s ease-in-out var(--sw,0s) infinite;color:var(--ink);pointer-events:none} .tick:before{content:"";position:absolute;left:50%;top:-15px;width:12px;height:24px;margin-left:-6px;border-radius:4px 4px 3px 3px;background:linear-gradient(90deg,#e9b26a 0 44%,#8a5228 44% 56%,#e9b26a 56%);border:2px solid #7c4727} .tick b{flex:1 0 100%;font-size:14px;line-height:1.2} .tick span{display:grid;justify-items:center} .tick i{font-style:normal;font-weight:900;font-size:15px;line-height:1.1} .tick i.gd,.tick i.gdx{line-height:0} .tick .ok{background:#dff3cc;border-radius:8px} .tick .ok i{color:#2f7a2a} .tick em{flex:1 0 100%;font-style:normal;font-weight:900;font-size:15px;color:#8a4a12;background:none;padding:0;margin:0}
+.cu.go .tick{border-color:#4f9a35;background:#f1fbe4} .cu.go .tick em{background:var(--gold);border-radius:6px;color:var(--ink);margin:2px 6px 0} .cu.want .tick{box-shadow:0 0 0 4px #ffd23c,0 0 14px 3px rgba(255,200,60,.8)} .cu.over .tick{box-shadow:0 0 0 5px #ff8a4a} .cu.over canvas{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 5px #ffb040)} .cu:focus-visible .tick{outline:3px solid var(--ink)} .cu.mv .tick,.cu.out .tick{animation-duration:.7s;animation-name:swayb} .cu.out .tick{opacity:.92}
 .bub{position:absolute;left:50%;bottom:120px;transform:translateX(-50%) scale(.6);opacity:0;transition:.14s;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:3px 9px;font-weight:900;font-size:15px;white-space:nowrap;color:var(--ink);pointer-events:none;z-index:2} .bub.on{opacity:1;transform:translateX(-50%)} .got{position:absolute;left:50%;bottom:44px;margin-left:-24px;pointer-events:none;z-index:1;animation:mboom .5s}
 @keyframes sway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}} @keyframes swayb{0%,100%{transform:rotate(3deg)}50%{transform:rotate(11deg)}}
 body:has(#modal.on #lane) #cheer{top:56%} #lmsg{position:absolute;inset:84px 20px auto;margin:0;text-align:center;font-weight:700} #lnext{position:absolute;right:6px;bottom:0;min-height:36px;padding:2px 10px;border:3px solid var(--ink);border-radius:10px;background:#fff8ea;font-size:14px;font-weight:700;line-height:1.25;z-index:3}
@@ -130,21 +130,21 @@ body:has(#modal.on #lane) #cheer{top:56%} #lmsg{position:absolute;inset:84px 20p
 <div id="modal"><div id="box">載入中…</div></div>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=22"></script>
-<script src="atlas.js?v=22"></script>
-<script src="data.js?v=22"></script>
-<script src="world.js?v=22"></script>
-<script src="mine.js?v=22"></script>
-<script src="life.js?v=22"></script>
-<script src="joy.js?v=22"></script>
-<script src="deco.js?v=22"></script>
-<script src="nb.js?v=22"></script>
-<script src="magic.js?v=22"></script>
-<script src="mt.js?v=22"></script>
-<script src="horse.js?v=22"></script>
-<script src="fish.js?v=22"></script>
-<script src="merge.js?v=22"></script>
-<script src="net.js?v=22"></script>
-<script src="game.js?v=22"></script>
+<script src="config.js?v=24"></script>
+<script src="atlas.js?v=24"></script>
+<script src="data.js?v=24"></script>
+<script src="world.js?v=24"></script>
+<script src="mine.js?v=24"></script>
+<script src="life.js?v=24"></script>
+<script src="joy.js?v=24"></script>
+<script src="deco.js?v=24"></script>
+<script src="nb.js?v=24"></script>
+<script src="magic.js?v=24"></script>
+<script src="mt.js?v=24"></script>
+<script src="horse.js?v=24"></script>
+<script src="fish.js?v=24"></script>
+<script src="merge.js?v=24"></script>
+<script src="net.js?v=24"></script>
+<script src="game.js?v=24"></script>
 </body>
 </html>

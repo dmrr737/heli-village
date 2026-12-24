@@ -42,16 +42,16 @@ const boxOf=(k,x,y)=>FURN[k].house?[x*T+1,y*T,FURN[k].w*T-2,2*T]:[x*T+1,y*T+1,FU
 // 從出口走得到所有重要的地方，才可以放
 function reachOK(m,box,extra=[]){ const old=m.boxes; m.boxes=old.concat([box]); const seen=new Uint8Array(m.w*m.h), start=S.map=='farm'?[28,8]:S.map=='lane'?[30,8]:[5,m.h-1], q=[start]; seen[m.i(...start)]=1;
   while(q.length){ const [x,y]=q.pop(); for(const [a,b] of DV){ const X=x+a, Y=y+b; if(X<0||Y<0||X>=m.w||Y>=m.h||seen[m.i(X,Y)]||blocked(m,X*T+8,Y*T+8)) continue; seen[m.i(X,Y)]=1; q.push([X,Y]); } } m.boxes=old;
-  const need=S.map=='farm'?[[1,8],[5,8],[8,8],[21,8],[17,15],[21,12],...TREE_X.map(x=>[Math.floor(x/T),8])]:S.map=='lane'?[[1,8],...extra,...m.deco.filter(d=>FURN[d.k].house).map(d=>[d.x+(FURN[d.k].w>>1),d.y+2])]:[[5,7]]; if(S.map=='farm') for(let y=0;y<5;y++) for(let x=0;x<8;x++) need.push([FIELD.x+x,FIELD.y+y]);
+  const need=S.map=='farm'?[[1,8],[5,8],[8,8],[21,8],[17,15],[21,12],...TREE_X.map(x=>[Math.floor(x/T),8])]:S.map=='lane'?[[1,8],...extra,...m.deco.filter(d=>FURN[d.k].house).map(d=>[d.x+(FURN[d.k].w>>1),d.y+3]).filter(([a,b])=>!blocked(m,a*T+8,b*T+8))]:[[5,7]]; if(S.map=='farm') for(let y=0;y<5;y++) for(let x=0;x<8;x++) need.push([FIELD.x+x,FIELD.y+y]);
   const me0=[Math.floor(S.x/T),Math.floor(S.y/T)]; if(!blocked(m,me0[0]*T+8,me0[1]*T+8)) need.push(me0); return need.every(([x,y])=>seen[m.i(x,y)]); }
 function whyNot(k,x,y){ const F=FURN[k], m=maps[S.map], lay=F.lay||'o', farm=S.map=='farm', lane=S.map=='lane', solid=lay=='o'&&!F.walk; if(!fits(F)) return F.house?'房子要蓋在鄰居小路':F.at=='farm'?'這個要放在戶外':'這個要放在房間裡';
   if(decoList(m).length>=DECO_MAX) return '東西太多了，先收回一些吧';
   for(let b=y;b<y+F.h;b++) for(let a=x;a<x+F.w;a++){ if(a<0||b<(farm||lane?4:2)||a>=m.w||b>=m.h||m.solid[m.i(a,b)]) return '這裡放不下';
-    if(farm&&a>=FIELD.x&&a<FIELD.x+FIELD.w&&b>=FIELD.y&&b<FIELD.y+5) return '農田要留著種東西'; if(farm&&b>=6&&b<=7&&TREE_X.some(t=>Math.abs(a*T+8-t)<17)) return '這裡要留給果樹'; if(decoAt(a,b,lay)) return '這裡已經有東西了';
+    if(farm&&a>=FIELD.x&&a<FIELD.x+FIELD.w&&b>=FIELD.y&&b<FIELD.y+5) return '農田要留著種東西'; if(farm&&b>=6&&b<=7&&TREE_X.some(t=>Math.abs(a*T+8-t)<17)) return '這裡要留給果樹'; if(decoAt(a,b,lay)) return '這裡已經有東西了'; if(wallsOf(m).some(q=>a*T+15>q.x&&a*T+1<q.x+q.w&&b*T+15>q.y-T&&b*T+1<q.y)) return '這裡是房子，換個位置吧';
     if(m.objs.some(o=>!o.shop&&/^(mail|arrow|bush|flower)/.test(o.s)&&Math.floor(o.x/T)==a&&Math.floor(o.y/T)==b)) return '這裡已經有東西了';
     if(lay=='o'&&m.baseBoxes.some(q=>a*T+15>q[0]&&a*T+1<q[0]+q[2]&&b*T+15>q[1]&&b*T+1<q[1]+q[3])) return '這裡已經有東西了';
     if(solid){ if((farm||lane)&&b>=8&&b<=9||farm&&(a==13||a==14)&&b>=10&&b<=16||!farm&&!lane&&b==m.h-1&&a>=4&&a<=6) return '這裡是走道，要留給大家走'; if(a==Math.floor(S.x/T)&&b==Math.floor(S.y/T)) return '你正站在這裡'; } }
-  if(solid&&!reachOK(m,boxOf(k,x,y),F.house?[[x+(F.w>>1),y+2]]:[])) return '會把路擋住，換個位置吧'; return ''; }
+  if(solid&&!reachOK(m,boxOf(k,x,y),F.house?[[x+(F.w>>1),y+3]]:[])) return '會把路擋住，換個位置吧'; return ''; }
 const tray=()=>Object.keys(FURN).filter(k=>S.furn[k]>0&&fits(FURN[k]));
 function openBuild(){ if(!playing()||fade||!canBuild()) return; standUp(); P.act=P.fish=null; for(const k in keys) keys[k]=false; build={x:clamp(Math.floor(S.x/T)+(P.dir==0?1:P.dir==2?-1:0),0,maps[S.map].w-1),y:clamp(Math.floor(S.y/T)+(P.dir==3?1:P.dir==1?-1:0),0,maps[S.map].h-1),sel:tray()[0]||'',fx:S.x,fy:S.y,mx:null}; document.body.classList.add('building'); sfx('get'); hud(); }
 function closeBuild(){ if(!build) return; build=null; document.body.classList.remove('building'); $('tray').dataset.h=''; if(started){ save(); hud(); } }

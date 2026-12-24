@@ -110,9 +110,9 @@ function laneSync(){ const L=$('lane'); if(!L||!mg) return; const O=S.orders||[]
   mg.line=mg.line.filter(i=>O[i]&&!O[i].done); O.forEach((o,i)=>{ if(!o.done&&!mg.line.includes(i)) mg.line.push(i); });
   const n=lanePer(), W=L.clientWidth;
   mg.line.forEach((i,p)=>{ let c=mg.cu[i]; if(p>=n){ if(c&&!c.out){ c.el.remove(); delete mg.cu[i]; } return; } if(c?.out) return; const o=O[i];
-    if(!c){ const el=document.createElement('button'); el.className='cu'; el.dataset.cu=i; el.innerHTML='<span class="tk"></span><canvas width="16" height="32"></canvas><span class="bub"></span>'; el.style.setProperty('--sw',(-rand(0,3)).toFixed(2)+'s'); $('cus').append(el); c=mg.cu[i]={el,cv:el.querySelector('canvas'),x:mg.first?null:W+90+p*40,w:rand(0,6),mv:0}; }
+    if(!c){ const el=document.createElement('button'); el.className='cu'; el.dataset.cu=i; el.innerHTML='<span class="tick"></span><canvas width="16" height="32"></canvas><span class="bub"></span>'; el.style.setProperty('--sw',(-rand(0,3)).toFixed(2)+'s'); $('cus').append(el); c=mg.cu[i]={el,cv:el.querySelector('canvas'),x:mg.first?null:W+90+p*40,w:rand(0,6),mv:0}; }
     const E=Object.entries(o.need), h=`<b>${o.who}</b>${E.map(([k,q])=>{ const g=mg.give[i]?.[k]||0; return `<span class="${g>=q?'ok':''}">${gd(k,40)}<i>${g>=q?'✓':q>1||g?`${g}/${q}`:'×1'}</i></span>`; }).join('')}<em>${o.pay} 元</em>`;
-    if(c.h!=h){ c.h=h; c.el.querySelector('.tk').innerHTML=h; c.el.setAttribute('aria-label',`${o.who}想要${E.map(([k,q])=>`${ITEMS[k].name} ${q} 個`).join('、')}，${o.pay} 元`); }
+    if(c.h!=h){ c.h=h; c.el.querySelector('.tick').innerHTML=h; c.el.setAttribute('aria-label',`${o.who}想要${E.map(([k,q])=>`${ITEMS[k].name} ${q} 個`).join('、')}，${o.pay} 元`); }
     c.el.classList.toggle('go',E.every(([k])=>avail(k)>=cuLeft(i,k))); c.el.classList.toggle('want',!!held&&cuLeft(i,held)>0); });
   const more=mg.line.length-n, b=$('lnext'); b.hidden=more<=0; if(more>0) b.innerHTML=`後面還有 ${more} 位，<u>先招呼下一位</u>`;
   $('lmsg').textContent=mg.line.length||Object.keys(mg.cu).length?'':O.length?'今天的客人都拿到貨了！':'今天還沒有客人來訂貨。先擺攤賣出 3 件商品，就會有人來。'; }

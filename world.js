@@ -170,7 +170,17 @@ function addEnemy(far){
 }
 function fillForest(){ fillMount(); maps.forest.nodes.length=0; forestE.length=0; for(let i=0;i<34;i++) addNode(); for(let i=0;i<15;i++) addEnemy(); }
 
-function blocked(m,x,y){
+// 建築正面的牆：整排擋住，只留門口。x、w 是牆的範圍，y 是牆腳，d 是門的中心（沒有門就是 null）
+const DOOR_W=11; function wallsOf(m){ if(!S) return []; if(m.wl&&m.wlT==clock) return m.wl; const L=[], add=(x,w,y,d=null)=>L.push({x,w,y,d}), a=s=>ATLAS[s][2];
+  if(m==maps.farm){ add(3*T,a('houseA'),8*T,DOORS.home.x); if(S.coop) add(20*T,a('coop'),8*T,DOORS.coop.x); }
+  else if(m==maps.town){ add(3*T,a('houseB'),8*T,DOORS.shop.x); add(10*T,a('houseC'),8*T,DOORS.work.x); add(29*T,a('house2'),14*T,DOORS.wares.x); if(S.shop>=2) add(17*T,a('store'+Math.min(3,S.shop)),13*T,DOORS.store.x); for(const id in LOTS) add(LOTS[id].x,LOTS[id].w,8*T,S.proj[id]?DOORS[id].x:null); }
+  else if(m==maps.lane){ for(const id of residents()){ const h=homeOf(id); add(h.tx*T,NB[id].w*T,h.y,h.x); } }
+  else if(m==maps.derby){ add(4*T,a('stable'),8*T); add(19*T,a('booth'),8*T); }
+  m.wlT=clock; return m.wl=L; }
+const inWall=(m,x,y)=>wallsOf(m).some(w=>x+4>w.x+1&&x-4<w.x+w.w-1&&y-3<w.y-2&&y+2>w.y-18&&!(w.d!=null&&Math.abs(x-w.d)<DOOR_W-4));
+// 往上走撞到牆、門就在旁邊時，順著牆滑到門口
+function doorSlide(m,step){ for(const w of wallsOf(m)){ if(w.d==null||S.y>w.y+10||S.y<w.y-6) continue; const d=w.d-S.x; if(Math.abs(d)<20&&Math.abs(d)>.5){ const n=Math.sign(d)*Math.min(Math.abs(d),step); if(!blocked(m,S.x+n,S.y)) S.x+=n; return; } } }
+function blocked(m,x,y){ if(inWall(m,x,y)) return true;
   for(const [a,b] of [[-5,-3],[5,-3],[-5,3],[5,3]]){ const X=Math.floor((x+a)/T), Y=Math.floor((y+b)/T); if(X<0||Y<1||X>=m.w||Y>=m.h||m.solid[Y*m.w+X]) return true; }
   for(const b of m.boxes) if(x+4>b[0]&&x-4<b[0]+b[2]&&y+2>b[1]&&y-3<b[1]+b[3]) return true;
   return false;
@@ -312,7 +322,7 @@ function updatePlayer(dt){
   if(P.moving){
     if(l>1){x/=l;y/=l;}
     if(P.swing<=0) P.dir=Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?3:1);
-    const sp=(wild()?84:94)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(P.ride?1.55:1)*(P.odd?.k=='rocky'?.8:1); move(maps[S.map],S,x*sp*dt,y*sp*dt); P.walk+=dt*10;
+    const sp=(wild()?84:94)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(P.ride?1.55:1)*(P.odd?.k=='rocky'?.8:1); { const y0=S.y; move(maps[S.map],S,x*sp*dt,y*sp*dt); if(y<-.3&&S.y==y0&&Math.abs(x)<.5) doorSlide(maps[S.map],sp*dt); } P.walk+=dt*10;
   }
   for(const k of ['swing','inv','buff','shake','comboT','rollCd']) if(P[k]>0) P[k]-=dt;
   if(wild()&&P.swing<=0&&P.buf>0&&!P.roll){ const b=P.buf; P.buf=-9; if(clock-b<.3) act(true); }
