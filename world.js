@@ -64,7 +64,7 @@ function buildTown(){
   deco(m,'t_bench',10*T,16*T+6,1); deco(m,'t_bench',12*T+6,16*T+6,1); deco(m,'t_bench2',23*T,16*T+8,1); m.objs.push({s:'house2',x:29*T,y:14*T-58,f:14*T-6}); m.rect(29,11,4,2,m.solid);
   deco(m,'t_table',29*T,17*T,1); deco(m,'t_barrel',13*T+2,7*T+8,1); deco(m,'planter',31*T+8,7*T+4,1);
   for(const [s,x,y] of [['bush',8,11],['bush',27,11],['flower1',4,16],['flower0',8,15],['arrow',33,7],['bush',2,11]]) m.objs.push({s,x:x*T,y:y*T,f:y*T+13});
-  m.boxes.push([VT.x-9,VT.y-7,18,8]);
+  m.boxes.push([VT.x-9,VT.y-7,18,8]); m.boxes.push([BSHOP.x,BSHOP.y-14,72,16]);
   paint(m,5,c=>flowerTown(c,m));
 }
 function buildForest(){
@@ -231,7 +231,7 @@ const farmSpots = () => [
   {id:'mail', t:hasMail()?'讀信':'看信箱', x:8*T+8, y:8*T, r:14}, ...TREE_X.map((x,i)=>({id:'tree-'+i, t:treeText(i), x, y:8*T, r:15})), ...(S.coop?[]:[{id:'coop', t:'看雞舍計畫', x:21*T+8, y:8*T+4, r:24}]),
   {id:'fish', t:'釣魚', x:POND.x*T-8, y:15*T+8, r:26}, {id:'fish', t:'釣魚', x:21*T, y:POND.y*T-4, r:26}, {id:'fish', t:'釣魚', x:24*T, y:POND.y*T-4, r:26}, {id:'fish', t:'釣魚', x:22*T, y:(POND.y+POND.h)*T+8, r:30},
   ...tracSpots(), ...HENS.slice(0,S.hens.length).map((h,i)=>({id:'hen-'+i, t:'摸摸'+S.hens[i].name, x:h.x, y:h.y, r:17})), ...folkSpots() ];
-const townSpots = () => [
+const townSpots = () => [ {id:'bike', t:'看腳踏車', x:BSHOP.x+36, y:BSHOP.y+6, r:30}, {id:'bike', t:'看腳踏車', x:BSHOP.x+36, y:BSHOP.y-20, r:24},
   ...(S.shop<2?[{id:'stall', t:'整理攤位', x:19*T, y:13*T+6, r:34}]:[]), {id:'board', t:'看點單', x:BOARD.x+16, y:BOARD.y+6, r:22}, {id:'wish', t:'向噴水池許願', x:12*T, y:15*T-2, r:20}, {id:'vtree', t:treeLv()>=1&&S.tgift!=S.day?'撿樹下的種子':(S.glow||0)>0?'把微光送給合力樹':'看看合力樹', x:VT.x, y:VT.y+6, r:24}, ...(fest()?[{id:'contest', t:'參加料理大賽', x:HOST.x, y:HOST.y, r:24}]:[]),
   ...PROJECTS.filter(p=>!S.proj[p.id]).map(p=>({id:'proj-'+p.id, t:'看重建計畫', x:LOTS[p.id].x+LOTS[p.id].w/2, y:8*T+4, r:22})), ...folkSpots() ];
 const hasMail = () => S.mail!=S.day && !!todayLetter();
@@ -323,7 +323,7 @@ function updatePlayer(dt){
   if(P.moving){
     if(l>1){x/=l;y/=l;}
     if(P.swing<=0) P.dir=Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?3:1);
-    const sp=(wild()?84:94)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(P.ride?1.55:P.trac?.92:1)*(P.odd?.k=='rocky'?.8:1); { const y0=S.y; move(maps[S.map],S,x*sp*dt,y*sp*dt); if(y<-.3&&S.y==y0&&Math.abs(x)<.5) doorSlide(maps[S.map],sp*dt); } P.walk+=dt*10;
+    const sp=(wild()?84:94)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(P.ride?1.55:P.trac?.92:P.bike?BIKES[P.bike].sp:1)*(P.odd?.k=='rocky'?.8:1); { const y0=S.y, n=Math.max(1,Math.ceil(sp*dt/4)); for(let i=0;i<n;i++) move(maps[S.map],S,x*sp*dt/n,y*sp*dt/n); if(y<-.3&&S.y==y0&&Math.abs(x)<.5) doorSlide(maps[S.map],sp*dt); } P.walk+=dt*10;
   }
   for(const k of ['swing','inv','buff','shake','comboT','rollCd']) if(P[k]>0) P[k]-=dt;
   if(wild()&&P.swing<=0&&P.buf>0&&!P.roll){ const b=P.buf; P.buf=-9; if(clock-b<.3) act(true); }
@@ -470,7 +470,7 @@ function render(){
   const L=[]; drawDecoObjs(m,L);
   const vis=(x,y)=>x>cam.x-90&&x<cam.x+W+10&&y>cam.y-70&&y<cam.y+H+50;
   for(const o of m.objs) if(vis(o.x,o.y)) L.push([o.f,()=>spr(cx,o.s,o.x,o.y)]);
-  for(const id in FOLK){ const f=FOLK[id]; if(f.map==S.map) L.push([f.y,()=>{ shadow(f.x,f.y+2,5); person(f.c,f.x,f.y,f.d,f.w||0,f.mv,'n'); if(f.nb&&!S.nb[id]) label('！',f.x,f.y-36+Math.sin(clock*4),'#34325a',9,'#ffc83c'); else if(f.emo) label(f.emo,f.x,f.y-35,'#34325a',7,'#fff'); }]); }
+  for(const id in FOLK){ const f=FOLK[id]; if(f.map==S.map&&!drawFly('f'+id,f.c,f.x,f.y,L)) L.push([f.y,()=>{ shadow(f.x,f.y+2,5); person(f.c,f.x,f.y,f.d,f.w||0,f.mv,'n'); if(f.nb&&!S.nb[id]) label('！',f.x,f.y-36+Math.sin(clock*4),'#34325a',9,'#ffc83c'); else if(f.emo) label(f.emo,f.x,f.y-35,'#34325a',7,'#fff'); }]); }
   if(S.map=='farm'){
     drawPlots(); drawTracs(L);
     S.plots.forEach((p,i)=>{ if(!p.c&&!p.deb||i>=fieldN()) return; const x=(FIELD.x+i%8)*T, y=(FIELD.y+(i>>3))*T; L.push([y+12,()=>drawCrop(p,i,x,y)]); });
@@ -479,7 +479,7 @@ function render(){
     TREE_X.forEach((x,i)=>drawTree(L,x,i));
     if(hasMail()) L.push([8*T+20,()=>label('信',8*T+8,6.6*T+Math.sin(clock*4),'#34325a',7,'#ffc83c')]);
   } else if(S.map=='town'){
-    drawVillageTree(L);
+    drawVillageTree(L); drawBshop(L);
     if(fest()) L.push([HOST.y,()=>{ shadow(HOST.x,HOST.y+2,5); person(12,HOST.x,HOST.y,3,0,0,'n'); label('料理大賽',HOST.x,HOST.y-37+Math.sin(clock*3),'#34325a',7,'#ffc83c'); }]);
     L.push([m.fount.y+44,()=>{ const a=ATLAS.fountain; cx.drawImage(img,a[0]+Math.floor(clock*8)%8*32,a[1],32,48,m.fount.x,m.fount.y,32,48); }]);
     if(S.shop<2) S.shelf.forEach((k,i)=>{ if(k&&S.inv[k]>0&&i<SHOP[S.shop].slots) L.push([13*T-1,()=>{ const x=(S.shop?16*T+4:17*T+6)+i*(S.shop?23:27); spr(cx,'i_'+k,x,13*T-26); spr(cx,'i_'+k,x+8,13*T-24); }]); });
@@ -503,7 +503,7 @@ function render(){
     for(const n of m.nodes) if(vis(n.x,n.y)) L.push([n.y+4,()=>{ const s=n.sh>0?rand(-1.5,1.5):0; spr(cx,ATLAS[n.k]?n.k:'i_'+NODES[n.k].item, n.x-8+s, n.y-9); }]);
     for(const e of enemies) if(vis(e.x,e.y)) L.push([e.y,()=>drawEnemy(e)]);
   }
-  for(const c of customers) if(c.map==S.map) L.push([c.y,()=>{ shadow(c.x,c.y+2,5); person(c.c,c.x,c.y,c.d,c.w,c.mv,'n'); if(c.vip&&!c.say) label('！',c.x,c.y-40,'#34325a',9,'#ffc83c'); if(c.buy) spr(cx,'i_'+c.buy.k,c.x-8,c.y-42); if(c.inLine&&queue()[0]==c&&!c.say) label('結帳！',c.x,c.y-50+Math.sin(clock*5),'#34325a',7,'#ffc83c'); }]);
+  for(const c of customers) if(c.map==S.map&&!drawFly('c'+c.nid,c.c,c.x,c.y,L)) L.push([c.y,()=>{ shadow(c.x,c.y+2,5); person(c.c,c.x,c.y,c.d,c.w,c.mv,'n'); if(c.vip&&!c.say) label('！',c.x,c.y-40,'#34325a',9,'#ffc83c'); if(c.buy) spr(cx,'i_'+c.buy.k,c.x-8,c.y-42); if(c.inLine&&queue()[0]==c&&!c.say) label('結帳！',c.x,c.y-50+Math.sin(clock*5),'#34325a',7,'#ffc83c'); }]);
   if(net.on) drawPeers(L);
   L.push([S.y,drawPlayer]);
   L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
@@ -530,7 +530,7 @@ function render(){
   } else if(S.map=='lane'){ if(!panel&&!build) laneTags(tag);
   } else if(S.map=='town'){
     if(f>.72){ cx.globalCompositeOperation='lighter'; for(const [x,y] of LAMPS){ const g=cx.createRadialGradient(x+6,y-48,2,x+6,y-40,52); g.addColorStop(0,'rgba(255,170,90,.26)'); g.addColorStop(1,'rgba(255,150,80,0)'); cx.fillStyle=g; cx.fillRect(x-50,y-96,112,112); } cx.globalCompositeOperation='source-over'; }
-    if(!panel){ tag('家具店',DOORS.wares.x,14*T-68); tag('種子店',DOORS.shop.x,8*T-68); tag('工坊',DOORS.work.x,8*T-68); tag('合力樹',VT.x,VT.y+12); tag('公布欄',BOARD.x+16,BOARD.y-36); for(const p of PROJECTS) S.proj[p.id]?tag(p.name,DOORS[p.id].x,8*T-68):tag('待重建',LOTS[p.id].x+LOTS[p.id].w/2,4.2*T); tag('◀ 農場',2.2*T,6.6*T); tag('森林 ▶',34*T,6.6*T); }
+    if(!panel){ tag('家具店',DOORS.wares.x,14*T-68); tag('腳踏車行',BSHOP.x+36,BSHOP.y-57); tag('種子店',DOORS.shop.x,8*T-68); tag('工坊',DOORS.work.x,8*T-68); tag('合力樹',VT.x,VT.y+12); tag('公布欄',BOARD.x+16,BOARD.y-36); for(const p of PROJECTS) S.proj[p.id]?tag(p.name,DOORS[p.id].x,8*T-68):tag('待重建',LOTS[p.id].x+LOTS[p.id].w/2,4.2*T); tag('◀ 農場',2.2*T,6.6*T); tag('森林 ▶',34*T,6.6*T); }
   } else if(S.map=='forest') { label('◀ 小鎮',4.6*T,12.6*T,'#fff',7,'#34325acc'); label('雲頂山 ▲',TRAIL.x,TRAIL.y-46,'#fff',7,'#34325acc'); }
   for(const c of customers) if(c.say&&c.map==S.map) label(c.say,c.x,c.y-36,'#34325a',7,'#fff');
   drawGuide(); drawBuild(W,H);
@@ -545,6 +545,7 @@ function drawFish(){ const f=P.fish, up=biting(), y=f.y+(up?3+Math.sin(clock*30)
   spr(cx,'bob',Math.round(bx-3),Math.round(by-3)); if(up) label('！',S.x,S.y-40,'#fff',12,'#d9372f'); }
 function drawPlayer(){
   if(P.trac) return drawTrac(S.x,S.y,P.dir,P.moving,tracMode,me().c,hopNext());
+  if(P.bike) return drawBike(P.bike,me().c,S.x,S.y,P.dir,P.moving);
   if(P.ride) return drawRider(myHorse().c,me().c,S.x,S.y,P.dir,P.moving);
   shadow(S.x,S.y+2,6);
   if(P.roll){ const a=ATLAS['a'+me().c]; P.roll.trail.slice(-6).forEach(([x,y],i)=>{ cx.globalAlpha=.1+i*.07; cx.drawImage(img,a[0]+P.dir*96,a[1],16,32,Math.round(x-8),Math.round(y-26),16,32); }); cx.globalAlpha=1; return actFrame(1); }
