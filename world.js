@@ -138,7 +138,7 @@ function buildRoom(id){
     const has=k=>S.decor.includes(k); if(has('rug')) flat('rug',cx0-30,H-52); if(has('lantern')) for(let i=0;i<5;i++) spr(c,'lantern',8+i*(W-20)/4.4,14); if(has('star')) for(let i=0;i<3;i++) spr(c,'i_star',W-66+i*15,1+(i==1?-1:2));
     if(has('flower')){ m.objs.push({s:'t_fb',x:W-76,y:20,f:52}); m.boxes.push([W-76,44,48,9]); } if(has('cat')){ m.cat={x:cx0+2,y:H-28}; spot('shopcat','摸摸店貓',cx0,H-24,12); }
     m.slots=[]; for(let i=0;i<n*2;i++){ const x=14+(i%n)*40, y=i<n?46:88; put(i<n?'bench':'bench2',x,y,11); m.slots.push({x:x+15,y:y+26}); spot('slot-'+i,'擺商品',x+15,y+22,15); }
-    const X=W-54; put('counter2',X,84,18); top('f_register',X+28,74,109); put('plant',W-22,18,8); m.till={x:X+20,y:120}; spot('till','站櫃台',X+22,78,20);
+    const X=W-54; put('counter2',X,84,18); top('f_register',X+28,74,109); put('plant',W-22,18,8); m.till={x:X+20,y:120}; spot('till','打開整理台',X+22,78,20); spot('till','打開整理台',X+10,118,17); m.objs.push({s:'pboard',x:W-28,y:H-34,f:H-7}); m.boxes.push([W-27,H-14,20,7]); m.pb={x:W-17,y:H-37}; spot('price','看價目表',W-17,H-12,19);
   }
 }
 function buildRooms(){ if(!S.dens?.[S.den]) S.den=S.cur; for(const id in ROOM_SIZE) buildRoom(id); refreshDeco(); }
@@ -519,7 +519,7 @@ function render(){
   if(f<.1){ cx.fillStyle=`rgba(255,190,120,${.22*(1-f/.1)})`; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18); }
   if(f>.7){ const k=(f-.7)/.3; cx.fillStyle=k<.5?`rgba(255,140,60,${k*.36})`:`rgba(${Math.round(255-230*(k-.5)*2)},${Math.round(140-100*(k-.5)*2)},${Math.round(60+40*(k-.5)*2)},${.18+(k-.5)*.5})`; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18); }
   drawAmbient(W,H); drawDecoLight(m,f); if(S.map=='den') label(S.den+'的房間',mw/2,-14,'#fff',9);
-  const tag=(n,x,y)=>label(n,x,y,'#fff',7,'#34325acc');
+  const tag=(n,x,y)=>label(n,x,y,'#fff',7,'#34325acc'); if(S.map=='store'&&!panel&&maps.store.pb){ const m=maps.store; tag('價目表',m.pb.x-2,m.pb.y); tag('整理台',m.till.x+4,m.till.y-52); }
   if(S.map=='farm'){
     const i=target(); if(i>=0&&playing()&&!P.act&&!P.sit){ const k=plotAction(i).k, a=k=='till'||k=='water'||k=='harvest'?areaOf(k,i):[i]; cx.strokeStyle='#fff'; cx.lineWidth=1; for(const j of a.length?a:[i]) cx.strokeRect((FIELD.x+j%8)*T+.5,(FIELD.y+(j>>3))*T+.5,15,15); }
     if(!panel&&!build){ tag('我的家',DOORS.home.x,8*T-68); tag(S.coop?'雞舍':'空地',21*T+8,S.coop?8*T-68:4.6*T); tag('小鎮 ▶',28*T,6.6*T); tag('◀ 鄰居小路',2.9*T,10.7*T); }
