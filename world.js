@@ -269,7 +269,7 @@ function act(fresh){ if(P.trac){ if(fresh) tracToggle(); return; }
   if(P.act||fade){ if(fresh&&P.act) P.buf=clock; return; } // 動作還沒做完就按，會接著做
   if(P.fish){ if(fresh) reel(); return; }
   if(!wild()){
-    const i=S.map=='farm'?target():-1, s=nearSpot();
+    if(fresh&&tracNear(17)) return interact('trac'); const i=S.map=='farm'?target():-1, s=nearSpot();
     if(i>=0){
       if(!fresh && i==lastPlot) return; lastPlot=i;
       const a=plotAction(i);

@@ -4,7 +4,9 @@ const HOP_MAX=80, TRAC_W=1; let tracMode='sow', tracLast='', tracIdle=0;
 const hopN=()=>Object.values(S.hop||{}).reduce((a,n)=>a+Math.max(0,n),0), hopNext=()=>S.hop?.[S.sel]>0&&inSeason(S.sel)?S.sel:Object.keys(S.hop||{}).find(k=>S.hop[k]>0&&inSeason(k));
 const tracSpot=()=>S.trk?.x?S.trk:{x:15.6*T,y:15.4*T}, tracMate=()=>others().find(o=>o.tr>0&&o.v);
 const tracSpots=()=>S.up.tractor&&!P.trac&&!tracMate()?[{id:'trac',t:'使用耕耘機',x:tracSpot().x,y:tracSpot().y+2,r:24}]:[];
-function tracOn(){ if(!S.up.tractor||P.trac||P.act||fade||build||S.map!='farm') return; if(tracMate()) return toast('夥伴正在開耕耘機'); const s=tracSpot(); S.x=s.x; S.y=s.y; P.ride=P.bike=0; P.trac=1; tracLast=''; P.dir=0; if(tracMode=='sow'&&!hopN()) tracMode='cut'; if(blocked(maps.farm,S.x,S.y)) unstick(); closePanel(); sfx('dig'); burst(S.x-14,S.y-24,'#d8d2e0',8); toast('空白鍵切換播種和收割，按 H 下車'); }
+// 站在耕耘機旁：空白鍵、R、H 都以耕耘機優先（停在田裡也上得去）
+const tracNear=(r=24)=>S.map=='farm'&&!P.trac&&!!S.up.tractor&&!tracMate()&&Math.hypot(tracSpot().x-S.x,tracSpot().y+2-S.y)<r;
+function tracOn(){ if(!S.up.tractor||P.trac||P.act||fade||build||S.map!='farm') return; if(tracMate()) return toast('夥伴正在開耕耘機'); const s=tracSpot(); S.x=s.x; S.y=s.y; P.ride=P.bike=0; P.trac=1; tracLast=''; P.dir=0; if(tracMode=='sow'&&!hopN()) tracMode='cut'; if(blocked(maps.farm,S.x,S.y)) unstick(); closePanel(); sfx('dig'); burst(S.x-14,S.y-24,'#d8d2e0',8); toast('空白鍵切換播種和收割，按 R 下車'); }
 function tracOff(){ if(!P.trac) return; P.trac=0; S.trk={x:Math.round(clamp(S.x,24,maps.farm.w*T-24)),y:Math.round(S.y)}; P.moving=false; sfx('roll'); if(S.map=='farm'){ for(const [a,b] of [[0,14],[-22,0],[22,0],[0,-14]]) if(!blocked(maps.farm,S.x+a,S.y+b)){ S.x+=a; S.y+=b; break; } } save(); hud(); }
 function tracToggle(){ tracMode=tracMode=='sow'?'cut':'sow'; tracLast=''; sfx('tick'); ringFx(S.x,S.y-10,tracMode=='sow'?'#9be07a':'#ffd64a',30); float('farm',S.x,S.y-46,tracMode=='sow'?'播種模式':'收割模式',tracMode=='sow'?'#c8f59a':'#ffe48a'); }
 // 農具的寬度是 3 格，和前進方向垂直；播種在車後、收割在車前
@@ -27,4 +29,4 @@ function drawTrac(x,y,d,mv,mode,pc,k){ x=Math.round(x); y=Math.round(y); const f
   shadow(x,y+1,d%2?14:20); const front=v[1]*q<0; if(front) tool();
   if(d%2==0){ man(x+(d?6:-6),y-39+bob); cx.save(); cx.translate(x,y+bob); if(d==2) cx.scale(-1,1); spr(cx,'trS'+f,-21,-32); cx.restore(); } else if(d==3){ man(x,y-37+bob); spr(cx,'trF'+f,x-14,y-31+bob); } else { spr(cx,'trB'+f,x-14,y-31+bob); man(x,y-36+bob); }
   if(!front) tool(); if(k&&mode=='sow'){ const n=S.hop?.[k]||0; label(`×${hopN()}`,x+7,y-50,'#34325a',7,'#fff8ea'); spr(cx,'i_'+k,x-20,y-58); } }
-function drawTracs(L){ if(S.map!='farm'||!S.up.tractor) return; if(P.trac){ cx.fillStyle=tracMode=='sow'?'rgba(155,224,122,.32)':'rgba(255,214,74,.32)'; for(const j of tracCells()){ const [x,y]=plotXY(j); cx.fillRect(x-8,y-8,16,16); } } else if(!tracMate()){ const s=tracSpot(); L.push([s.y,()=>drawTrac(s.x,s.y,0,0,'',null)]); } }
+function drawTracs(L){ if(S.map!='farm'||!S.up.tractor) return; if(P.trac){ cx.fillStyle=tracMode=='sow'?'rgba(155,224,122,.32)':'rgba(255,214,74,.32)'; for(const j of tracCells()){ const [x,y]=plotXY(j); cx.fillRect(x-8,y-8,16,16); } } else if(!tracMate()){ const s=tracSpot(); L.push([s.y,()=>{ drawTrac(s.x,s.y,0,0,'',null); if(tracNear()&&!panel) label('按 R 上車',s.x,s.y-46,'#fff',7,'#34325acc'); }]); } }
