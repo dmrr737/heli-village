@@ -23,13 +23,18 @@ function paintSeason(){
 // iPhone、iPad 記憶體不夠或切到別的 App 時，會把存在畫布裡的圖清空。每隔幾秒檢查一個點，空了就全部重畫；不動怪物、村民和進度
 let artT=0, artBad=0; const probe=document.createElement('canvas'); probe.width=probe.height=2; const probeX=probe.getContext('2d',{willReadFrequently:true});
 function artLost(){ const a=ATLAS.grass, g=maps[S.map]?.ground, m=maps[S.map]; probeX.clearRect(0,0,2,2); probeX.drawImage(img,a[0]+(a[2]>>1),a[1]+(a[3]>>1),1,1,0,0,1,1); if(g) probeX.drawImage(g,g.width>>1,g.height>>1,1,1,1,0,1,1); const d=probeX.getImageData(0,0,2,1).data; return !d[3]||!!g&&!m.mount&&!d[7]; }
-function reart(){
+// 不再用的畫布馬上把大小設成 0，手機才會立刻釋放記憶體
+const artCanvases=()=>[img,sandC,...Object.values(treeArts),...Object.values(maps).flatMap(m=>[m.ground,m.floorC])].filter(c=>c&&c.getContext);
+const freeArt=before=>{ const now=new Set(artCanvases()); for(const c of new Set(before)) if(!now.has(c)) c.width=c.height=0; };
+{ const p0=paintSeason; paintSeason=function(){ if(season()==curSeason) return; const b=curSeason<0&&artBad?[]:artCanvases(); p0(); freeArt(b); }; }
+function reart(){ const before=artCanvases();
   const old={...maps}, fe=[...forestE], me=[...mountE]; for(const k in treeArts) delete treeArts[k]; for(const k in picCache) delete picCache[k]; sandC=edgeM=null; paintGlow();
   curSeason=-1; paintSeason(); if(artBad>2) img=raw; buildRooms();
   for(const id in old){ const n=maps[id], o=old[id]; if(n!==o){ o.ground=n.ground; maps[id]=o; } o.floorV=-1; } maps.mine?.paint?.();
-  forestE.length=mountE.length=0; forestE.push(...fe); mountE.push(...me); refreshVillage(); refreshDeco(); refreshMount();
+  forestE.length=mountE.length=0; forestE.push(...fe); mountE.push(...me); refreshVillage(); refreshDeco(); refreshMount(); freeArt(before);
 }
-function artCheck(now){ if(!started||fade) return; const n=performance.now(); if(!now&&n-artT<3000) return; artT=n; try{ if(artLost()){ artBad++; reart(); } else artBad=0; }catch(e){ console.error(e); } }
+function artCheck(now){ if(!started||fade) return; const n=performance.now(); if(!now&&n-artT<3000*2**Math.min(artBad,5)) return; // 一直救不回來就越隔越久，不要拖垮手機
+  artT=n; try{ if(artLost()){ artBad++; reart(); if(!artLost()) artBad=0; } else artBad=0; }catch(e){ console.error(e); } }
 for(const t of ['visibilitychange','pageshow','focus']) addEventListener(t,()=>{ if(!document.hidden){ artT=0; } },true);
 function drawWeather(W,H){
   const s=season(), X=cam.x, Y=cam.y, wrap=(v,m)=>((v%m)+m)%m;

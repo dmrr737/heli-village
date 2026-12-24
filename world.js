@@ -425,7 +425,8 @@ function checkout(c,tip){ if(!c.inLine) return; c.inLine=0; c.q.shift(); finish(
 
 // ---- 畫面
 let Z=3, cam={x:0,y:0}, clock=0;
-function resize(){ const d=window.devicePixelRatio||1; cv.width=innerWidth*d; cv.height=innerHeight*d; Z=Math.max(2,Math.round(Math.min(cv.width/360,cv.height/240))); if(cv.height>cv.width) Z=Math.max(2,Math.round(cv.width/230)); }
+function resize(){ const d=matchMedia('(pointer:coarse)').matches?Math.max(1,Math.min(window.devicePixelRatio||1,Math.sqrt(1.9e6/(innerWidth*innerHeight)))):window.devicePixelRatio||1; // 手機、平板降低畫布解析度，省一半記憶體
+  cv.width=Math.round(innerWidth*d); cv.height=Math.round(innerHeight*d); Z=Math.max(2,Math.round(Math.min(cv.width/360,cv.height/240))); if(cv.height>cv.width) Z=Math.max(2,Math.round(cv.width/230)); }
 function person(c,x,y,dir,walk,moving,kind='c'){ const f=Math.floor(moving?walk:clock*5)%6; if(typeof c=='string'){ const a=ATLAS['a_'+c]; cx.drawImage(img,a[0]+(dir%2*6+f)*24,a[1]+((dir>>1)+(moving?2:0))*32,24,32,Math.round(x-12),Math.round(y-29),24,32); return; } const a=ATLAS[kind+c]; // 文字代號是動物鄰居
   cx.drawImage(img,a[0]+(dir*6+f)*16,a[1]+(moving?32:0),16,32,Math.round(x-8),Math.round(y-28),16,32); }
 function shadow(x,y,w){ cx.fillStyle='rgba(40,40,70,.25)'; cx.beginPath(); cx.ellipse(x,y,w,w*.4,0,0,7); cx.fill(); }
