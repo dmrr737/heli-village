@@ -1,5 +1,5 @@
 // ===== 整理台：兩個一樣的疊在一起，就升一級 =====
-// 等級 1 一個、2 一袋（2 個）、3 一籃（4 個）、4 禮盒（8 個）。商品清單在 data.js 自動產生
+// 等級 1 一個、2 袋裝（2 個）、3 籃（4 個）、4 禮盒（8 個）。商品清單在 data.js 自動產生
 const lvOf=k=>ITEMS[k]?.lv||(ITEMS[k]?.kind=='crop'?1:0), rootOf=k=>ITEMS[k]?.root||k, upOf=k=>rootOf(k)+(lvOf(k)+1), canMerge=k=>{ const l=lvOf(k); return l>0&&l<4; };
 const MC=6, MR=4, MN=MC*MR; let mg=null;
 const mgKeys=()=>Object.keys(ITEMS).filter(k=>canMerge(k)&&S.inv[k]>0), MK_MAPS=['farm','town','store','home'], canBench=()=>MK_MAPS.includes(S.map);
@@ -23,14 +23,14 @@ const cellAt=(x,y)=>{ const r=document.querySelector('.mb')?.getBoundingClientRe
 function openMerge(){ if(!canBench()||P.act||fade||build) return; mg={cells:layGet(''),fresh:{},sel:-1,cur:-1,tab:'',pop:-1,run:0,line:[],cu:{},give:{},tsel:'',hold:0,first:1}; $('bench')?.remove(); mgFill(); openPanel('merge'); }
 // ---- 手繪大圖（goods.png：16 種作物 × 4 級），面板專用
 const GD_ORDER=['carrot','onion','asparagus','strawberry','corn','pineapple','watermelon','tomato','potato','yam','pumpkin','grape','radish','cauli','cabbage','blueberry'];
-const gd=(k,px)=>{ const c=GD_ORDER.indexOf(rootOf(k)), l=lvOf(k); if(c<0||!l) return `<i class="gdx" style="width:${px}px;height:${px}px">${ic('i_'+k,Math.max(1,Math.floor(px/18)))}</i>`; return `<i class="gd" style="width:${px}px;height:${px}px;background-size:${px*16}px ${px*4}px;background-position:-${c*px}px -${(l-1)*px}px"></i>`; };
+const gd=(k,px)=>{ const c=GD_ORDER.indexOf(rootOf(k)), l=lvOf(k); if(c<0||!l) return `<i class="gdx" style="width:${px}px;height:${px}px">${ic('i_'+k,px/18)}</i>`; return `<i class="gd" style="width:${px}px;height:${px}px;background-size:${px*16}px ${px*4}px;background-position:-${c*px}px -${(l-1)*px}px"></i>`; };
 const benchHtml=()=>{ const roots=[...new Set(Object.keys(ITEMS).filter(k=>lvOf(k)&&S.inv[k]>0).map(rootOf))], more=mgKeys().filter(mgFit).reduce((a,k)=>a+Math.max(0,mgLeft(k)),0), tray=trayKeys(), held=mgHeld();
   return `<div class="tray">${tray.length?tray.map(k=>`<button data-tr="${k}" class="tri ${held==k?'sel':''}" aria-label="${ITEMS[k].name}，${avail(k)} 個">${gd(k,50)}<small>×${avail(k)}</small></button>`).join(''):'<span>做好的禮盒和客人要的料理會放在這裡</span>'}</div>
   <div class="mb">${mg.cells.map((k,i)=>`<button data-mc="${i}" class="mc ${k?'l'+lvOf(k):''} ${mg.sel==i?'sel':''} ${mg.cur==i?'cur':''} ${mg.hid==i?'hid':''} ${mg.sel>=0&&k&&i!=mg.sel&&k==mg.cells[mg.sel]?'same':''} ${mg.fresh[i]>clock-.3&&mg.pop!=i?'in':''}" ${k?`aria-label="${ITEMS[k].name}"`:'tabindex="-1" aria-label="空格"'}>${k?gd(k,68):''}</button>`).join('')}</div>
   <p class="sub">${mg.cells.some(k=>k)||tray.length?`一樣的拖在一起會升級，不一樣的會交換位置，也可以拖到空格。${more?`倉庫還有 ${more} 個會自動補上來。`:''}`:'沒有可以整理的作物了，去田裡收成吧。'}</p>
   <div class="tabs"><button data-mt="" class="${mg.tab?'':'on'}">全部</button>${roots.map(r=>`<button data-mt="${r}" class="${mg.tab==r?'on':''}" aria-label="${ITEMS[r].name}">${gd(r,34)}</button>`).join('')}</div>
   <div class="lad">${[1,2,3,4].map(l=>{ const r=mg.tab||roots[0]||'carrot', k=l>1?r+l:r; return `<span>${gd(k,42)}<small>${2**(l-1)} 個<br><b>${sellPrice(k)} 元</b></small></span>`; }).join('<i>▶</i>')}</div>`; };
-const mergePanel=()=>mg?wrap('整理台',`<div id="lane"><svg class="wire" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2Q50 9 100 2" vector-effect="non-scaling-stroke"/></svg><div id="cus"></div><div class="desk"></div><p id="lmsg"></p><button id="lnext" data-lnext hidden></button></div><div id="bench">${benchHtml()}</div>`):'';
+const mergePanel=()=>mg?wrap('整理台',`<div id="lane"><svg class="wire" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2Q50 9 100 2" vector-effect="non-scaling-stroke"/></svg><div id="cus"></div><div class="desk"></div><p id="lmsg"></p></div><button id="lnext" data-lnext hidden></button><div id="bench">${benchHtml()}</div>`):'';
 function mgMerge(a,b,drag){ const C=mg.cells, k=C[a]; if(a==b||!k||C[b]!=k||!canMerge(k)) return false; if(avail(k)<2){ mgFill(); draw(); return false; } const n=upOf(k), l=lvOf(n), c=(S.cost[k]||0)*2;
   S.inv[k]-=2; addItem(n,1,c); C[a]=null; C[b]=l<4?n:null; mg.sel=-1; mg.pop=b; mg.run=clock-(mg.rt??-9)<4?mg.run+1:0; mg.rt=clock; bump('merge'); if(l==4) bump('giftbox'); const pa=mcAt(a), pb=mcAt(b);
   mgFill(); draw(); mg.pop=-1; mg.idle=0; hud(); mfxMerge(k,n,l,pa,pb,drag,b); return true; }
@@ -110,8 +110,8 @@ function laneSync(){ const L=$('lane'); if(!L||!mg) return; const O=S.orders||[]
   mg.line=mg.line.filter(i=>O[i]&&!O[i].done); O.forEach((o,i)=>{ if(!o.done&&!mg.line.includes(i)) mg.line.push(i); });
   const n=lanePer(), W=L.clientWidth;
   mg.line.forEach((i,p)=>{ let c=mg.cu[i]; if(p>=n){ if(c&&!c.out){ c.el.remove(); delete mg.cu[i]; } return; } if(c?.out) return; const o=O[i];
-    if(!c){ const el=document.createElement('button'); el.className='cu'; el.dataset.cu=i; el.innerHTML='<span class="tick"></span><canvas width="16" height="32"></canvas><span class="bub"></span>'; el.style.setProperty('--sw',(-rand(0,3)).toFixed(2)+'s'); $('cus').append(el); c=mg.cu[i]={el,cv:el.querySelector('canvas'),x:mg.first?null:W+90+p*40,w:rand(0,6),mv:0}; }
-    const E=Object.entries(o.need), h=`<b>${o.who}</b>${E.map(([k,q])=>{ const g=mg.give[i]?.[k]||0; return `<span class="${g>=q?'ok':''}">${gd(k,40)}<i>${g>=q?'✓':q>1||g?`${g}/${q}`:'×1'}</i></span>`; }).join('')}<em>${o.pay} 元</em>`;
+    if(!c){ const el=document.createElement('button'); el.className='cu'; el.dataset.cu=i; el.innerHTML='<span class="tick"></span><canvas width="16" height="32"></canvas><span class="who"></span><span class="bub"></span>'; el.querySelector('.who').textContent=o.who; el.style.setProperty('--sw',(-rand(0,3)).toFixed(2)+'s'); $('cus').append(el); c=mg.cu[i]={el,cv:el.querySelector('canvas'),x:mg.first?null:W+90+p*40,w:rand(0,6),mv:0}; }
+    const E=Object.entries(o.need), h=`${E.map(([k,q])=>{ const g=mg.give[i]?.[k]||0; return `<span class="${g>=q?'ok':''}"><b>${ITEMS[k].name.replace(/^(袋裝|特級)/,'$1<wbr>').replace(/(禮盒|濃湯|拼盤|聖代|火鍋|烤魚)$/,'<wbr>$1')}</b>${gd(k,40)}<i>${g>=q?'✓':q>1||g?`${g}/${q}`:'×1'}</i></span>`; }).join('')}<em>${o.pay} 元</em>`;
     if(c.h!=h){ c.h=h; c.el.querySelector('.tick').innerHTML=h; c.el.setAttribute('aria-label',`${o.who}想要${E.map(([k,q])=>`${ITEMS[k].name} ${q} 個`).join('、')}，${o.pay} 元`); }
     c.el.classList.toggle('go',E.every(([k])=>avail(k)>=cuLeft(i,k))); c.el.classList.toggle('want',!!held&&cuLeft(i,held)>0); });
   const more=mg.line.length-n, b=$('lnext'); b.hidden=more<=0; if(more>0) b.innerHTML=`後面還有 ${more} 位，<u>先招呼下一位</u>`;

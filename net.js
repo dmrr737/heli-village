@@ -3,9 +3,9 @@
 // 線上資歷最久的一台負責時間、作物和換日（leader）；人在小鎮的那台負責客人（owner）。
 const LOCAL_KEYS=new Set(['map','x','y','hp','sel','cur','bag','ring','starDay','den','nbIn','buf','mp','el']);
 const LIST_KEYS=new Set(['plots','hens','eggs','shelf','trees','orders','rings','decor','goals']);
-const INC=/^(coins$|glow$|poured$|inv\/|seeds\/|furn\/|hop\/|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
+const INC=/^(coins$|gh\/u$|mach\/[^/]+\/([io]\/|n$)|glow$|poured$|inv\/|seeds\/|furn\/|hop\/|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
 const net={on:false,leader:false,owner:false,peers:{},base:{},id:Math.random().toString(36).slice(2,10),sleep:false,status:'',code:''};
-const APP_VER=18; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
+const APP_VER=19; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
 const others=()=>Object.entries(net.peers).filter(([id])=>id!=net.id).map(([id,p])=>({id,...p}));
 const cleanName=n=>n.replace(/[.#$\[\]\/]/g,'').trim();
 
@@ -40,12 +40,12 @@ function onState(val){ if(!val){ return; } const inc={}, walk=(v,p)=>{ if(v===nu
     if(!(p in cur)) delete merged[p]; else if(INC.test(p)&&typeof cur[p]=='number') merged[p]=(inc[p]||0)+cur[p]-(net.base[p]||0); else merged[p]=cur[p]; }
   for(const p in merged) if(merged[p]!==cur[p]) touched.add(p.split('/')[0]); for(const p in cur) if(!(p in merged)) touched.add(p.split('/')[0]);
   net.base=inc; if(touched.size) applyKeys(touched,merged); }
-function applyKeys(keys,flat){ const old={day:S.day,shop:S.shop,decor:S.decor.length,night:S.night,quest:S.quest,plots:S.plots,proj:{...S.proj},coop:S.coop,tree:treeLv(),goals:S.goals,ach:{...S.ach},nb:{...S.nb},mt:S.mt||0,giant:S.giant,camp:S.camp||0,filt:filtN()};
+function applyKeys(keys,flat){ const old={day:S.day,shop:S.shop,decor:S.decor.length,night:S.night,quest:S.quest,plots:S.plots,proj:{...S.proj},coop:S.coop,tree:treeLv(),goals:S.goals,ach:{...S.ach},nb:{...S.nb},mt:S.mt||0,giant:S.giant,camp:S.camp||0,filt:filtN(),fac:facAll().length,tech:{...S.tech}};
   for(const K of keys){ if(LOCAL_KEYS.has(K)) continue; if(K=='t'){ if(!net.leader&&Math.abs(S.t-flat.t)>1.5) S.t=flat.t; continue; }
     const v=buildKey(K,flat); if(K=='plots') v.forEach((p,i)=>{ const o=old.plots[i]; if(o&&o.c==p.c&&o.g==p.g) p.p=Math.max(p.p,o.p); else if(o&&o.c&&o.c==p.c&&p.g>o.g) FX[i]=.35; if(o&&(o.till!=p.till||o.w!=p.w||o.c!=p.c)) FX[i]=.35; }); S[K]=v; }
   if(S.shop!=old.shop||S.decor.length!=old.decor){ refreshVillage(); buildRoom('store'); if(S.shop!=old.shop){ customers.length=0; toast(`${SHOP[S.shop].name}開張了！`); sfx('win'); } }
   for(const p of PROJECTS) if(S.proj[p.id]&&!old.proj[p.id]){ toast(`${p.name}蓋好了！`); sfx('win'); }
-  if(keys.has('deco')||keys.has('dens')){ if(S.map=='den'&&keys.has('dens')) buildRoom('den'); refreshDeco(); }
+  if(keys.has('deco')&&started) setTimeout(()=>{ const n=facAll().length; if(n>old.fac) toast('夥伴在開拓區蓋了新設施'); },0); if(keys.has('tech')&&started) for(const k in S.tech) if(!old.tech[k]&&TECH[k]) cheer({tag:'夥伴完成研究！',icon:ic(TECH[k].i,2.6),title:TECH[k].n,sub:TECH[k].t}); if(keys.has('deco')||keys.has('dens')||keys.has('rub')){ if(S.map=='den'&&keys.has('dens')) buildRoom('den'); refreshDeco(); }
   if(['mt','giant','mchest','flags','camp'].some(k=>keys.has(k))){ if((S.mt||0)>old.mt&&started) gateOpened(S.mt-1); else refreshMount(); if(S.giant&&!old.giant&&started){ const i=mountE.findIndex(e=>e.k=='boss3'); if(i>=0) mountE.splice(i,1); cheer({big:1,tag:'雪山巨人認輸了！',icon:mobPic('boss3',60),title:'山頂可以上去了',sub:'快去插上自己的旗子'}); } }
   if(keys.has('nb')&&started) for(const id in S.nb) if(S.nb[id]!=old.nb[id]) cheer({tag:S.nb[id]==2?'搬進來了！':'新鄰居！',icon:face(NB[id].c,2,'n'),title:NB[id].name,sub:S.nb[id]==2?'到鄰居小路拜訪他吧':'到鄰居小路幫他蓋房子'});
   if(filtN()>old.filt&&started) cheer({tag:'夥伴蓋好了！',icon:ic('filt',1.4),title:'海水過濾裝置',sub:'到海邊看看吧'});
@@ -66,11 +66,11 @@ function elect(){ const list=Object.entries(net.peers).filter(([,p])=>p.j).sort(
 function onPeers(v){ const old=net.peers; net.peers=v||{}; for(const id in net.peers){ const p=net.peers[id], o=old[id]; if(id==net.id) continue; p.rx=o&&o.m==p.m?o.rx:p.x; p.ry=o&&o.m==p.m?o.ry:p.y; p.w=o?.w||0; if(!o&&started&&p.n) toast(`${p.n} 加入村莊了！`);
     if(p.say&&p.sayId!=o?.sayId&&started&&o){ toast(`${p.n}：${p.say}`); sfx('bell'); } }
   for(const id in old) if(!net.peers[id]&&id!=net.id&&started&&old[id].n) toast(`${old[id].n} 離開了，村莊會繼續運作`);
-  elect(); const o=others()[0]; $('mate').hidden=!o||!started; if(o) $('mate').innerHTML=`<b>${esc(o.n||'夥伴')}</b> ${{farm:'在農場',town:'在小鎮',forest:'在森林',mine:`礦坑第 ${o.fl|0} 層`,home:'在家',store:'顧店中',den:'在房間',lane:'在鄰居小路',beach:'在海邊',derby:o.qs?'比賽中':'在賽馬場',nbh:'在鄰居家',wares:'在家具店',mount:`在雲頂山 ${alt(o.y||0)} 公尺`}[o.m]||'在室內'}${o.z?'・睡覺中':o.m=='forest'||o.m=='mine'||o.m=='mount'?`・體力 ${o.hp|0}%`:''}${others().length>1?`，還有 ${others().length-1} 人`:''}`;
+  elect(); const o=others()[0]; $('mate').hidden=!o||!started; if(o) $('mate').innerHTML=`<b>${esc(o.n||'夥伴')}</b> ${{farm:'在農場',town:'在小鎮',forest:'在森林',mine:`礦坑第 ${o.fl|0} 層`,home:'在家',store:'顧店中',den:'在房間',lane:'在鄰居小路',land:'在開拓區',gh:'在溫室',beach:'在海邊',derby:o.qs?'比賽中':'在賽馬場',nbh:'在鄰居家',wares:'在家具店',mount:`在雲頂山 ${alt(o.y||0)} 公尺`}[o.m]||'在室內'}${o.z?'・睡覺中':o.m=='forest'||o.m=='mine'||o.m=='mount'?`・體力 ${o.hp|0}%`:''}${others().length>1?`，還有 ${others().length-1} 人`:''}`;
   for(const o of others()) if(o.z&&!old[o.id]?.z&&old[o.id]&&started&&!net.sleep&&!ended){ toast(`${o.n} 上床了，你也上床就會天亮`); sfx('bell'); }
   if(net.leader&&net.sleep) trySleep(); }
 function drawPeers(L){ for(const o of others()){ const p=net.peers[o.id]; if(!p.n||p.m!=S.map||p.m=='mine'||p.m=='den'&&p.r!=S.den||p.m=='nbh'&&p.r!=S.nbIn) continue; const c=clamp(p.c|0,0,5), k=.22; p.rx+=(p.x-p.rx)*k; p.ry+=(p.y-p.ry)*k; p.w+=.16;
-    L.push([p.ry,()=>{ if(p.tr>0){ drawTrac(p.rx,p.ry,clamp(p.d|0,0,3),p.mv,p.tr==1?'sow':'cut',c); return label(String(p.n).slice(0,8),p.rx,p.ry-46,'#bfe8ff',7); } if(p.bk>0&&BIKES[p.bk]){ drawBike(p.bk,c,p.rx,p.ry,clamp(p.d|0,0,3),p.mv); return label(String(p.n).slice(0,8),p.rx,p.ry-44,'#bfe8ff',7); } if(p.rd>0){ drawRider(clamp(p.rd-1,0,5),c,p.rx,p.ry,clamp(p.d|0,0,3),p.mv); return label(String(p.n).slice(0,8),p.rx,p.ry-48,'#bfe8ff',7); } shadow(p.rx,p.ry+2,6); const d=clamp(p.d|0,0,3), f=p.f|0; if(f==7) seated(c,p.rx,p.ry); else if(f>=0&&f<6){ const a=ATLAS['a'+c]; cx.drawImage(img,a[0]+((f==2?3:d)*6+f)*16,a[1],16,32,Math.round(p.rx-8),Math.round(p.ry-28),16,32); if(p.h&&ATLAS['i_'+p.h]) spr(cx,'i_'+p.h,p.rx-8,p.ry-46); } else person(c,p.rx,p.ry,d,p.w,p.mv||Math.hypot(p.x-p.rx,p.y-p.ry)>2); label(String(p.n).slice(0,8),p.rx,p.ry-(f==2?52:35),'#bfe8ff',7); }]); } }
+    L.push([p.ry,()=>{ if(p.tr>0){ drawTrac(p.rx,p.ry,clamp(p.d|0,0,3),p.mv,p.tr==1?'sow':'cut',c); return label(String(p.n).slice(0,8),p.rx,p.ry-46,'#bfe8ff',7); } if(p.bk>0&&BIKES[p.bk]){ drawBike(p.bk,c,p.rx,p.ry,clamp(p.d|0,0,3),p.mv); return label(String(p.n).slice(0,8),p.rx,p.ry-44,'#bfe8ff',7); } if(p.rd>0){ drawRider(clamp(p.rd-1,0,5),c,p.rx,p.ry,clamp(p.d|0,0,3),p.mv); return label(String(p.n).slice(0,8),p.rx,p.ry-48,'#bfe8ff',7); } shadow(p.rx,p.ry+2,6); const d=clamp(p.d|0,0,3), f=p.f|0; if(f==7) seated(c,p.rx,p.ry); else if(f>=0&&f<6){ const a=ATLAS['a'+c]; cx.drawImage(img,a[0]+((f==2?3:d)*6+f)*16,a[1],16,32,Math.round(p.rx-8),Math.round(p.ry-28),16,32); if(p.h&&ATLAS['i_'+p.h]) itSpr(p.h,p.rx,p.ry-30); } else person(c,p.rx,p.ry,d,p.w,p.mv||Math.hypot(p.x-p.rx,p.y-p.ry)>2); label(String(p.n).slice(0,8),p.rx,p.ry-(f==2?52:35),'#bfe8ff',7); }]); } }
 
 // ---- 客人快照：不負責客人的那台只顯示
 const custSnap=()=>customers.map((c,i)=>({i:c.nid||(c.nid=Math.floor(Math.random()*1e9)),c:c.c,m:c.map,x:Math.round(c.x),y:Math.round(c.y),d:c.d,mv:c.mv?1:0,s:c.say||'',b:c.buy?c.buy.k:'',q:c.inLine?1:0,v:c.vip?1:0}));

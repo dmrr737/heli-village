@@ -22,4 +22,4 @@ function enterContest(k){ if(S.contest==S.day||!S.inv[k]) return; S.inv[k]--; S.
   say('主持人',12,`${ITEMS[k].name}得到第 ${r+1} 名，獎金 ${prize} 元！<table>${all.map((a,i)=>`<tr${a.me?' class="sum"':''}><td>第 ${i+1} 名　${esc(a.n)}</td><td>${a.p} 分</td></tr>`).join('')}</table>`); save(); hud(); }
 // 存檔碼：把村莊搬到另一台電腦
 const saveCode=()=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));
-function loadCode(c){ try{ const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g,'')),x=>x.charCodeAt(0)))); if(!o.v||!Array.isArray(o.plots)||![40,PLOT_MAX].includes(o.plots.length)||!o.inv||!o.players) return false; localStorage.setItem(SAVE_KEY,JSON.stringify(o)); return !!load(); }catch(e){ return false; } }
+function loadCode(c){ try{ const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g,'')),x=>x.charCodeAt(0)))); if(!o.v||!Array.isArray(o.plots)||![40,80,PLOT_MAX].includes(o.plots.length)||!o.inv||!o.players) return false; localStorage.setItem(SAVE_KEY,JSON.stringify(o)); return !!load(); }catch(e){ return false; } }

@@ -6,8 +6,10 @@ const rand = (a,b) => a + Math.random()*(b-a), pick = a => a[Math.floor(Math.ran
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v)), dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
 function rng(s){ return () => { s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function spr(c, n, x, y){ const a = ATLAS[n]; c.drawImage(img, a[0],a[1],a[2],a[3], x,y,a[2],a[3]); }
+// 物品以底邊中央為準（袋裝、籃、禮盒的圖比單個大）
+const itSpr=(k,x,b)=>{ const a=ATLAS['i_'+k]; if(a) spr(cx,'i_'+k,Math.round(x-a[2]/2),Math.round(b-a[3])); };
 
-const FIELD = {x:4, y:13, w:8}, PLOT_MAX=80, blankPlot=()=>({deb:null,till:0,c:null,g:0,p:0,w:0}); // 農田一排 8 格，擴建後往南加
+const FIELD = {x:4, y:13, w:8}, PLOT_MAX=144, GHF={x:2,y:4,w:8,rows:2,b:80}, blankPlot=()=>({deb:null,till:0,c:null,g:0,p:0,w:0}); // 農田一排 8 格，擴建後往南加
 const rowsAt=l=>[3,5,7,10][l||0], fieldRows=()=>rowsAt(S.up.field), fieldN=()=>fieldRows()*8;
 const BOARD = {x:23*T, y:13*T};
 const LOTS = {inn:{x:15*T, w:48}, smith:{x:20*T, w:58}, lib:{x:25*T+8, w:80}};
@@ -55,13 +57,13 @@ function buildFarm(){
 const LAMPS=[[9*T,8*T-2],[14*T-4,8*T-2],[19*T,8*T-2],[9*T+6,17*T],[27*T-8,17*T],[31*T,8*T-2]];
 function buildTown(){
   const m=maps.town=makeMap(36,23), r=rng(11);
-  m.rect(0,8,36,2,m.dirt); m.rect(9,10,18,7,m.dirt);
-  const k=border(m,r,1,1); [[2,16],[5,18],[11,20],[19,20],[28,19],[32,17]].forEach(p=>m.tree(p[0],p[1],k()));
+  m.rect(0,8,36,2,m.dirt); m.rect(9,10,18,7,m.dirt); m.rect(23,17,2,6,m.dirt);
+  const k=border(m,r,1,1); m.objs=m.objs.filter(o=>!(o.f==22*T+15&&(o.x==22*T||o.x==24*T))); m.rect(22,22,4,1,m.solid,0); [[2,16],[5,18],[11,20],[19,20],[28,19],[32,17]].forEach(p=>m.tree(p[0],p[1],k()));
   house(m,'houseB',3*T); house(m,'houseC',10*T);
   for(const id in LOTS){ const l=LOTS[id]; m.rect(Math.round(l.x/T),5,Math.round(l.w/T),2,m.solid); }
   deco(m,'board',BOARD.x,BOARD.y,1); m.fount={x:11*T,y:12*T-4}; m.boxes.push([m.fount.x+1,m.fount.y+26,30,20]);
   for(const [x,y] of LAMPS) deco(m,'t_lamp',x,y,1);
-  deco(m,'t_bench',10*T,16*T+6,1); deco(m,'t_bench',12*T+6,16*T+6,1); deco(m,'t_bench2',23*T,16*T+8,1); m.objs.push({s:'house2',x:29*T,y:14*T-58,f:14*T-6}); m.rect(29,11,4,2,m.solid);
+  deco(m,'t_bench',10*T,16*T+6,1); deco(m,'t_bench',12*T+6,16*T+6,1); deco(m,'t_bench2',19.4*T,16*T+8,1); m.objs.push({s:'house2',x:29*T,y:14*T-58,f:14*T-6}); m.rect(29,11,4,2,m.solid);
   deco(m,'t_table',29*T,17*T,1); deco(m,'t_barrel',13*T+2,7*T+8,1); deco(m,'planter',31*T+8,7*T+4,1);
   for(const [s,x,y] of [['bush',8,11],['bush',27,11],['flower1',4,16],['flower0',8,15],['arrow',33,7],['bush',2,11]]) m.objs.push({s,x:x*T,y:y*T,f:y*T+13});
   m.boxes.push([VT.x-9,VT.y-7,18,8]); m.boxes.push([BSHOP.x,BSHOP.y-14,72,16]);
@@ -89,15 +91,15 @@ function buildForest(){
   spriteSigns(m);
 }
 // ---- 室內：每間房子都進得去
-const ROOM_SIZE = {home:[11,9], shop:[11,8], work:[11,8], inn:[13,9], smith:[12,8], lib:[13,8], store:[13,9], coop:[10,8], den:[11,9], wares:[13,8], nbh:[9,8]};
-const DOORS = {nbh:{map:'lane',x:28*T,y:9*T}, wares:{x:29*T+29,y:14*T}, den:{map:'home',x:150,y:86}, home:{map:'farm',x:3*T+36,y:8*T}, coop:{map:'farm',x:20*T+24,y:8*T}, shop:{x:3*T+40,y:8*T}, work:{x:10*T+23,y:8*T}, store:{x:17*T+36,y:13*T},
+const ROOM_SIZE = {home:[11,9], shop:[11,8], work:[11,8], inn:[13,9], smith:[12,8], lib:[13,8], store:[13,9], coop:[10,8], den:[11,9], wares:[13,8], nbh:[9,8], gh:[13,9]};
+const DOORS = {gh:{map:'land',x:20*T,y:3*T}, nbh:{map:'lane',x:28*T,y:9*T}, wares:{x:29*T+29,y:14*T}, den:{map:'home',x:150,y:86}, home:{map:'farm',x:3*T+36,y:8*T}, coop:{map:'farm',x:20*T+24,y:8*T}, shop:{x:3*T+40,y:8*T}, work:{x:10*T+23,y:8*T}, store:{x:17*T+36,y:13*T},
   inn:{x:LOTS.inn.x+24,y:8*T}, smith:{x:LOTS.smith.x+22,y:8*T}, lib:{x:LOTS.lib.x+40,y:8*T}};
 const doorMap = id => DOORS[id].map||'town';
 const doorOpen = id => id=='coop' ? !!S.coop : id=='store' ? S.shop>=2 : PROJECTS.some(p=>p.id==id) ? !!S.proj[id] : true;
 function buildRoom(id){
   let [w,h]=ROOM_SIZE[id]; if(id=='store'&&S.shop>=3) w=17;
   const m=maps[id]=makeMap(w,h), W=w*T, H=h*T, cx0=W/2; m.room=id; m.rect(0,0,w,2,m.solid);
-  const g=m.ground=document.createElement('canvas'); g.width=W; g.height=H; const c=g.getContext('2d');
+  const g=m.ground=document.createElement('canvas'); g.width=W; g.height=H; const c=g.getContext('2d'); if(id=='gh') return buildGh(m);
   const tx=id=='coop'?'shop':id=='den'?(S.dens?.[S.den]||'home'):id=='wares'?'shop':id=='nbh'?(NB[S.nbIn]?.style||'home'):id, fl=ATLAS['fl_'+tx], wl=ATLAS['wl_'+tx];
   for(let y=2;y<h;y++) for(let x=0;x<w;x++) c.drawImage(img, fl[0]+(x==0?0:16), fl[1]+(y==2?0:16),16,16,x*T,y*T,16,16);
   for(let x=0;x<w;x++) c.drawImage(img,wl[0],wl[1],16,32,x*T,0,16,32);
@@ -206,7 +208,8 @@ function takeBag(item,n,from){
 }
 function emptyBag(){ let n=0; for(const k in S.bag){ addItem(k,S.bag[k],0); n+=S.bag[k]; } S.bag={}; if(n) toast(`背包裡的 ${n} 件物品已放進倉庫`); hud(); }
 
-function plotAt(x,y){ const a=x-FIELD.x, b=y-FIELD.y; if(a<0||a>=FIELD.w||b<0||b>=fieldRows()) return -1; return b*FIELD.w+a; }
+function plotAt(x,y){ if(S.map=='land') return maps.land.tk?.[y*LW+x]=='soil'?soilAt(x,y):-1; if(S.map=='gh'){ const a=x-GHF.x, b=y-GHF.y; return a<0||a>=GHF.w||b<0||b>=GHF.rows?-1:GHF.b+b*GHF.w+a; } const a=x-FIELD.x, b=y-FIELD.y; if(a<0||a>=FIELD.w||b<0||b>=fieldRows()) return -1; return b*FIELD.w+a; }
+const tillable=()=>S.map=='farm'||S.map=='gh'||S.map=='land';
 function target(){ const v=DV[P.dir]; return plotAt(Math.floor((S.x+v[0]*9)/T), Math.floor((S.y-1+v[1]*9)/T)); }
 function plotAction(i){
   const p=S.plots[i];
@@ -214,18 +217,18 @@ function plotAction(i){
   if(!p.till) return {k:'till', t:'翻土'};
   if(!p.c) return S.seeds[S.sel]>0 ? {k:'plant', t:`撒${ITEMS[S.sel].name}種子`} : {k:'none', t:'種子用完了，去綠屋頂的種子店'};
   if(p.g>=3) return {k:'harvest', t:'收成'};
-  if(!p.w) return {k:'water', t:'澆水'};
+  if(!p.w) return plotMap(i)=='gh'?{k:'none', t:ghU()?'水箱正在送水':'水箱空了，去加純水'}:{k:'water', t:'澆水'};
   return {k:'none', t:'喝飽了，正在長大'};
 }
 // 農具等級越高，一次影響的格子越多
 function areaOf(kind,i){
-  const lv = kind=='till'?S.up.hoe : kind=='water'?S.up.can : kind=='harvest'?S.up.sickle||0 : 0, x=FIELD.x+i%8, y=FIELD.y+(i>>3), v=DV[P.dir], out=[];
+  const lv = kind=='till'?S.up.hoe : kind=='water'?S.up.can : kind=='harvest'?S.up.sickle||0 : 0, x=(plotXY(i)[0]-8)/T, y=(plotXY(i)[1]-8)/T, v=DV[P.dir], out=[];
   const add=(a,b)=>{ const j=plotAt(a,b); if(j>=0&&!out.includes(j)&&plotAction(j).k==kind) out.push(j); };
   if(lv==0) add(x,y); else if(lv==1) for(let n=0;n<3;n++) add(x+v[0]*n,y+v[1]*n);
   else for(let b=-1;b<2;b++) for(let a=-1;a<2;a++) add(x+v[0]+a,y+v[1]+b);
   return out;
 }
-const plotXY = i => [(FIELD.x+i%8)*T+8,(FIELD.y+(i>>3))*T+8];
+const plotXY = i => i>=96?(([x,y])=>[x*T+8,y*T+8])((S.plots[i].at||'0_0').split('_').map(Number)):i>=GHF.b?[(GHF.x+i%8)*T+8,(GHF.y+((i-GHF.b)>>3))*T+8]:[(FIELD.x+i%8)*T+8,(FIELD.y+(i>>3))*T+8];
 const folkSpots = () => Object.entries(FOLK).filter(([,f])=>f.map==S.map).map(([id,f])=>({id:'folk-'+id, t:'和'+f.name+'聊天', x:f.x, y:f.y, r:22}));
 const farmSpots = () => [
   {id:'mail', t:hasMail()?'讀信':'看信箱', x:8*T+8, y:8*T, r:14}, ...TREE_X.map((x,i)=>({id:'tree-'+i, t:treeText(i), x, y:8*T, r:15})), ...(S.coop?[]:[{id:'coop', t:'看雞舍計畫', x:21*T+8, y:8*T+4, r:24}]),
@@ -251,10 +254,10 @@ function workHit(A){
   const each=(fn)=>A.list.forEach((j,n)=>later(n*.045,()=>{ if(plotAction(j).k!=A.k) return; const [x,y]=plotXY(j); fn(S.plots[j],x,y,j,pitch(chain(A.k))); praise(A.k,chainS[A.k].n,S.x,S.y-40); FX[j]=.35; bump(A.k); }));
   if(A.k=='till'){ P.shake=.09; each((p,x,y,j,q)=>{ p.till=1; burst(x,y,'#8a5a2c',10); burst(x,y,'#c98d4f',5); sfx('dig',q); }); }
   else if(A.k=='water') each((p,x,y,j,q)=>{ p.w=1; burst(x,y+2,'#bfe8ff',5); ringFx(x,y+3,'#bfe8ff',11); sfx('water',q/2); });
-  else if(A.k=='plant') each((p,x,y,j,q)=>{ S.seeds[S.sel]--; p.c=S.sel; p.s=0; p.g=0; p.p=0; p.w=S.up.water?1:0; sfx('plant',q); });
+  else if(A.k=='plant') each((p,x,y,j,q)=>{ S.seeds[S.sel]--; p.c=S.sel; p.s=0; p.g=0; p.p=0; p.w=S.up.water&&plotMap(j)!='gh'?1:0; sfx('plant',q); });
   else if(A.k=='clear') each((p,x,y,j,q)=>{ const d=p.deb; p.deb=null; burst(x,y,d=='rock'?'#b8b2c0':d=='twig'?'#a8693a':'#7fbf4c',12); sfx(d=='rock'?'hit':'pull',q); if(d=='twig') dropFx('wood',x,y); if(d=='twig'){ addItem('wood',1,0); float('farm',x,y-10,'+1 木材','#fff3a8'); } });
-  else if(A.k=='harvest'){ const p=S.plots[A.i], [x,y]=plotXY(A.i), k=p.c, big=p.s, n=CROPS[k].n||1, q=chain('harvest'); p.s=0; const lk=fxOn('harvest')&&Math.random()<.4?1:0; if(lk) addItem(k,1,S.cost['seed_'+k]||0); P.hold=k; P.stop=calm?0:.04; if(big){ addItem(k,2,S.cost['seed_'+k]||0); glowUp(1,S.x,S.y-60); cheer({tag:'閃亮大作物！',icon:ic('i_'+k,4),title:`特大號${ITEMS[k].name}`,sub:'多收 2 個，微光 +1'}); } burst(x,y,'#8a5a2c',12); sfx('pull'); addItem(k,1,S.cost['seed_'+k]||0); const C=CROPS[k]; if(C.n) addItem(k,C.n-1,S.cost['seed_'+k]||0); if(C.again){ p.g=2;p.p=0;p.w=0; } else { p.c=null;p.g=0;p.w=0;p.p=0; } me().crops++;
-    later(.18,()=>{ sfx('lift',pitch(q)/2); praise('harvest',q,S.x,S.y-58); ringFx(S.x,S.y-36,'#ffe48a',big?48:22); float('farm',S.x,S.y-46,ITEMS[k].name+' +'+(n+(big?2:0)+lk)+(lk?'　幸運！':''),'#fff3a8'); for(let n=0;n<8;n++) parts.push({x:S.x,y:S.y-36,vx:Math.cos(n*.785)*55,vy:Math.sin(n*.785)*55,t:.4,col:'#ffe48a',g:0}); }); bump('harvest'); A.list.filter(j=>j!=A.i).forEach((j,n)=>later(.1+n*.05,()=>reap(j))); }
+  else if(A.k=='harvest'){ const p=S.plots[A.i], [x,y]=plotXY(A.i), k=p.c, big=p.s, n=CROPS[k].n||1, q=chain('harvest'); p.s=0; const lk=fxOn('harvest')&&Math.random()<.4?1:0; if(lk) addItem(k,1,S.cost['seed_'+k]||0); P.hold=k; P.stop=calm?0:.04; if(big){ addItem(k,2,S.cost['seed_'+k]||0); glowUp(1,S.x,S.y-60); cheer({tag:'閃亮大作物！',icon:ic('i_'+k,4),title:`特大號${ITEMS[k].name}`,sub:'多收 2 個，微光 +1'}); } burst(x,y,'#8a5a2c',12); sfx('pull'); addItem(k,1,S.cost['seed_'+k]||0); const C=CROPS[k]; if(C.n) addItem(k,C.n-1,S.cost['seed_'+k]||0); if(C.again){ p.g=2;p.p=0;p.w=0; } else { p.c=null;p.g=0;p.w=0;p.p=0; } me().crops++; if(plotMap(A.i)=='gh') bump('ghcrop');
+    later(.18,()=>{ sfx('lift',pitch(q)/2); praise('harvest',q,S.x,S.y-58); ringFx(S.x,S.y-36,'#ffe48a',big?48:22); float(S.map,S.x,S.y-46,ITEMS[k].name+' +'+(n+(big?2:0)+lk)+(lk?'　幸運！':''),'#fff3a8'); for(let n=0;n<8;n++) parts.push({x:S.x,y:S.y-36,vx:Math.cos(n*.785)*55,vy:Math.sin(n*.785)*55,t:.4,col:'#ffe48a',g:0}); }); bump('harvest'); A.list.filter(j=>j!=A.i).forEach((j,n)=>later(.1+n*.05,()=>reap(j))); }
   hud();
 }
 function updateWork(dt){
@@ -269,13 +272,14 @@ function act(fresh){ if(P.trac){ if(fresh) tracToggle(); return; }
   if(P.act||fade){ if(fresh&&P.act) P.buf=clock; return; } // 動作還沒做完就按，會接著做
   if(P.fish){ if(fresh) reel(); return; }
   if(!wild()){
-    if(fresh&&tracNear(17)) return interact('trac'); const i=S.map=='farm'?target():-1, s=nearSpot();
+    if(fresh&&tracNear(17)) return interact('trac'); const i=tillable()?target():-1, s=nearSpot();
     if(i>=0){
       if(!fresh && i==lastPlot) return; lastPlot=i;
       const a=plotAction(i);
       if(a.k!='none') startWork(i,a); else if(fresh) { toast(a.t); }
       return;
     }
+    const ru=nearRub(); if(ru>=0){ if(P.swing<=0) hitRub(ru); return; }
     if(fresh && s) interact(s.id);
     return;
   }
@@ -335,10 +339,11 @@ function updatePlayer(dt){
   else if(S.map=='derby'){ if(S.x>maps.derby.w*T-10) go('lane',16,9*T,0); else if(S.x<9) go('beach',BW*T-18,9*T,2); }
   else if(S.map=='lane'){ if(S.x>maps.lane.w*T-10) go('farm',16,9*T,0); else if(S.x<9) go('derby',maps.derby.w*T-18,9*T,2); else if(P.moving&&P.dir==1) for(const id of residents()){ const d=homeOf(id); if(Math.abs(S.x-d.x)<9&&S.y<d.y-6&&S.y>d.y-16){ enterNb(id); break; } } }
   else if(S.map=='farm'||S.map=='town'){
-    const farm=S.map=='farm'; if(P.trac){ S.x=clamp(S.x,22,maps.farm.w*T-22); return; } if(farm&&S.x<9) return go('lane',maps.lane.w*T-18,9*T,2);
+    const farm=S.map=='farm'; if(P.trac){ S.x=clamp(S.x,22,maps.farm.w*T-22); return; } if(!farm&&S.y>maps.town.h*T-12) return go('land',LGX,40,3,()=>{ if(!S.stat.land){ bump('land'); cheer({big:1,tag:'新土地！',icon:furnPic('wind',70),title:'開拓區',sub:'按 B 開始規劃：挖河、鋪路、蓋設施'}); } }); if(farm&&S.x<9) return go('lane',maps.lane.w*T-18,9*T,2);
     if(S.x>maps[S.map].w*T-10) farm?go('town',16,9*T,0):go('forest',16,16*T,0,()=>toast('越往東走，怪物越強'));
     else if(!farm&&S.x<9) go('farm',maps.farm.w*T-18,9*T,2);
     else if(P.moving&&P.dir==1) for(const id in DOORS){ const d=DOORS[id]; if(doorMap(id)==S.map&&doorOpen(id)&&Math.abs(S.x-d.x)<9&&S.y<d.y-6&&S.y>d.y-16){ enter(id); break; } }
+  } else if(S.map=='land'){ const g=ghAt(); if(S.y<24) go('town',24*T,maps.town.h*T-26,1); else if(g&&P.moving&&P.dir==1&&Math.abs(S.x-(g.x+3.5)*T)<9&&S.y>(g.y+3)*T&&S.y<(g.y+4)*T+7) enterGh();
   } else if(S.map=='mount'){
   } else if(S.map=='forest'){ if(S.x<9) go('town',maps.town.w*T-18,9*T,2,emptyBag); }
   else if(P.moving&&P.dir==3){ const m=maps[S.map]; if(S.y>m.h*T-8&&Math.abs(S.x-m.w*T/2)<16) leave(); }
@@ -348,10 +353,10 @@ function roll(){ if(!wild()||P.roll||P.rollCd>0||fade||P.act) return; let x=(key
 function unstick(){ const m=maps[S.map]; for(let r=2;r<80;r+=3) for(let a=0;a<16;a++){ const x=S.x+Math.cos(a*.3927)*r, y=S.y+Math.sin(a*.3927)*r; if(x>8&&x<m.w*T-8&&!blocked(m,x,y)){ S.x=x; S.y=y; return; } } }
 function updateField(dt){
   const sp=(S.proj.lib?1.2:1)*(treeLv()>=2?1.1:1)*dt;
-  S.plots.forEach((p,i)=>{ if(FX[i]>0) FX[i]-=dt; if(p.c&&p.g<3){ if(S.up.water||S.rain) p.w=1; if(p.w){ p.p+=sp; if(p.p>=CROPS[p.c].sec*((S.stat.harvest||0)<6?.5:1)) grow(p,i); } } });
+  S.plots.forEach((p,i)=>{ if(FX[i]>0) FX[i]-=dt; if(p.c&&p.g<3){ if(plotMap(i)=='gh'){ if(!p.w&&ghU()>0){ S.gh.u=ghU()-1; p.w=1; } } else if(S.up.water||S.rain||i>=96&&!p.w&&wetSoil(i)) p.w=1; if(p.w){ p.p+=sp*(plotMap(i)=='gh'&&ghAt()&&windy(ghAt())?1.4:1); if(p.p>=CROPS[p.c].sec*((S.stat.harvest||0)<6?.5:1)) grow(p,i); } } });
 }
 function grow(p,i){ p.g++; if(p.g==3){ S.grown=(S.grown||0)+1; p.s=S.grown%10==0?1:0; } // 每長成 10 株，第 10 株是閃亮大作物
-  p.p=0; p.w=S.up.water?1:0; FX[i]=.35; const [x,y]=plotXY(i); if(S.map=='farm'){ for(let n=0;n<5;n++) parts.push({x:x+rand(-6,6),y:y+rand(-8,2),vx:0,vy:-28,t:.5,col:p.g>=3?'#ffe48a':'#c8f59a',g:0}); if(p.g>=3) sfx('ripe'); } }
+  p.p=0; p.w=S.up.water&&plotMap(i)!='gh'?1:0; FX[i]=.35; const [x,y]=plotXY(i); if(S.map==plotMap(i)){ for(let n=0;n<5;n++) parts.push({x:x+rand(-6,6),y:y+rand(-8,2),vx:0,vy:-28,t:.5,col:p.g>=3?'#ffe48a':'#c8f59a',g:0}); if(p.g>=3) sfx('ripe'); } }
 function updateEnemies(dt){
   const m=maps[S.map=='mine'||S.map=='mount'?S.map:'forest'], on=wild();
   for(const e of [...enemies]){ const E=ENEMIES[e.k];
@@ -423,16 +428,16 @@ let Z=3, cam={x:0,y:0}, clock=0;
 function resize(){ const d=window.devicePixelRatio||1; cv.width=innerWidth*d; cv.height=innerHeight*d; Z=Math.max(2,Math.round(Math.min(cv.width/360,cv.height/240))); if(cv.height>cv.width) Z=Math.max(2,Math.round(cv.width/230)); }
 function person(c,x,y,dir,walk,moving,kind='c'){ const a=ATLAS[kind+c], f=Math.floor(moving?walk:clock*5)%6; cx.drawImage(img,a[0]+(dir*6+f)*16,a[1]+(moving?32:0),16,32,Math.round(x-8),Math.round(y-28),16,32); }
 function shadow(x,y,w){ cx.fillStyle='rgba(40,40,70,.25)'; cx.beginPath(); cx.ellipse(x,y,w,w*.4,0,0,7); cx.fill(); }
-function label(text,x,y,col,size=8,bg){
-  cx.font=`700 ${size}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`; cx.textAlign='center'; cx.textBaseline='middle';
+function label(text,x,y,col,size=8,bg){ if(bg=='#34325acc'){ bg='#fbf6e4f2'; col='#6f5a4c'; }
+  cx.font=`700 ${size}px "Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`; cx.textAlign='center'; cx.textBaseline='middle';
   if(bg){ const w=cx.measureText(text).width+8; cx.fillStyle=bg; cx.beginPath(); cx.roundRect(x-w/2,y-size*.8,w,size*1.6,3); cx.fill(); }
   else { cx.lineWidth=2.4; cx.lineJoin='round'; cx.strokeStyle='#34325a'; cx.strokeText(text,x,y); }
   cx.fillStyle=col; cx.fillText(text,x,y);
 }
 function drawPlots(){
-  if((S.up.field||0)<3&&S.shop>=1){ const y=(FIELD.y+fieldRows())*T, h=(rowsAt((S.up.field||0)+1)-fieldRows())*T; cx.strokeStyle='rgba(255,243,220,.6)'; cx.lineWidth=1; cx.setLineDash([4,3]); cx.strokeRect(FIELD.x*T+1.5,y+2.5,8*T-3,h-4); cx.setLineDash([]); if(!panel&&!build) label('到工坊可以擴建',(FIELD.x+4)*T,y+h/2,'#fff3dc',7); }
-  for(let i=0;i<fieldN();i++){
-    const p=S.plots[i], x=(FIELD.x+i%8)*T, y=(FIELD.y+(i>>3))*T, g=FX[i]>0?Math.sin(FX[i]/.35*Math.PI)*1.6:0;
+  if(S.map=='farm'&&(S.up.field||0)<3&&S.shop>=1){ const y=(FIELD.y+fieldRows())*T, h=(rowsAt((S.up.field||0)+1)-fieldRows())*T; cx.strokeStyle='rgba(255,243,220,.6)'; cx.lineWidth=1; cx.setLineDash([4,3]); cx.strokeRect(FIELD.x*T+1.5,y+2.5,8*T-3,h-4); cx.setLineDash([]); if(!panel&&!build) label('到工坊可以擴建',(FIELD.x+4)*T,y+h/2,'#fff3dc',7); }
+  for(const i of plotIds()){
+    const p=S.plots[i], x=plotXY(i)[0]-8, y=plotXY(i)[1]-8, g=FX[i]>0?Math.sin(FX[i]/.35*Math.PI)*1.6:0;
     if(!p.till){ cx.fillStyle='rgba(120,70,30,.16)'; cx.fillRect(x+2,y+2,12,12); continue; }
     cx.fillStyle=p.w?'#6b4526':'#a4682f'; cx.beginPath(); cx.roundRect(x+.5-g/2,y+.5-g/2,15+g,15+g,3); cx.fill();
     cx.fillStyle=p.w?'#553419':'#875223'; for(let k=0;k<3;k++) cx.fillRect(x+2,y+4+k*4,12,1);
@@ -448,12 +453,13 @@ function drawCrop(p,i,x,y){
 }
 function mark(x,y){ const b=Math.abs(Math.sin(clock*4))*5; cx.fillStyle='#34325a'; cx.beginPath(); cx.moveTo(x-8,y-13-b); cx.lineTo(x+8,y-13-b); cx.lineTo(x,y-1-b); cx.fill(); cx.fillStyle='#ffc83c'; cx.beginPath(); cx.moveTo(x-5.4,y-11.5-b); cx.lineTo(x+5.4,y-11.5-b); cx.lineTo(x,y-3.6-b); cx.fill(); }
 const PLACE={visitor:()=>{ const v=visitor(); return v?[FOLK[v].x,FOLK[v].y-46]:[-99,-99]; }, lane:()=>[22*T,7*T], beach:()=>[8.5*T,19*T], derby:()=>myHorse()?[21*T,4*T]:[7*T,3*T], deco:()=>[16.5*T,11*T], vtree:()=>[VT.x,VT.y-treeArt(treeLv(),season()).height-14], field:()=>[8*T,13*T], mail:()=>[8*T+8,7*T], fish:()=>[POND.x*T-6,14*T], tree:()=>[TREE_X[0],6*T], stall:()=>S.shop>=2?[DOORS.store.x,DOORS.store.y-60]:[19*T,13*T-46], board:()=>[BOARD.x+16,BOARD.y-30], mai:()=>[FOLK.mai.x,FOLK.mai.y-32]};
-const AT={deco:'farm',field:'farm',home:'farm',mail:'farm',fish:'farm',coop:'farm',tree:'farm',forest:'forest',mine:'forest'}, ORDER=['beach','derby','lane','farm','town','forest']; Object.defineProperty(AT,'visitor',{get(){ const v=visitor(); return v?FOLK[v].map:S.map; }}); AT.lane='lane'; AT.derby='derby'; AT.beach='beach'; AT.mount='forest'; AT.wares='town';
+const AT={deco:'farm',field:'farm',home:'farm',mail:'farm',fish:'farm',coop:'farm',tree:'farm',forest:'forest',mine:'forest'}, ORDER=['beach','derby','lane','farm','town','forest']; Object.defineProperty(AT,'visitor',{get(){ const v=visitor(); return v?FOLK[v].map:S.map; }}); AT.lane='lane'; AT.derby='derby'; AT.beach='beach'; AT.mount='forest'; AT.wares='town'; AT.land='land';
 function drawGuide(){ // 黃色箭頭：目標在別張地圖時，指向出口
   if(S.map=='mount'&&!panel) return mtGuide();
   const q=QUESTS[S.quest]; if(!q||panel||build||S.map=='mine') return; const m=maps[S.map];
   if(m.room){ if((S.map=='store'?'stall':S.map)!=q.at&&(S.y<m.h*T-44||Math.abs(S.x-m.w*T/2)>24)) mark(m.w*T/2,m.h*T-12); return; }
-  const a=ORDER.indexOf(S.map), b=ORDER.indexOf(AT[q.at]||'town');
+  if(S.map=='land'){ if(q.at!='land') mark(LGX,2.6*T); return; } if(q.at=='land'&&S.map=='town') return mark(24*T,21.6*T);
+  const a=ORDER.indexOf(S.map), b=ORDER.indexOf(q.at=='land'?'town':AT[q.at]||'town');
   if(a<b) return mark((m.w-1.6)*T,8.6*T); if(a>b) return mark(1.6*T,S.map=='forest'?15*T:8.6*T); if(S.map=='forest'&&q.at!='visitor'){ if(q.at=='mine') mark(CAVE.x+32,CAVE.y-54); if(q.at=='mount') mark(TRAIL.x,TRAIL.y-40); return; }
   if(q.at=='inn'||q.at=='smith'){ const p=PROJECTS.find(p=>!S.proj[p.id]); if(p) mark(LOTS[p.id].x+LOTS[p.id].w/2,4*T); return; }
   if(q.at=='field'&&target()>=0) return;
@@ -482,20 +488,22 @@ function render(){
     drawVillageTree(L); drawBshop(L);
     if(fest()) L.push([HOST.y,()=>{ shadow(HOST.x,HOST.y+2,5); person(12,HOST.x,HOST.y,3,0,0,'n'); label('料理大賽',HOST.x,HOST.y-37+Math.sin(clock*3),'#34325a',7,'#ffc83c'); }]);
     L.push([m.fount.y+44,()=>{ const a=ATLAS.fountain; cx.drawImage(img,a[0]+Math.floor(clock*8)%8*32,a[1],32,48,m.fount.x,m.fount.y,32,48); }]);
-    if(S.shop<2) S.shelf.forEach((k,i)=>{ if(k&&S.inv[k]>0&&i<SHOP[S.shop].slots) L.push([13*T-1,()=>{ const x=(S.shop?16*T+4:17*T+6)+i*(S.shop?23:27); spr(cx,'i_'+k,x,13*T-26); spr(cx,'i_'+k,x+8,13*T-24); }]); });
+    if(S.shop<2) S.shelf.forEach((k,i)=>{ if(k&&S.inv[k]>0&&i<SHOP[S.shop].slots) L.push([13*T-1,()=>{ const x=(S.shop?16*T+4:17*T+6)+i*(S.shop?23:27); if(lvOf(k)>1) itSpr(k,x+12,13*T-8); else { spr(cx,'i_'+k,x,13*T-26); spr(cx,'i_'+k,x+8,13*T-24); } }]); });
     for(const p of PROJECTS){ const l=LOTS[p.id];
       if(S.proj[p.id]) L.push([8*T-6,()=>spr(cx,p.sprite,l.x,8*T-58)]);
       else L.push([7*T,()=>{ cx.fillStyle='rgba(120,70,30,.3)'; cx.beginPath(); cx.roundRect(l.x+2,5*T,l.w-4,2.4*T,5); cx.fill(); spr(cx,'bigrock',l.x+4,4.6*T); spr(cx,'log',l.x+l.w-22,5.4*T); spr(cx,'sign',l.x+l.w/2-8,6.5*T); }]);
     }
   } else if(S.map=='derby'){ drawDerbyObjs(L);
   } else if(S.map=='beach'){ drawSea(); drawBeachObjs(L);
+  } else if(S.map=='land'){ drawPlots(); for(const i of soilIds()){ const p=S.plots[i], [x,y]=plotXY(i); if(p.c) L.push([y+4,()=>drawCrop(p,i,x-8,y-8)]); } drawRubs(L);
   } else if(S.map=='lane'){
   } else if(m.room){
+    if(S.map=='gh'){ drawPlots(); drawGhTank(L); for(let i=GHF.b;i<GHF.b+GHF.rows*8;i++){ const p=S.plots[i], [x,y]=plotXY(i); if(p.c) L.push([y+4,()=>drawCrop(p,i,x-8,y-8)]); } }
     if(m.keeper){ const k=m.keeper; L.push([k.y,()=>person(k.c,k.x,k.y,3,0,0,'n')]); }
     if(m.guests) for(const g of m.guests) L.push([g.y,()=>person(g.c,g.x,g.y,g.d,0,0,'n')]);
     if(m.cat) L.push([m.cat.y,()=>{ const a=ATLAS.cat; cx.drawImage(img,a[0]+Math.floor(clock*5)%8*48,a[1],48,16,m.cat.x-24,m.cat.y-10,48,16); }]);
     if(m.show){ const l=wares(); m.show.forEach(([x,y],i)=>L.push([y,()=>drawDeco({k:l[i],x:x/T-FURN[l[i]].w/2,y:y/T-FURN[l[i]].h,l:'o'})])); }
-    if(m.slots) m.slots.forEach((s,i)=>{ const k=S.shelf[i], n=k?S.inv[k]||0:0; if(k&&n) L.push([s.y-14,()=>{ for(let j=0;j<Math.min(3,n);j++) spr(cx,'i_'+k,s.x-15+j*8,s.y-32); }]); else L.push([s.y-14,()=>label('＋',s.x,s.y-26,'#fff3a8',8)]); });
+    if(m.slots) m.slots.forEach((s,i)=>{ const k=S.shelf[i], n=k?S.inv[k]||0:0; if(k&&n) L.push([s.y-14,()=>{ if(lvOf(k)>1) itSpr(k,s.x,s.y-15); else for(let j=0;j<Math.min(3,n);j++) spr(cx,'i_'+k,s.x-15+j*8,s.y-32); }]); else L.push([s.y-14,()=>label('＋',s.x,s.y-26,'#fff3a8',8)]); });
   } else {
     if(m.mount) drawMountObjs(L);
     if(m.mine||m.mount) for(const b of shots) L.push([b.y+10,()=>{ shadow(b.x,b.y+10,4); spr(cx,b.k,b.x-8,b.y-8); }]);
@@ -503,7 +511,7 @@ function render(){
     for(const n of m.nodes) if(vis(n.x,n.y)) L.push([n.y+4,()=>{ const s=n.sh>0?rand(-1.5,1.5):0; spr(cx,ATLAS[n.k]?n.k:'i_'+NODES[n.k].item, n.x-8+s, n.y-9); }]);
     for(const e of enemies) if(vis(e.x,e.y)) L.push([e.y,()=>drawEnemy(e)]);
   }
-  for(const c of customers) if(c.map==S.map&&!drawFly('c'+c.nid,c.c,c.x,c.y,L)) L.push([c.y,()=>{ shadow(c.x,c.y+2,5); person(c.c,c.x,c.y,c.d,c.w,c.mv,'n'); if(c.vip&&!c.say) label('！',c.x,c.y-40,'#34325a',9,'#ffc83c'); if(c.buy) spr(cx,'i_'+c.buy.k,c.x-8,c.y-42); if(c.inLine&&queue()[0]==c&&!c.say) label('結帳！',c.x,c.y-50+Math.sin(clock*5),'#34325a',7,'#ffc83c'); }]);
+  for(const c of customers) if(c.map==S.map&&!drawFly('c'+c.nid,c.c,c.x,c.y,L)) L.push([c.y,()=>{ shadow(c.x,c.y+2,5); person(c.c,c.x,c.y,c.d,c.w,c.mv,'n'); if(c.vip&&!c.say) label('！',c.x,c.y-40,'#34325a',9,'#ffc83c'); if(c.buy) itSpr(c.buy.k,c.x,c.y-26); if(c.inLine&&queue()[0]==c&&!c.say) label('結帳！',c.x,c.y-50+Math.sin(clock*5),'#34325a',7,'#ffc83c'); }]);
   if(net.on) drawPeers(L);
   L.push([S.y,drawPlayer]);
   L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
@@ -522,15 +530,16 @@ function render(){
   if(f>.7){ const k=(f-.7)/.3; cx.fillStyle=k<.5?`rgba(255,140,60,${k*.36})`:`rgba(${Math.round(255-230*(k-.5)*2)},${Math.round(140-100*(k-.5)*2)},${Math.round(60+40*(k-.5)*2)},${.18+(k-.5)*.5})`; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18); }
   drawAmbient(W,H); drawDecoLight(m,f); if(S.map=='den') label(S.den+'的房間',mw/2,-14,'#fff',9);
   const tag=(n,x,y)=>label(n,x,y,'#fff',7,'#34325acc'); if(S.map=='store'&&!panel&&maps.store.pb){ const m=maps.store; tag('價目表',m.pb.x-2,m.pb.y); tag('整理台',m.till.x+4,m.till.y-52); }
-  if(S.map=='farm'){
-    const i=target(); if(i>=0&&playing()&&!P.act&&!P.sit&&!P.trac){ const k=plotAction(i).k, a=k=='till'||k=='water'||k=='harvest'?areaOf(k,i):[i]; cx.strokeStyle='#fff'; cx.lineWidth=1; for(const j of a.length?a:[i]) cx.strokeRect((FIELD.x+j%8)*T+.5,(FIELD.y+(j>>3))*T+.5,15,15); }
-    if(!panel&&!build){ tag('我的家',DOORS.home.x,8*T-68); tag(S.coop?'雞舍':'空地',21*T+8,S.coop?8*T-68:4.6*T); tag('小鎮 ▶',28*T,6.6*T); tag('◀ 鄰居小路',2.9*T,10.7*T); }
+  if(tillable()){
+    const i=target(); if(i>=0&&playing()&&!P.act&&!P.sit&&!P.trac){ const k=plotAction(i).k, a=k=='till'||k=='water'||k=='harvest'?areaOf(k,i):[i]; cx.strokeStyle='#fff'; cx.lineWidth=1; for(const j of a.length?a:[i]) cx.strokeRect(plotXY(j)[0]-7.5,plotXY(j)[1]-7.5,15,15); }
+    if(S.map=='farm'&&!panel&&!build){ tag('我的家',DOORS.home.x,8*T-68); tag(S.coop?'雞舍':'空地',21*T+8,S.coop?8*T-68:4.6*T); tag('小鎮 ▶',28*T,6.6*T); tag('◀ 鄰居小路',2.9*T,10.7*T); }
   } else if(S.map=='derby'){ if(!panel) derbyTags(tag);
   } else if(S.map=='beach'){ if(!panel){ tag('賽馬場 ▶',35*T,6.6*T); tag('碼頭',8.5*T,13.4*T); }
+  } else if(S.map=='land'){ landTags(tag);
   } else if(S.map=='lane'){ if(!panel&&!build) laneTags(tag);
   } else if(S.map=='town'){
     if(f>.72){ cx.globalCompositeOperation='lighter'; for(const [x,y] of LAMPS){ const g=cx.createRadialGradient(x+6,y-48,2,x+6,y-40,52); g.addColorStop(0,'rgba(255,170,90,.26)'); g.addColorStop(1,'rgba(255,150,80,0)'); cx.fillStyle=g; cx.fillRect(x-50,y-96,112,112); } cx.globalCompositeOperation='source-over'; }
-    if(!panel){ tag('家具店',DOORS.wares.x,14*T-68); tag('腳踏車行',BSHOP.x+36,BSHOP.y-57); tag('種子店',DOORS.shop.x,8*T-68); tag('工坊',DOORS.work.x,8*T-68); tag('合力樹',VT.x,VT.y+12); tag('公布欄',BOARD.x+16,BOARD.y-36); for(const p of PROJECTS) S.proj[p.id]?tag(p.name,DOORS[p.id].x,8*T-68):tag('待重建',LOTS[p.id].x+LOTS[p.id].w/2,4.2*T); tag('◀ 農場',2.2*T,6.6*T); tag('森林 ▶',34*T,6.6*T); }
+    if(!panel){ tag('開拓區 ▼',24*T,21.4*T); tag('家具店',DOORS.wares.x,14*T-68); tag('腳踏車行',BSHOP.x+36,BSHOP.y-57); tag('種子店',DOORS.shop.x,8*T-68); tag('工坊',DOORS.work.x,8*T-68); tag('合力樹',VT.x,VT.y+12); tag('公布欄',BOARD.x+16,BOARD.y-36); for(const p of PROJECTS) S.proj[p.id]?tag(p.name,DOORS[p.id].x,8*T-68):tag('待重建',LOTS[p.id].x+LOTS[p.id].w/2,4.2*T); tag('◀ 農場',2.2*T,6.6*T); tag('森林 ▶',34*T,6.6*T); }
   } else if(S.map=='forest') { label('◀ 小鎮',4.6*T,12.6*T,'#fff',7,'#34325acc'); label('雲頂山 ▲',TRAIL.x,TRAIL.y-46,'#fff',7,'#34325acc'); }
   for(const c of customers) if(c.say&&c.map==S.map) label(c.say,c.x,c.y-36,'#34325a',7,'#fff');
   drawGuide(); drawBuild(W,H);

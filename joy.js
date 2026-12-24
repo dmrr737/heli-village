@@ -84,7 +84,7 @@ function drawVillageTree(L){ const lv=treeLv(), a=treeArt(lv,season()), b=treeB>
     if((S.glow||0)>0){ const y=VT.y-a.height-10+Math.sin(clock*3)*2; cx.drawImage(GLOW,VT.x-6,y-6); } }]); }
 let treeB=0;
 function drawAmbient(W,H){ // 樹長大後出現的蝴蝶和螢火蟲
-  const lv=treeLv(), f=S.t/DAY_SECONDS; if(S.map!='town'&&S.map!='farm'&&S.map!='lane'&&S.map!='derby'&&S.map!='beach') return;
+  const lv=treeLv(), f=S.t/DAY_SECONDS; if(S.map!='town'&&S.map!='farm'&&S.map!='lane'&&S.map!='derby'&&S.map!='beach'&&S.map!='land') return;
   if(lv>=2&&f<.72&&!S.rain&&season()!=3) for(let i=0;i<6;i++){ const x=(i*131+Math.sin(clock*.5+i*2)*46+clock*(i%2?5:-5))%(maps[S.map].w*T), X=(x+maps[S.map].w*T)%(maps[S.map].w*T), y=(6+i*2.4)*T+Math.sin(clock*1.7+i)*14, w=Math.abs(Math.sin(clock*11+i))*2.6+.6; cx.fillStyle=['#ffd45a','#ff9ac4','#9fd8ff'][i%3]; cx.fillRect(X-w,y-1.5,w,3); cx.fillRect(X+.8,y-1.5,w,3); cx.fillStyle='#34325a'; cx.fillRect(X,y-1.5,.8,3.4); }
   if(lv>=3&&f>.7){ cx.globalCompositeOperation='lighter'; for(let i=0;i<16;i++){ const x=(i*97.3%(maps[S.map].w*T-60))+30+Math.sin(clock*.6+i*1.7)*24, y=(5*T+i*61.7%(maps[S.map].h*T-9*T))+Math.cos(clock*.5+i)*18, a=Math.max(0,Math.sin(clock*1.6+i*1.3)); cx.fillStyle=`rgba(210,255,120,${a*.22})`; cx.beginPath(); cx.arc(x,y,5,0,7); cx.fill(); cx.fillStyle=`rgba(240,255,170,${a})`; cx.fillRect(x-1,y-1,2,2); } cx.globalCompositeOperation='source-over'; } }
 function flowerTown(c,m){ if(treeLv()<1||curSeason==3) return; const r=rng(77); for(let i=0;i<52+treeLv()*14;i++){ const x=2+Math.floor(r()*(m.w-4)), y=4+Math.floor(r()*(m.h-6)), n=Math.floor(r()*5); if(!m.dirt[m.i(x,y)]&&!m.solid[m.i(x,y)]) spr(c,'flower'+n,x*T,y*T); } }

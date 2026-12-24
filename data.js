@@ -47,6 +47,8 @@ const ITEMS = {
   crystal: {name:'水晶',     base:40, kind:'mat'},
   sugar:   {name:'糖',       base:4,  kind:'buy'},
   chip:    {name:'電子零件', base:30, kind:'mat'}, water:{name:'純水', base:36, kind:'water'},
+  wheat:{name:'小麥', base:6, kind:'mat'}, sand:{name:'沙子', base:4, kind:'mat'}, flour:{name:'麵粉', base:16, kind:'mat'}, glass:{name:'玻璃', base:28, kind:'mat'}, fiber:{name:'纖維', base:24, kind:'mat'}, cloth:{name:'布料', base:90, kind:'mat'}, gear:{name:'機械零件', base:95, kind:'mat'}, shirt:{name:'手工衣服', base:240, kind:'mat'},
+  bread:{name:'手工麵包', base:70, kind:'food', heal:45, fx:['speed']}, bjuice:{name:'瓶裝果汁', base:75, kind:'food', heal:40, fx:['magic']},
 };
 // seed = 一包種子的行情；sec = 每個生長階段的秒數（共三階段，每階段都要澆水）
 // season：0 春 1 夏 2 秋 3 冬；tier：0 一開始就有、1 收成 6 個後、2 大攤位以後；rare：種子只能從冒險取得
@@ -57,9 +59,9 @@ const CROPS = {
   radish:{seed:4, sec:28, season:3, tier:0}, cauli:{seed:6, sec:42, season:3, tier:1}, cabbage:{seed:8, sec:54, season:3, tier:2}, blueberry:{seed:15, sec:60, season:3, rare:1},
 };
 const CROP_KEYS = Object.keys(CROPS);
-// 二合一升級：一袋（2 個）、一籃（4 個）、禮盒（8 個）。PACK 是價格倍數，都比單賣高
-const PACK = [0,1,2.4,5.8,14], PACK_NAME = ['','','一袋','一籃',''];
-for(const k of CROP_KEYS) for(const l of [2,3,4]) ITEMS[k+l]={name:l==4?ITEMS[k].name+'禮盒':PACK_NAME[l]+ITEMS[k].name, base:Math.round(ITEMS[k].base*PACK[l]), kind:'pack', lv:l, root:k};
+// 二合一升級：袋裝（2 個）、籃（4 個）、禮盒（8 個）。PACK 是價格倍數，都比單賣高
+const PACK = [0,1,2.4,5.8,14];
+for(const k of CROP_KEYS) for(const l of [2,3,4]) ITEMS[k+l]={name:l==2?'袋裝'+ITEMS[k].name:ITEMS[k].name+(l==3?'籃':'禮盒'), base:Math.round(ITEMS[k].base*PACK[l]), kind:'pack', lv:l, root:k};
 const RECIPES = [
   {out:'soup', need:{carrot:2, mushroom:1}, note:'暖呼呼，回復 40 點體力', lv:0},
   {out:'grill',need:{fishS:1, wood:1},      note:'香噴噴，回復 30 點體力', lv:0},
@@ -122,7 +124,7 @@ const UPGRADES = [
   {id:'bag',   at:0, name:['大背包','登山背包','探險家背包'],   note:['可以裝 20 件','可以裝 30 件','可以裝 45 件'],         coin:[250,1500,6000], need:[{wing:4},{wing:8},{silver:8,crystal:4}], icon:['i_bag','i_bag','i_bag']},
   {id:'field', at:1, name:['擴建農田','大農田','豐收大農場'], note:['24 格變 40 格','40 格變 56 格','56 格變 80 格'], coin:[900,3500,9000], need:[{wood:10},{wood:25,orei:15},{wood:50,orei:30,silver:6}], icon:['i_hoe','i_hoe','i_hoe']},
   {id:'tractor', at:2, name:['耕耘機'], note:['裝 80 包種子，開過去就播種，也能大量收割'], coin:[10000], need:[{orei:40,silver:10,chip:4}], icon:['i_trac']},
-  {id:'water', at:2, name:['灑水系統'],            note:['作物自動澆水'],                        coin:[6000],    need:[{orei:8,dust:6}], icon:['i_can']},
+  {id:'water', at:2, name:['灑水系統'],            note:['作物自動澆水'],                        coin:[6000],    need:[{orei:8,dust:6}], icon:['i_spr']},
 ];
 // 村莊重建：需要農場的金幣，也需要冒險的素材
 const PROJECTS = [
@@ -169,7 +171,7 @@ const QUESTS = [
   {t:'作物口渴就澆水，長大後拔起來', k:'harvest', n:3, at:'field'},
   {t:'把胡蘿蔔擺上攤位', k:'shelf', n:1, at:'stall'},
   {t:'等客人來買東西', k:'sold', n:3, at:'stall'},
-  {t:'按 M 打開整理台，把兩根胡蘿蔔疊成一袋', k:'merge', n:1, at:'stall'},
+  {t:'按 M 打開整理台，把兩根胡蘿蔔疊成袋裝', k:'merge', n:1, at:'stall'},
   {t:'回家上床睡覺，結束這一天', k:'sleep', n:1, at:'home'},
   {t:'看看家門口的信箱', k:'mail', n:1, at:'mail'},
   {t:'把微光送給小鎮的合力樹', k:'pour', n:1, at:'vtree'},
@@ -207,6 +209,16 @@ const QUESTS = [
   {t:'在海邊釣到電子零件', k:'chip', n:1, at:'beach'},
   {t:'在海邊蓋一台海水過濾裝置', k:'filt', n:1, at:'beach'},
   {t:'加純水煮一道特級料理', k:'premium', n:1, at:'home'},
+  {t:'從小鎮廣場往南走，看看開拓區', k:'land', n:1, at:'land'},
+  {t:'在開拓區對著廢墟或礦石按空白鍵，揮劍拆除', k:'rub', n:3, at:'land'},
+  {t:'在開拓區按「布置」，挖一條河', k:'dig', n:6, at:'land'},
+  {t:'在開拓區蓋第一座設施（從小麥田開始）', k:'fac', n:1, at:'land'},
+  {t:'用磨坊磨出麵粉', k:'flour', n:3, at:'land'},
+  {t:'用輸送帶連起兩座設施，讓它自動送貨', k:'link', n:1, at:'land'},
+  {t:'蓋一間研究所，完成第一項研究', k:'tech', n:1, at:'land'},
+  {t:'蓋出一座溫室', k:'ghouse', n:1, at:'land'},
+  {t:'在溫室裡收成', k:'ghcrop', n:1, at:'land'},
+  {t:'讓產業鏈做出手工衣服', k:'shirt', n:3, at:'land'},
 ];
 // 信箱：第幾天收到什麼信
 const LETTERS = [

@@ -5,7 +5,6 @@
 <title>合力村物語</title>
 <meta name="claude:search" content="A top-down pixel-art life-sim game with a farm, a town and a forest in Traditional Chinese, similar to Stardew Valley. The player farms, raises chickens, fishes, cooks, sets prices at a market stall, grows a roadside stall into a walk-in store, enters village buildings, fights monsters and gathers materials in a forest, explores a multi-floor mine with bosses, lives through four seasons, then rebuilds a village. Each game day lasts about four and a half minutes and ends with a sales summary. Works with keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
 :root{color-scheme:light;--ink:#34325a;--paper:#fff3dc;--wood:#c98d4f;--woodd:#7c4727;--red:#d9372f;--sky:#2f7fd0;--gold:#ffc83c}
 *{box-sizing:border-box;min-width:0}
@@ -69,7 +68,7 @@ table{width:100%;border-collapse:collapse;margin:8px 0;font-variant-numeric:tabu
 .done{position:relative;text-align:center;overflow:hidden;padding:18px 0 4px;display:grid;justify-items:center;gap:4px} .done .ic{animation:cheer3 .4s} .done small{font-size:17px;font-weight:700;color:var(--red)} .done>b{font-size:32px;font-weight:900;line-height:1.2} .done p{margin:2px 0} .fxl{font-weight:700;color:#2c6b34} .fxl.hot{color:var(--red)} @keyframes cheer3{0%{transform:scale(.2) rotate(-30deg)}65%{transform:scale(1.2) rotate(6deg)}}
 /* 布置 */
 #buildb{min-height:44px;background:#d8f0c4;gap:6px} #tray{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;max-width:96vw;background:var(--paper);border:4px solid var(--ink);border-radius:12px;padding:8px;z-index:3} #tray .its{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;padding-bottom:2px} #tray .its button{position:relative;flex:none;width:60px;height:60px;background:#fff8ea;border:3px solid var(--ink);border-radius:8px;display:grid;place-items:center;padding:0} #tray .its .on{background:var(--gold)} #tray .its b{position:absolute;right:4px;bottom:-1px;font-size:15px;text-shadow:0 0 3px #fff,0 0 3px #fff} .hand{font-weight:700;font-size:15px} #tray .cmd{display:flex;gap:6px;flex:none} #tray .cmd button{border:3px solid var(--ink);border-radius:8px;background:#fff;font-weight:700;padding:0 14px;min-height:60px} #tray .cmd [data-bdone]{background:var(--red);color:#fff}
-.fp{image-rendering:pixelated;display:block} .fpw{width:52px;display:grid;place-items:center;flex:none} .building #hot,.building #pad,.building #goals{display:none!important} .building #prompt{bottom:106px}
+#tray:has(.tabs){flex-wrap:wrap;justify-content:space-between;row-gap:6px} #tray .tabs{display:flex;gap:6px;width:100%} #tray .tabs button{min-height:32px;padding:2px 18px;font-size:15px;white-space:nowrap} #tray:has(.tabs) .its{max-width:min(620px,calc(96vw - 190px))} @media(max-width:700px){#tray:has(.tabs){flex-wrap:nowrap} #tray:has(.tabs) .its{max-width:none}} #tray .tabs .on{background:#ffc83c} .rcp{display:flex!important;align-items:center;flex-wrap:wrap;gap:3px} .rcp b{font-weight:700} small.ok{color:#2f7a3c} .chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px} .chain h3{margin:4px 0;font-size:15px;text-align:center} .cn{border:2px solid #d9c8a4;border-radius:10px;background:#f4e8cf;padding:6px 4px;margin-bottom:8px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.62} .cn.on{opacity:1;background:#fff;border-color:#ffc83c;box-shadow:0 0 0 2px #ffc83c} .cn span{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px} .cn .ar{font-style:normal;font-size:11px;line-height:1;color:#9a7a4a} @media(max-width:700px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}} .fp{image-rendering:pixelated;display:block} .fpw{width:52px;display:grid;place-items:center;flex:none} .building #hot,.building #pad,.building #goals{display:none!important} .building #prompt{bottom:106px}
 /* 賽馬 */
 #rideb,#bikeb{min-height:44px;background:#ffe3c2;gap:6px} #bikeb{background:#d3ecff} .bkw{width:72px;flex:none;display:grid;place-items:center} .hic{width:68px;flex:none;display:grid;place-items:center} .odd{font-size:18px;white-space:nowrap;color:var(--red)} .tk{align-items:center;display:flex;gap:6px} .tk>b{min-width:44px;text-align:center;white-space:nowrap} .tk button{min-width:44px}
 .rc canvas{aspect-ratio:664/372;width:100%} .rbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .rbtn button{flex:1;min-height:48px;font-weight:900;font-size:16px;border:3px solid var(--ink);border-radius:10px;background:var(--gold);touch-action:none;user-select:none;-webkit-user-select:none} .rbtn .q{background:#fff8ea;flex:0 1 96px}
@@ -114,15 +113,17 @@ body:has(#modal.on #lane) #cheer{top:56%} #lmsg{position:absolute;inset:84px 20p
 .vt{display:flex;gap:20px;align-items:center} .vt>div{flex:1} .vt b{font-size:18px} .vg{margin:4px 0;padding-left:20px} .vg .ok{color:#2c6b34;font-weight:700}
 .fresh .slot,.fresh .an{animation:rise .3s backwards} .fresh .slot:nth-child(1){animation-delay:.1s}.fresh .slot:nth-child(2){animation-delay:.2s}.fresh .slot:nth-child(3){animation-delay:.3s}.fresh .slot:nth-child(4){animation-delay:.4s}.fresh .slot:nth-child(n+5){animation-delay:.5s} @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.9)}}
 .earn b.done{animation:cheer2 .3s} @keyframes cheer2{50%{transform:scale(1.14)}} .rec{background:var(--red);color:#fff;font-weight:900;border-radius:8px;padding:6px 14px;margin-left:auto} .tmr{background:#d9ecff;border-radius:10px;padding:10px 16px;margin:8px 0} .bnote{background:#f3dfb8;border-radius:8px;padding:8px 14px;min-height:42px}
-@media(max-width:700px){.pot{grid-template-columns:repeat(5,minmax(0,1fr))} .pot .big{grid-column:1/-1;min-height:50px} #tray{flex-direction:column;width:96vw} #tray .cmd button{flex:1;min-height:46px} .building #prompt{bottom:172px!important}}
+@media(max-width:700px){.pot{grid-template-columns:repeat(5,minmax(0,1fr))} .pot .big{grid-column:1/-1;min-height:50px} #tray{flex-direction:column;width:96vw} #tray .cmd button{flex:1;min-height:46px} .building #prompt{bottom:172px!important}} .building:has(#tray .tabs) #prompt{bottom:158px!important} @media(max-width:700px){.building:has(#tray .tabs) #prompt{bottom:218px!important}}
 @media(pointer:coarse){#buildb kbd{display:none}}
 @media(max-width:600px){#goals{font-size:14px} #cheer{top:27%;padding:10px 16px} #cheer b{font-size:20px} #cheer.gala b{font-size:24px} #quest{max-width:46vw} .row .g{flex-basis:70%} .sale{justify-content:flex-end} #box{padding:16px} .row{flex-wrap:wrap} .row>.btns{flex-basis:100%} .faces{grid-template-columns:repeat(3,minmax(0,1fr))} .flow{grid-template-columns:repeat(3,minmax(0,1fr))} .chip{font-size:14px;padding:3px 8px} .bar{width:64px} #toast{top:190px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="font/huninn.css">
+<link rel="stylesheet" href="ui.css?v=33">
 </head>
 <body>
 <canvas id="game" aria-label="遊戲畫面"></canvas>
-<div class="hud" id="tl"><div class="chip"><span id="day"></span><span id="clock"></span><span class="bar"><i id="daybar"></i></span></div><div class="chip" id="quest"></div><button class="chip" id="goals" hidden></button><button class="chip" id="mate" hidden></button><div class="chip" id="offline" hidden>網路斷線，重新連線中…</div></div>
+<div class="hud" id="tl"><div class="chip" id="when0"><i id="szn"></i><div id="when"><div><span id="clock"></span><span id="day"></span></div><span class="bar"><i id="daybar"></i></span></div></div><div class="chip" id="quest"></div><button class="chip" id="goals" hidden></button><button class="chip" id="mate" hidden></button><div class="chip" id="offline" hidden>網路斷線，重新連線中…</div></div>
 <div class="hud" id="tr"><div class="chip"><i class="ic coin"></i><span id="coins"></span>元<span id="glowc" hidden><i class="gl"></i><span id="glown"></span></span></div><div class="chip" id="hpc">體力<span class="bar"><i id="hpbar"></i></span><span id="hpn"></span></div><div class="chip" id="mpc">魔力<span class="bar"><i id="mpbar"></i></span><span id="mpn"></span></div><div class="chip" id="bag">背包 <span id="bagn"></span>　攻擊 <span id="atk"></span>　等級 <span id="lv"></span></div><div class="chip" id="fxc" hidden></div><button class="chip" id="menu">選單</button><button class="chip" id="buildb" hidden>布置 <kbd>B</kbd></button><button class="chip" id="mergeb" data-mg hidden>整理 <kbd>M</kbd></button><button class="chip" id="rideb" hidden></button><button class="chip" id="bikeb" hidden></button></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="hot"></div>
@@ -133,24 +134,28 @@ body:has(#modal.on #lane) #cheer{top:56%} #lmsg{position:absolute;inset:84px 20p
 <div id="modal"><div id="box">載入中…</div></div>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=32"></script>
-<script src="atlas.js?v=32"></script>
-<script src="data.js?v=32"></script>
-<script src="world.js?v=32"></script>
-<script src="mine.js?v=32"></script>
-<script src="life.js?v=32"></script>
-<script src="joy.js?v=32"></script>
-<script src="deco.js?v=32"></script>
-<script src="nb.js?v=32"></script>
-<script src="magic.js?v=32"></script>
-<script src="mt.js?v=32"></script>
-<script src="horse.js?v=32"></script>
-<script src="fish.js?v=32"></script>
-<script src="filt.js?v=32"></script>
-<script src="trac.js?v=32"></script>
-<script src="bike.js?v=32"></script>
-<script src="merge.js?v=32"></script>
-<script src="net.js?v=32"></script>
-<script src="game.js?v=32"></script>
+<script src="config.js?v=33"></script>
+<script src="atlas.js?v=33"></script>
+<script src="items.js?v=33"></script>
+<script src="data.js?v=33"></script>
+<script src="world.js?v=33"></script>
+<script src="mine.js?v=33"></script>
+<script src="life.js?v=33"></script>
+<script src="joy.js?v=33"></script>
+<script src="deco.js?v=33"></script>
+<script src="nb.js?v=33"></script>
+<script src="magic.js?v=33"></script>
+<script src="mt.js?v=33"></script>
+<script src="horse.js?v=33"></script>
+<script src="fish.js?v=33"></script>
+<script src="filt.js?v=33"></script>
+<script src="trac.js?v=33"></script>
+<script src="bike.js?v=33"></script>
+<script src="land.js?v=33"></script>
+<script src="ruin.js?v=33"></script>
+<script src="merge.js?v=33"></script>
+<script src="net.js?v=33"></script>
+<script src="game.js?v=33"></script>
+<script src="ui.js?v=33"></script>
 </body>
 </html>

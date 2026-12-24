@@ -1,6 +1,6 @@
 // ===== 家具店、家具功能、鄰居 =====
 // ---- 家具店：每天展示 5 樣，照順序輪流，每一樣約 8 天就會再出現
-const wareKeys=()=>Object.keys(FURN).filter(k=>!FURN[k].house&&!FURN[k].gift);
+const wareKeys=()=>Object.keys(FURN).filter(k=>!FURN[k].house&&!FURN[k].gift&&!FURN[k].land);
 const wareOrder=(()=>{ const l=wareKeys(), r=rng(31); for(let i=l.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; } return l; })();
 const wares=()=>[0,1,2,3,4].map(i=>wareOrder[((S.day-1)*5+i)%wareOrder.length]);
 const warePrice=k=>{ const F=FURN[k]; return disc(Math.max(5,Math.round((F.coin+Object.entries(F.need||{}).reduce((a,[m,n])=>a+ITEMS[m].base*n*1.6,0))*1.25/5)*5)); };
@@ -9,11 +9,11 @@ const warePanel=()=>wrap('家具店', hello('wares','今天擺出來的都可以
 function buyWare(k){ const F=FURN[k], p=warePrice(k); if(!F||F.house||S.coins<p) return; S.coins-=p; S.today.invest+=p; S.furn[k]=(S.furn[k]||0)+(F.n||1); bump('ware'); sfx('coin'); toast(`${F.name}送到倉庫了，按「布置」就能擺`); }
 // ---- 家具功能
 function useDeco(c){ const d=decoList(maps[S.map]).find(d=>d.c==c); if(!d) return; const u=FURN[d.k].use;
-  if(u=='bed') return interact('bed'); if(u=='book'||u=='goals'||u=='who') return openPanel(u);
+  if(u=='mach') return machUse(c); if(u=='gh') return enterGh(); if(u=='lab') return openPanel('lab'); if(u=='bed') return interact('bed'); if(u=='book'||u=='goals'||u=='who') return openPanel(u);
   if(u=='grill'){ if(!(S.inv.fishS>0&&S.inv.wood>0)) return toast('烤魚需要 1 條小溪魚和 1 個木材'); const c0=(S.cost.fishS||0)+(S.cost.wood||0); S.inv.fishS--; S.inv.wood--; P.act={k:'lift',i:-1,t:0,d:.85,hit:9,list:[]}; P.hold='grill'; addItem('grill',1,c0); bump('cook'); sfx('lift'); float(S.map,S.x,S.y-48,'烤魚 +1','#fff3a8'); save(); hud(); } }
 const RANGE=3, inRange=(d,i)=>{ const x=FIELD.x+i%8, y=FIELD.y+(i>>3); return Math.abs(d.x-x)<=RANGE&&Math.abs(d.y-y)<=RANGE; };
 const farmHas=(k,i)=>Object.entries(S.deco.farm||{}).some(([c,v])=>{ if(v!=k) return false; const q=c.slice(1).split('_'); return inRange({x:+q[0],y:+q[1]},i); });
-function morningHelp(){ let n=0; S.plots.forEach((p,i)=>{ if(p.c&&p.g<3&&!p.w&&farmHas('barrel',i)) p.w=1; }); for(const id of residents()){ const p=S.plots.find(p=>p.c&&p.g<3&&!p.w); if(p){ p.w=1; n++; } } return n; }
+function morningHelp(){ let n=0; S.plots.forEach((p,i)=>{ if(i<80&&p.c&&p.g<3&&!p.w&&farmHas('barrel',i)) p.w=1; }); for(const id of residents()){ const p=S.plots.find((p,i)=>i<80&&p.c&&p.g<3&&!p.w); if(p){ p.w=1; n++; } } return n; }
 
 // ---- 鄰居：依順序來訪，沒邀請也不會離開；住下來後不會生氣或搬走
 const NB={
