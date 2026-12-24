@@ -46,6 +46,7 @@ const ITEMS = {
   silver:  {name:'銀礦',     base:24, kind:'mat'},
   crystal: {name:'水晶',     base:40, kind:'mat'},
   sugar:   {name:'糖',       base:4,  kind:'buy'},
+  chip:    {name:'電子零件', base:30, kind:'mat'}, water:{name:'純水', base:36, kind:'water'},
 };
 // seed = 一包種子的行情；sec = 每個生長階段的秒數（共三階段，每階段都要澆水）
 // season：0 春 1 夏 2 秋 3 冬；tier：0 一開始就有、1 收成 6 個後、2 大攤位以後；rare：種子只能從冒險取得
@@ -88,6 +89,8 @@ RECIPES.push(
 // 料理行情 = 材料行情的 1.7 倍多一點，讓煮飯划算，但不會太誇張
 for(const r of RECIPES) ITEMS[r.out].base=Math.round(Object.entries(r.need).reduce((a,[k,n])=>a+ITEMS[k].base*n,0)*1.7+8);
 ITEMS.feast.base=168; // 要跨四個季節才湊得齊
+// 特級料理：任何食譜多加 1 瓶純水。賣價更高、恢復更多、效果久 1.5 倍（q:1）
+for(const r of RECIPES){ const I=ITEMS[r.out]; ITEMS[r.out+'Q']={...I,name:'特級'+I.name,base:Math.round(I.base*1.35+50),heal:Math.round(I.heal*1.5),...(I.buff?{buff:Math.round(I.buff*1.5)}:{}),q:1,root:r.out}; }
 const FOODS = Object.keys(ITEMS).filter(k=>ITEMS[k].kind=='food').sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal);  // 回復力由小到大
 // 雞舍
 const COOP = {coin:1800, need:{wood:10}, get hen(){ return [900,1500,2400][Math.max(0,S.hens.length-1)]||2400; }, max:4, names:['小白','咕咕','花花','蛋蛋']};
@@ -200,6 +203,9 @@ const QUESTS = [
   {t:'成為鎮上大店', k:'shoplv', n:3, at:'stall'},
   {t:'登上雲頂山的山頂，插上旗子', k:'summit', n:1, at:'mount'},
   {t:'挑戰礦坑第 10 層的地鼠大王', k:'king', n:1, at:'mine'},
+  {t:'在海邊釣到電子零件', k:'chip', n:1, at:'beach'},
+  {t:'在海邊蓋一台海水過濾裝置', k:'filt', n:1, at:'beach'},
+  {t:'加純水煮一道特級料理', k:'premium', n:1, at:'home'},
 ];
 // 信箱：第幾天收到什麼信
 const LETTERS = [

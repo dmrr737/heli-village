@@ -91,7 +91,7 @@ function drawMine(m,W,H){ // 礦坑的黑暗和頭目血條
 }
 
 // ---- 收藏圖鑑
-function see(k){ if(S.seen[k]||ITEMS[k]?.lv>1) return; S.seen[k]=1; if(started&&!hush&&(NOTES[k]||k.startsWith('m_'))) found(k); const n=Object.keys(S.seen).length; if(started&&n%8==0){ const c=n*8; S.coins+=c; toast(`收藏圖鑑達到 ${n} 種！獎勵 ${c} 元`); sfx('win'); } }
+function see(k){ if(S.seen[k]||ITEMS[k]?.lv>1||ITEMS[k]?.q) return; S.seen[k]=1; if(started&&!hush&&(NOTES[k]||k.startsWith('m_'))) found(k); const n=Object.keys(S.seen).length; if(started&&n%8==0){ const c=n*8; S.coins+=c; toast(`收藏圖鑑達到 ${n} 種！獎勵 ${c} 元`); sfx('win'); } }
 
 // ---- 轉場：貓咪剪影
 function catPath(x,y,R){ const p=(a,b)=>[x+a*R,y+b*R]; cx.moveTo(...p(-1,0)); cx.lineTo(...p(-.9,-1.18)); cx.lineTo(...p(-.36,-.8)); cx.quadraticCurveTo(...p(0,-.88),...p(.36,-.8)); cx.lineTo(...p(.9,-1.18)); cx.lineTo(...p(1,0)); cx.bezierCurveTo(...p(1.02,.62),...p(.5,.86),...p(0,.86)); cx.bezierCurveTo(...p(-.5,.86),...p(-1.02,.62),...p(-1,0)); cx.closePath(); }

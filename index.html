@@ -80,6 +80,7 @@ table{width:100%;border-collapse:collapse;margin:8px 0;font-variant-numeric:tabu
 .mb{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;background:linear-gradient(#e0ac6e,#c98d4f);border:4px solid #7c4727;border-radius:18px;padding:10px;touch-action:none;box-shadow:inset 0 3px 0 #f4cf98,inset 0 -4px 0 #a8693a} .mc{height:76px;min-width:0;display:grid;place-items:center;background:#f6e3bf;border:0;border-radius:14px;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:inset 0 3px 5px rgba(120,70,30,.28);cursor:grab} .mc.l1,.mc.l2,.mc.l3{box-shadow:inset 0 -3px 0 rgba(120,70,30,.14),0 2px 0 rgba(90,50,20,.3)} .mc.l1{background:#fff6e2} .mc.l2{background:#e3f4cd} .mc.l3{background:#d3eafe}
 .mc.dst{box-shadow:0 0 0 4px #6fb8f0;background:#eaf6ff} .mc.same.dst{box-shadow:0 0 0 5px #ff8a4a;background:#fff} .mc.sel{background:#fff;box-shadow:0 0 0 4px #ff8a4a,0 0 16px 4px rgba(255,190,90,.9)} .mc.sel .gd{animation:msel .7s infinite} .mc.same{box-shadow:0 0 0 4px #ffd23c;animation:msame .8s infinite} .mc.cur{outline:3px solid var(--ink);outline-offset:1px} .mc.in .gd{animation:min .34s cubic-bezier(.3,1.5,.5,1)} .mc.hid .gd{opacity:0} .mc.boom .gd{animation:mboom .55s cubic-bezier(.2,.9,.3,1)}
 @keyframes msel{50%{transform:translateY(-5px) scale(1.08)}} @keyframes msame{50%{box-shadow:0 0 0 6px #ffe98a,0 0 18px 4px rgba(255,220,100,.9)}} @keyframes mboom{0%{transform:scale(.2)}28%{transform:scale(1.55,1.25)}46%{transform:scale(.86,1.18)}64%{transform:scale(1.14,.92)}82%{transform:scale(.96,1.04)}} @keyframes min{0%{transform:translateY(-34px) scale(.5);opacity:0}}
+.qbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0} .qbtn.on{background:#bfeaff}
 #lane{position:sticky;top:-20px;z-index:2;height:264px;margin:0 -6px 8px;overflow:hidden;border-radius:14px;border:4px solid #7c4727;background:linear-gradient(#ffe9c4,#f8d3a0 74%,#e9b878 74%)} #lane .wire{position:absolute;left:0;top:8px;width:100%;height:14px} .wire path{fill:none;stroke:#6b6478;stroke-width:3}
 .cu{position:absolute;left:0;top:0;width:142px;height:256px;padding:0;border:0;background:none;cursor:pointer;text-align:center;will-change:transform;touch-action:none} .cu canvas{position:absolute;inset:auto auto 38px 50%;width:48px;height:96px;margin-left:-24px;image-rendering:pixelated;pointer-events:none} .desk{position:absolute;left:0;right:0;bottom:0;height:42px;background:linear-gradient(#d79a5c 0 9px,#a8693a 9px);border-top:3px solid #7c4727;pointer-events:none}
 .tick{position:absolute;left:50%;top:18px;width:122px;margin-left:-61px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 6px;background:#fffdf4;border:2px solid #b89a6a;border-radius:4px;padding:13px 4px 4px;box-shadow:0 3px 0 rgba(90,50,20,.25);transform-origin:50% -8px;animation:sway 3.2s ease-in-out var(--sw,0s) infinite;color:var(--ink);pointer-events:none} .tick:before{content:"";position:absolute;left:50%;top:-15px;width:12px;height:24px;margin-left:-6px;border-radius:4px 4px 3px 3px;background:linear-gradient(90deg,#e9b26a 0 44%,#8a5228 44% 56%,#e9b26a 56%);border:2px solid #7c4727} .tick b{flex:1 0 100%;font-size:14px;line-height:1.2} .tick span{display:grid;justify-items:center} .tick i{font-style:normal;font-weight:900;font-size:15px;line-height:1.1} .tick i.gd,.tick i.gdx{line-height:0} .tick .ok{background:#dff3cc;border-radius:8px} .tick .ok i{color:#2f7a2a} .tick em{flex:1 0 100%;font-style:normal;font-weight:900;font-size:15px;color:#8a4a12;background:none;padding:0;margin:0}
@@ -130,21 +131,22 @@ body:has(#modal.on #lane) #cheer{top:56%} #lmsg{position:absolute;inset:84px 20p
 <div id="modal"><div id="box">載入中…</div></div>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=25"></script>
-<script src="atlas.js?v=25"></script>
-<script src="data.js?v=25"></script>
-<script src="world.js?v=25"></script>
-<script src="mine.js?v=25"></script>
-<script src="life.js?v=25"></script>
-<script src="joy.js?v=25"></script>
-<script src="deco.js?v=25"></script>
-<script src="nb.js?v=25"></script>
-<script src="magic.js?v=25"></script>
-<script src="mt.js?v=25"></script>
-<script src="horse.js?v=25"></script>
-<script src="fish.js?v=25"></script>
-<script src="merge.js?v=25"></script>
-<script src="net.js?v=25"></script>
-<script src="game.js?v=25"></script>
+<script src="config.js?v=26"></script>
+<script src="atlas.js?v=26"></script>
+<script src="data.js?v=26"></script>
+<script src="world.js?v=26"></script>
+<script src="mine.js?v=26"></script>
+<script src="life.js?v=26"></script>
+<script src="joy.js?v=26"></script>
+<script src="deco.js?v=26"></script>
+<script src="nb.js?v=26"></script>
+<script src="magic.js?v=26"></script>
+<script src="mt.js?v=26"></script>
+<script src="horse.js?v=26"></script>
+<script src="fish.js?v=26"></script>
+<script src="filt.js?v=26"></script>
+<script src="merge.js?v=26"></script>
+<script src="net.js?v=26"></script>
+<script src="game.js?v=26"></script>
 </body>
 </html>

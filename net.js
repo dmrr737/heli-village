@@ -5,7 +5,7 @@ const LOCAL_KEYS=new Set(['map','x','y','hp','sel','cur','bag','ring','starDay',
 const LIST_KEYS=new Set(['plots','hens','eggs','shelf','trees','orders','rings','decor','goals']);
 const INC=/^(coins$|glow$|poured$|inv\/|seeds\/|furn\/|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
 const net={on:false,leader:false,owner:false,peers:{},base:{},id:Math.random().toString(36).slice(2,10),sleep:false,status:'',code:''};
-const APP_VER=15; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
+const APP_VER=16; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
 const others=()=>Object.entries(net.peers).filter(([id])=>id!=net.id).map(([id,p])=>({id,...p}));
 const cleanName=n=>n.replace(/[.#$\[\]\/]/g,'').trim();
 
@@ -40,7 +40,7 @@ function onState(val){ if(!val){ return; } const inc={}, walk=(v,p)=>{ if(v===nu
     if(!(p in cur)) delete merged[p]; else if(INC.test(p)&&typeof cur[p]=='number') merged[p]=(inc[p]||0)+cur[p]-(net.base[p]||0); else merged[p]=cur[p]; }
   for(const p in merged) if(merged[p]!==cur[p]) touched.add(p.split('/')[0]); for(const p in cur) if(!(p in merged)) touched.add(p.split('/')[0]);
   net.base=inc; if(touched.size) applyKeys(touched,merged); }
-function applyKeys(keys,flat){ const old={day:S.day,shop:S.shop,decor:S.decor.length,night:S.night,quest:S.quest,plots:S.plots,proj:{...S.proj},coop:S.coop,tree:treeLv(),goals:S.goals,ach:{...S.ach},nb:{...S.nb},mt:S.mt||0,giant:S.giant,camp:S.camp||0};
+function applyKeys(keys,flat){ const old={day:S.day,shop:S.shop,decor:S.decor.length,night:S.night,quest:S.quest,plots:S.plots,proj:{...S.proj},coop:S.coop,tree:treeLv(),goals:S.goals,ach:{...S.ach},nb:{...S.nb},mt:S.mt||0,giant:S.giant,camp:S.camp||0,filt:filtN()};
   for(const K of keys){ if(LOCAL_KEYS.has(K)) continue; if(K=='t'){ if(!net.leader&&Math.abs(S.t-flat.t)>1.5) S.t=flat.t; continue; }
     const v=buildKey(K,flat); if(K=='plots') v.forEach((p,i)=>{ const o=old.plots[i]; if(o&&o.c==p.c&&o.g==p.g) p.p=Math.max(p.p,o.p); else if(o&&o.c&&o.c==p.c&&p.g>o.g) FX[i]=.35; if(o&&(o.till!=p.till||o.w!=p.w||o.c!=p.c)) FX[i]=.35; }); S[K]=v; }
   if(S.shop!=old.shop||S.decor.length!=old.decor){ refreshVillage(); buildRoom('store'); if(S.shop!=old.shop){ customers.length=0; toast(`${SHOP[S.shop].name}開張了！`); sfx('win'); } }
@@ -48,6 +48,7 @@ function applyKeys(keys,flat){ const old={day:S.day,shop:S.shop,decor:S.decor.le
   if(keys.has('deco')||keys.has('dens')){ if(S.map=='den'&&keys.has('dens')) buildRoom('den'); refreshDeco(); }
   if(['mt','giant','mchest','flags','camp'].some(k=>keys.has(k))){ if((S.mt||0)>old.mt&&started) gateOpened(S.mt-1); else refreshMount(); if(S.giant&&!old.giant&&started){ const i=mountE.findIndex(e=>e.k=='boss3'); if(i>=0) mountE.splice(i,1); cheer({big:1,tag:'雪山巨人認輸了！',icon:mobPic('boss3',60),title:'山頂可以上去了',sub:'快去插上自己的旗子'}); } }
   if(keys.has('nb')&&started) for(const id in S.nb) if(S.nb[id]!=old.nb[id]) cheer({tag:S.nb[id]==2?'搬進來了！':'新鄰居！',icon:face(NB[id].c,2,'n'),title:NB[id].name,sub:S.nb[id]==2?'到鄰居小路拜訪他吧':'到鄰居小路幫他蓋房子'});
+  if(filtN()>old.filt&&started) cheer({tag:'夥伴蓋好了！',icon:ic('filt',1.4),title:'海水過濾裝置',sub:'到海邊看看吧'});
   if(S.coop&&!old.coop) toast('農場的雞舍蓋好了！');
   if(S.quest>old.quest&&started){ cheer({tag:'目標完成',icon:gl(3),title:QUESTS[S.quest-1]?.t||'做得好',sub:'微光 +1，15 元'}); }
   if(S.day!=old.day) onNewDay(); else if(S.night==S.day&&!ended&&started) endDay(true);
