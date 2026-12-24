@@ -3,9 +3,9 @@
 // 線上資歷最久的一台負責時間、作物和換日（leader）；人在小鎮的那台負責客人（owner）。
 const LOCAL_KEYS=new Set(['map','x','y','hp','sel','cur','bag','ring','starDay','den','nbIn','buf','mp','el']);
 const LIST_KEYS=new Set(['plots','hens','eggs','shelf','trees','orders','rings','decor','goals']);
-const INC=/^(coins$|glow$|poured$|inv\/|seeds\/|furn\/|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
+const INC=/^(coins$|glow$|poured$|inv\/|seeds\/|furn\/|hop\/|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
 const net={on:false,leader:false,owner:false,peers:{},base:{},id:Math.random().toString(36).slice(2,10),sleep:false,status:'',code:''};
-const APP_VER=16; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
+const APP_VER=17; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
 const others=()=>Object.entries(net.peers).filter(([id])=>id!=net.id).map(([id,p])=>({id,...p}));
 const cleanName=n=>n.replace(/[.#$\[\]\/]/g,'').trim();
 
@@ -16,7 +16,7 @@ function flatten(st){ const o={}; const walk=(v,p)=>{ if(v===null||v===undefined
 function buildKey(K,flat){ // 由攤平的資料組回 S[K]
   if(K in flat) return flat[K];
   const root={}; let any=false; for(const p in flat){ if(!p.startsWith(K+'/')) continue; any=true; const s=p.split('/'); let o=root; for(let i=1;i<s.length-1;i++) o=o[s[i]]??(o[s[i]]={}); o[s[s.length-1]]=flat[p]; }
-  if(K=='plots') return Array.from({length:40},(_,i)=>Object.assign({deb:null,till:0,c:null,g:0,p:0,w:0},root[i]));
+  if(K=='plots') return Array.from({length:PLOT_MAX},(_,i)=>Object.assign(blankPlot(),root[i]));
   if(K=='trees') return [0,1,2,3].map(i=>root[i]?{got:0,...root[i]}:null);
   if(K=='orders') return any?Object.values(root).map(o=>({done:0,need:{},...o})):null;
   if(K=='shelf'||K=='eggs'){ const a=[]; for(const i in root) a[i]=root[i]; for(let i=0;i<a.length;i++) a[i]??=K=='eggs'?0:null; return a; }
@@ -25,7 +25,7 @@ function buildKey(K,flat){ // 由攤平的資料組回 S[K]
   if(K=='today'){ const n=newDay(); for(const k in root) n[k]=root[k]; for(const k in n.sales) n.sales[k]={n:0,rev:0,cost:0,...n.sales[k]}; return n; }
   if(K=='players'){ for(const k in root) root[k]={c:0,kills:0,crops:0,sold:0,days:0,...root[k]}; return root; }
   if(K=='price'){ for(const k in ITEMS) root[k]??=ITEMS[k].base; return root; }
-  if(K=='up') return {hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0,...root};
+  if(K=='up') return {hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0,tractor:0,...root};
   if(K=='bounty') return any?{done:0,...root}:null;
   const f=net.fresh[K]; return any?root:(f&&typeof f=='object'?(Array.isArray(f)?[]:{}):f??null);
 }
@@ -58,7 +58,7 @@ function onNewDay(){ net.sleep=false; ended=false; paintSeason(); fillForest(); 
 // ---- 夥伴的位置
 let poseT=0, lastPose='', custT=0, stateT=0;
 function pose(){ let f=-1; if(P.sit) f=7; else if(P.act) f=P.act.k=='harvest'||P.act.k=='lift'?2:P.act.k=='clear'?0:4; else if(P.swing>0||P.fish) f=4; else if(P.roll) f=1;
-  return {n:S.cur,c:me().c,m:S.map,fl:S.map=='mine'?maps.mine.floor:0,r:S.map=='den'?S.den:S.map=='nbh'?S.nbIn:'',x:Math.round(S.x),y:Math.round(S.y),d:P.dir,mv:P.moving?1:0,f,h:P.hold&&!P.hold.startsWith('ring')?P.hold:'',hp:Math.max(0,Math.round(S.hp/maxHp()*100)),z:net.sleep?1:0,rd:P.ride?(myHorse()?.c||0)+1:0,...(E=>E?{qs:race.seed,qx:Math.round(E.x),ql:E.ln,qv:Math.round(E.v),qa:E.air>0?1:0,qf:E.ft?Math.round(E.ft*100)/100:0}:{qs:0,qx:0,ql:0,qv:0,qa:0,qf:0})(race&&race.mode=='vs'&&race.hs[race.me]),v:document.hidden?0:1}; }
+  return {n:S.cur,c:me().c,m:S.map,fl:S.map=='mine'?maps.mine.floor:0,r:S.map=='den'?S.den:S.map=='nbh'?S.nbIn:'',x:Math.round(S.x),y:Math.round(S.y),d:P.dir,mv:P.moving?1:0,f,h:P.hold&&!P.hold.startsWith('ring')?P.hold:'',hp:Math.max(0,Math.round(S.hp/maxHp()*100)),z:net.sleep?1:0,rd:P.ride?(myHorse()?.c||0)+1:0,tr:P.trac?tracMode=='sow'?1:2:0,ia:idleNow()?1:0,...(E=>E?{qs:race.seed,qx:Math.round(E.x),ql:E.ln,qv:Math.round(E.v),qa:E.air>0?1:0,qf:E.ft?Math.round(E.ft*100)/100:0}:{qs:0,qx:0,ql:0,qv:0,qa:0,qf:0})(race&&race.mode=='vs'&&race.hs[race.me]),v:document.hidden?0:1}; }
 function elect(){ const list=Object.entries(net.peers).filter(([,p])=>p.j).sort((a,b)=>(b[1].v-a[1].v)||(a[1].j-b[1].j)||(a[0]<b[0]?-1:1)), first=list[0]?.[0], was=net.owner;
   if(first==net.id&&!net.leader){ net.leader=true; } else if(first!=net.id) net.leader=false;
   const shop=list.find(([,p])=>p.v&&(p.m=='town'||p.m=='store')); net.ownerId=(shop||list[0]||[net.id])[0]; net.owner=net.ownerId==net.id;
@@ -67,9 +67,10 @@ function onPeers(v){ const old=net.peers; net.peers=v||{}; for(const id in net.p
     if(p.say&&p.sayId!=o?.sayId&&started&&o){ toast(`${p.n}：${p.say}`); sfx('bell'); } }
   for(const id in old) if(!net.peers[id]&&id!=net.id&&started&&old[id].n) toast(`${old[id].n} 離開了，村莊會繼續運作`);
   elect(); const o=others()[0]; $('mate').hidden=!o||!started; if(o) $('mate').innerHTML=`<b>${esc(o.n||'夥伴')}</b> ${{farm:'在農場',town:'在小鎮',forest:'在森林',mine:`礦坑第 ${o.fl|0} 層`,home:'在家',store:'顧店中',den:'在房間',lane:'在鄰居小路',beach:'在海邊',derby:o.qs?'比賽中':'在賽馬場',nbh:'在鄰居家',wares:'在家具店',mount:`在雲頂山 ${alt(o.y||0)} 公尺`}[o.m]||'在室內'}${o.z?'・睡覺中':o.m=='forest'||o.m=='mine'||o.m=='mount'?`・體力 ${o.hp|0}%`:''}${others().length>1?`，還有 ${others().length-1} 人`:''}`;
+  for(const o of others()) if(o.z&&!old[o.id]?.z&&old[o.id]&&started&&!net.sleep&&!ended){ toast(`${o.n} 上床了，你也上床就會天亮`); sfx('bell'); }
   if(net.leader&&net.sleep) trySleep(); }
 function drawPeers(L){ for(const o of others()){ const p=net.peers[o.id]; if(!p.n||p.m!=S.map||p.m=='mine'||p.m=='den'&&p.r!=S.den||p.m=='nbh'&&p.r!=S.nbIn) continue; const c=clamp(p.c|0,0,5), k=.22; p.rx+=(p.x-p.rx)*k; p.ry+=(p.y-p.ry)*k; p.w+=.16;
-    L.push([p.ry,()=>{ if(p.rd>0){ drawRider(clamp(p.rd-1,0,5),c,p.rx,p.ry,clamp(p.d|0,0,3),p.mv); return label(String(p.n).slice(0,8),p.rx,p.ry-48,'#bfe8ff',7); } shadow(p.rx,p.ry+2,6); const d=clamp(p.d|0,0,3), f=p.f|0; if(f==7) seated(c,p.rx,p.ry); else if(f>=0&&f<6){ const a=ATLAS['a'+c]; cx.drawImage(img,a[0]+((f==2?3:d)*6+f)*16,a[1],16,32,Math.round(p.rx-8),Math.round(p.ry-28),16,32); if(p.h&&ATLAS['i_'+p.h]) spr(cx,'i_'+p.h,p.rx-8,p.ry-46); } else person(c,p.rx,p.ry,d,p.w,p.mv||Math.hypot(p.x-p.rx,p.y-p.ry)>2); label(String(p.n).slice(0,8),p.rx,p.ry-(f==2?52:35),'#bfe8ff',7); }]); } }
+    L.push([p.ry,()=>{ if(p.tr>0){ drawTrac(p.rx,p.ry,clamp(p.d|0,0,3),p.mv,p.tr==1?'sow':'cut',c); return label(String(p.n).slice(0,8),p.rx,p.ry-46,'#bfe8ff',7); } if(p.rd>0){ drawRider(clamp(p.rd-1,0,5),c,p.rx,p.ry,clamp(p.d|0,0,3),p.mv); return label(String(p.n).slice(0,8),p.rx,p.ry-48,'#bfe8ff',7); } shadow(p.rx,p.ry+2,6); const d=clamp(p.d|0,0,3), f=p.f|0; if(f==7) seated(c,p.rx,p.ry); else if(f>=0&&f<6){ const a=ATLAS['a'+c]; cx.drawImage(img,a[0]+((f==2?3:d)*6+f)*16,a[1],16,32,Math.round(p.rx-8),Math.round(p.ry-28),16,32); if(p.h&&ATLAS['i_'+p.h]) spr(cx,'i_'+p.h,p.rx-8,p.ry-46); } else person(c,p.rx,p.ry,d,p.w,p.mv||Math.hypot(p.x-p.rx,p.y-p.ry)>2); label(String(p.n).slice(0,8),p.rx,p.ry-(f==2?52:35),'#bfe8ff',7); }]); } }
 
 // ---- 客人快照：不負責客人的那台只顯示
 const custSnap=()=>customers.map((c,i)=>({i:c.nid||(c.nid=Math.floor(Math.random()*1e9)),c:c.c,m:c.map,x:Math.round(c.x),y:Math.round(c.y),d:c.d,mv:c.mv?1:0,s:c.say||'',b:c.buy?c.buy.k:'',q:c.inLine?1:0,v:c.vip?1:0}));
@@ -80,9 +81,14 @@ const sendOp=(to,o)=>net.root.child('live/ops').push({to,...o});
 function onOp(s){ const o=s.val(); if(!o||o.to!=net.id) return; s.ref.remove(); if(raceOp(o)) return; if(o.a=='serve'){ const c=customers.find(c=>c.nid==o.i); if(c&&c.inLine) checkout(c,1); } else if(o.a=='next'&&net.leader&&o.d==S.day&&S.night==S.day){ nextDay(); if(panel=='end'){ panel=null; $('modal').classList.remove('on'); } } else if(o.a=='sleep'&&net.leader) trySleep(); }
 
 // ---- 睡覺：大家都上床，或時間到，才會換日
-function trySleep(){ if(!net.leader||S.night==S.day) return; if(others().filter(o=>o.v&&o.n).every(o=>o.z)&&net.sleep) endNight(); }
+function trySleep(){ if(!net.leader||S.night==S.day) return; if(!awake().length&&(net.sleep||(idleNow()||document.hidden)&&others().some(o=>o.z))) endNight(); }
 function endNight(){ if(S.night==S.day) return; S.night=S.day; pushState(); endDay(true); }
-function goBed(){ net.sleep=true; sendPose(true); if(!others().filter(o=>o.v&&o.n).length){ if(net.leader) return endNight(); } openPanel('wait'); if(net.leader) trySleep(); else if(net.leaderId()) sendOp(net.leaderId(),{a:'sleep'}); }
+// 夥伴的畫面在背景、離線，或 40 秒沒有動作，就不用等他
+let lastInput=Date.now(), bedT=0; for(const t of ['keydown','pointerdown','pointermove','wheel']) addEventListener(t,()=>{ lastInput=Date.now(); },{passive:true,capture:true});
+const idleNow=()=>Date.now()-lastInput>40000&&!race&&!cook, awake=()=>others().filter(o=>o.v&&o.n&&!o.z&&!o.ia);
+const bedText=()=>{ const l=awake(), s=Math.max(0,Math.ceil(DAY_SECONDS-S.t)); return l.length?`在等${l.map(o=>esc(o.n)).join('、')}上床。已經通知他了。<br>最多再等 ${Math.floor(s/60)} 分 ${String(s%60).padStart(2,'0')} 秒就會自動天亮。`:'準備天亮了…'; };
+function bedStep(dt){ if(!net.on||!net.sleep||ended||(bedT-=dt)>0) return; bedT=1; const e=$('waitm'); if(e){ const h=bedText(); if(e.dataset.h!=h){ e.dataset.h=h; e.innerHTML=h; } } if(!awake().length){ if(net.leader) trySleep(); else if(net.leaderId()) sendOp(net.leaderId(),{a:'sleep'}); } }
+function goBed(){ bedT=1; net.sleep=true; sendPose(true); if(!awake().length){ if(net.leader) return endNight(); } openPanel('wait'); if(net.leader) trySleep(); else if(net.leaderId()) sendOp(net.leaderId(),{a:'sleep'}); }
 net.leaderId=()=>Object.entries(net.peers).filter(([,p])=>p.j).sort((a,b)=>(b[1].v-a[1].v)||(a[1].j-b[1].j)||(a[0]<b[0]?-1:1))[0]?.[0];
 function askNext(){ if(net.leader) nextDay(); else sendOp(net.leaderId(),{a:'next',d:S.day}); }
 const SAYS=['我需要木材！','我需要礦石！','我需要料理！','幫我顧店！','快來農場！','今天去打頭目吧！','謝謝你！','做得好！'];

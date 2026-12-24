@@ -120,7 +120,8 @@ const UPGRADES = [
   {id:'pot',   at:1, name:['大鍋子'], note:['一次可以煮 8 份'], coin:[1500], need:[{orei:8,silver:2}], icon:['i_pot']},
   {id:'wand',  at:1, name:['見習魔杖','水晶魔杖','星光魔杖'], note:['學會火焰魔法，按 Z 施放','學會冰霜魔法，能凍住怪物','學會閃電魔法，一次打三隻'], coin:[900,3000,8000], need:[{wood:5,dust:3},{dust:6,silver:4},{silver:8,crystal:6}], icon:['wand1','wand2','wand3']},
   {id:'bag',   at:0, name:['大背包','登山背包','探險家背包'],   note:['可以裝 20 件','可以裝 30 件','可以裝 45 件'],         coin:[250,1500,6000], need:[{wing:4},{wing:8},{silver:8,crystal:4}], icon:['i_bag','i_bag','i_bag']},
-  {id:'field', at:1, name:['擴建農田'],            note:['24 格變 40 格'],                       coin:[900],     need:[{wood:10}], icon:['i_hoe']},
+  {id:'field', at:1, name:['擴建農田','大農田','豐收大農場'], note:['24 格變 40 格','40 格變 56 格','56 格變 80 格'], coin:[900,3500,9000], need:[{wood:10},{wood:25,orei:15},{wood:50,orei:30,silver:6}], icon:['i_hoe','i_hoe','i_hoe']},
+  {id:'tractor', at:2, name:['耕耘機'], note:['裝 80 包種子，開過去就播種，也能大量收割'], coin:[10000], need:[{orei:40,silver:10,chip:4}], icon:['i_trac']},
   {id:'water', at:2, name:['灑水系統'],            note:['作物自動澆水'],                        coin:[6000],    need:[{orei:8,dust:6}], icon:['i_can']},
 ];
 // 村莊重建：需要農場的金幣，也需要冒險的素材

@@ -7,14 +7,15 @@ const newDay=()=>({sales:{}, buy:0, invest:0, start:0, kills:0, harvest:0, gathe
 const DEBRIS=['weed','weed','twig','weed','rock','weed',null,'twig'];
 function freshState(){
   const o={v:5,day:1,t:0,coins:START_COINS,inv:{},seeds:{carrot:6},cost:{seed_carrot:4},price:{},disc:100,shop:0,shelf:[],love:{},met:{},
-    plots:Array.from({length:40},(_,i)=>({deb:i%8>1&&i%8<6&&i<8?DEBRIS[i%4]:Math.random()<.6?pick(DEBRIS):null,till:0,c:null,g:0,p:0,w:0})),up:{hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0},proj:{},bag:{},hp:100,sel:'carrot',
-    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'carrot',econ:0,offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,horses:{},rd:{},bets:{},filt:{},fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
+    plots:Array.from({length:PLOT_MAX},(_,i)=>i>=40?blankPlot():({deb:i%8>1&&i%8<6&&i<8?DEBRIS[i%4]:Math.random()<.6?pick(DEBRIS):null,till:0,c:null,g:0,p:0,w:0})),up:{hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0,tractor:0},proj:{},bag:{},hp:100,sel:'carrot',
+    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'carrot',econ:0,offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,horses:{},rd:{},bets:{},filt:{},hop:{},trk:null,fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
   o.today.start=o.coins; for(const k in ITEMS) o.price[k]=ITEMS[k].base; return o;
 }
 const me=()=>S.players[S.cur]||{c:0,kills:0,crops:0,sold:0,days:0};
 const playing=()=>started&&!panel&&!build;
 function save(){ if(net.on) return pushState(); try{ localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }catch(e){} }
 function load(){ try{ const o=JSON.parse(localStorage.getItem(SAVE_KEY)); if(!o) return null; const f=freshState(), n=Object.assign({},f,o,{econ:o.econ||0,up:{...f.up,...o.up},today:{...newDay(),...o.today}});
+  while(n.plots.length<PLOT_MAX) n.plots.push(blankPlot());
   n.v=5; if(n.map=='derby'||n.map=='beach') n.map='home',n.x=140,n.y=72; if(n.map=='mount'){ n.map='forest'; n.x=TRAIL.x-6; n.y=TRAIL.y+8; } if(n.map=='nbh') n.map='home',n.x=140,n.y=72; if(n.map=='den'&&!n.dens?.[n.den]) n.map='home',n.x=140,n.y=72; if(n.map=='mine'){ n.map='forest'; n.x=CAVE.x+32; n.y=CAVE.y+14; } for(const k in n.inv) if(n.inv[k]>0) n.seen[k]=1;
   if(o.v<3){ n.map='farm'; n.x=8*T; n.y=10*T; n.bag={}; for(const k in o.bag) n.inv[k]=(n.inv[k]||0)+o.bag[k]; }
   if(o.v==1){ n.orders=n.offers=null; n.stat={...n.stat,clear:3,sleep:1}; n.shelf=Object.keys(ITEMS).filter(k=>o.inv[k]>0&&ITEMS[k].kind!='mat'&&k!='sugar').slice(0,2); } // 舊版存檔轉換
@@ -27,11 +28,12 @@ function log(k,n,rev){ const s=S.today.sales[k]||(S.today.sales[k]={n:0,rev:0,co
 
 const cropOpen=k=>{ const C=CROPS[k]; if(C.season!=season()) return false; if(S.seeds[k]>0) return true; return !C.rare&&(!C.tier||C.tier==1&&(S.stat.harvest||0)>=6||S.shop>=1); };
 const openCrops=()=>CROP_KEYS.filter(cropOpen), recipeOpen=r=>S.rec?.[r.out]?true:r.find?false:r.folk?(S.love[r.folk]||0)>=9:r.lv<=S.shop;
+const bigPacks=()=>{ if(S.up.tractor&&S.offers) for(const k of CROP_KEYS) if(S.offers[k]&&!S.offers[k].some(o=>o[0]==20)) S.offers[k].push([20,Math.round(20*CROPS[k].seed*.85)]); }; // 有耕耘機後，種子店賣 20 包的大包裝
 function rollDay(){
   const sell=Object.keys(ITEMS).filter(k=>ITEMS[k].kind=='crop'?cropOpen(k)&&inSeason(k):ITEMS[k].kind=='food'?!ITEMS[k].q&&known(k):ITEMS[k].kind=='wild');
   S.hot=pick(sell);
   S.rain=S.day>2&&S.day%5&&season()!=3&&Math.random()<.24?1:0;
-  S.offers={}; for(const k of CROP_KEYS){ const u=CROPS[k].seed; S.offers[k]=[[1,u],[5,5*u]]; if(S.shop>=3) S.offers[k].push([8,Math.round(8*u*rand(.76,.95))]); }
+  S.offers={}; for(const k of CROP_KEYS){ const u=CROPS[k].seed; S.offers[k]=[[1,u],[5,5*u]]; if(S.shop>=3) S.offers[k].push([8,Math.round(8*u*rand(.76,.95))]); } bigPacks();
   S.orders=(S.stat.sold||0)>=3?Array.from({length:[1,2,3,3][S.shop]},()=>mkOrder()):[];
   const k=S.day<4?'mole':pick(['mole','bat','ghost']), n=k=='ghost'?3:5; S.bounty={k,n,pay:n*(ENEMIES[k].hp>40?30:16),done:0}; S.soup=0;
 }
@@ -82,7 +84,7 @@ function hud(){
 function tick(){ // 每幀更新的小文字
   fxHud(); if(hud.mt&&clock>hud.mt){ hud.mt=0; hud(); }
   const f=S.t/DAY_SECONDS, mi=6*60+f*14*60, h=Math.floor(mi/60), m=Math.floor(mi%60/10)*10; $('clock').textContent=`${h}:${String(m).padStart(2,'0')}${S.map=='mount'?`　海拔 ${alt(S.y)} 公尺`:''}`; $('daybar').style.width=f*100+'%';
-  let t=''; if(build) t=buildHint(); else if(P.sit) t='站起來'; else if(P.fish) t=biting()?'就是現在！快拉！':'等浮標沉下去…'; else if(!wild()){ const i=S.map=='farm'?target():-1, s=nearSpot(); t=P.act?'':i>=0?plotAction(i).t:s?(s.id=='till'&&queue().length?'幫客人結帳':s.t):''; } else { const n=maps[S.map].nodes.find(n=>dist(n,S)<24), s=nearSpot(); t=s?s.t:n?'採集'+ITEMS[NODES[n.k].item].name:''; }
+  let t=''; if(build) t=buildHint(); else if(P.sit) t='站起來'; else if(P.trac) t=tracMode=='sow'?'換成收割':'換成播種'; else if(P.fish) t=biting()?'就是現在！快拉！':'等浮標沉下去…'; else if(!wild()){ const i=S.map=='farm'?target():-1, s=nearSpot(); t=P.act?'':i>=0?plotAction(i).t:s?(s.id=='till'&&queue().length?'幫客人結帳':s.t):''; } else { const n=maps[S.map].nodes.find(n=>dist(n,S)<24), s=nearSpot(); t=s?s.t:n?'採集'+ITEMS[NODES[n.k].item].name:''; }
   const e=$('prompt'); if(e.dataset.t!=t){ e.dataset.t=t; e.innerHTML=t?`<kbd>空白鍵</kbd>${t}`:''; e.classList.toggle('on',!!t); }
 }
 // ---- 走近後按動作鍵
@@ -97,6 +99,7 @@ function interact(id){
   if(id=='till'){ const c=queue()[0]; if(c){ if(Math.abs(c.x-maps.store.till.x)<4){ if(net.on&&!net.owner){ if(c.asked) return; c.asked=1; sendOp(net.ownerId,{a:'serve',i:c.nid}); sfx('coin'); } else checkout(c,1); bump('serve'); } return; } return openMerge(); }
   if(id=='price') return openPanel('counter');
   if(a=='filt') return filtUse(+b);
+  if(id=='trac') return openPanel('trac');
   if(id=='bed') return say(S.cur,'me','要上床睡覺，結束今天嗎？',[['睡覺','sleep'],['再等一下','close']]);
   if(id=='cat'){ float('home',93,78,'♥','#ff8aa0'); sfx('meow'); for(let i=0;i<6;i++) parts.push({x:93,y:82,vx:rand(-30,30),vy:rand(-50,-20),t:.6,col:'#ff8aa0',g:0}); return; }
   if(id=='fish') return cast();
@@ -176,7 +179,7 @@ V.mine=()=>{ const max=S.deep||0, st=[1]; for(let f=6;f<=max+1;f+=5) if(max>=f-1
 V.gift=()=>{ const f=FOLK[slotAt], ks=Object.keys(ITEMS).filter(k=>S.inv[k]>0); return wrap('送禮物給'+f.name, ks.length?`<p class="sub">每天可以送一次。送對喜歡的東西，感情會進步很多。</p><div class="slots">${ks.map(k=>`<button class="slot" data-gift="${k}">${gd(k,54)}<b>${ITEMS[k].name}<br>${S.inv[k]} 個</b></button>`).join('')}</div>`:'<p class="empty">倉庫裡還沒有東西可以送。</p>'); };
 let bookNote='', wareAt='';
 V.book=()=>{ const ks=Object.keys(ITEMS).filter(k=>!(ITEMS[k].lv>1)&&!ITEMS[k].q), ms=Object.keys(ENEMIES), n=ks.filter(k=>S.seen[k]).length+ms.filter(k=>S.seen['m_'+k]).length; return wrap('收藏圖鑑', `<p class="sub">收集了 ${n}/${ks.length+ms.length} 種，每 8 種有獎金。點一下看介紹。</p><p class="bnote" id="bnote">${bookNote}</p><div class="slots small">${ks.map(k=>`<button data-note="${k}" class="slot ${S.seen[k]?'':'unk'}">${ic('i_'+k,2)}<b>${S.seen[k]?ITEMS[k].name:'？？？'}</b></button>`).join('')}${ms.map(k=>{ const a=ATLAS[k], s=Math.min(1,40/(k=='ghost'?48:a[3])); return `<button data-note="${k}" class="slot ${S.seen['m_'+k]?'':'unk'}"><i class="ic" style="width:${(k=='ghost'?16:a[2])*s}px;height:${a[3]*s}px;background-position:-${(a[0]+(k=='ghost'?384:0))*s}px -${a[1]*s}px;background-size:${raw.naturalWidth*s}px ${raw.naturalHeight*s}px"></i><b>${S.seen['m_'+k]?ENEMIES[k].name:'？？？'}</b></button>`; }).join('')}</div>`); };
-V.old=()=>'<h2>遊戲更新了</h2><p>請重新整理頁面，再輸入房號連線。進度都還在。</p><div class="foot"><button class="big" onclick="location.reload()">重新整理</button></div>'; V.fish=fishPanel; V.filt=filtPanel; V.myth=mythPanel; V.merge=mergePanel; V.stable=stablePanel; V.derby=derbyPanel; V.race=racePanel; V.raced=racedPanel; V.vs=vsPanel; V.mt=mtPanel; V.gate=gatePanel; V.cook=cookPanel; V.cooking=cookingPanel; V.cooked=cookedPanel; V.meal=mealPanel; V.wares=warePanel; V.ware=()=>wrap(FURN[wareAt].name,wareRow(wareAt),wallet()); V.furn=furnPanel; V.dens=densPanel; V.goals=noteBook; V.vtree=treePanel;
+V.old=()=>'<h2>遊戲更新了</h2><p>請重新整理頁面，再輸入房號連線。進度都還在。</p><div class="foot"><button class="big" onclick="location.reload()">重新整理</button></div>'; V.fish=fishPanel; V.filt=filtPanel; V.trac=tracPanel; V.myth=mythPanel; V.merge=mergePanel; V.stable=stablePanel; V.derby=derbyPanel; V.race=racePanel; V.raced=racedPanel; V.vs=vsPanel; V.mt=mtPanel; V.gate=gatePanel; V.cook=cookPanel; V.cooking=cookingPanel; V.cooked=cookedPanel; V.meal=mealPanel; V.wares=warePanel; V.ware=()=>wrap(FURN[wareAt].name,wareRow(wareAt),wallet()); V.furn=furnPanel; V.dens=densPanel; V.goals=noteBook; V.vtree=treePanel;
 V.rings=()=>wrap('飾品', S.rings.length?`<p class="sub">一次戴一個，隨時可以換。</p>${S.rings.map(k=>`<div class="row">${ic('r_'+k,1.5)}<div class="g"><b>${RINGS[k].name}</b><small>${RINGS[k].note}</small></div><div class="btns"><button data-ring="${k}"><b>${S.ring==k?'戴著':'戴上'}</b></button></div></div>`).join('')}`:'<p class="empty">還沒有飾品。聽說礦坑的寶箱裡有。</p>');
 V.talk=()=>`<div class="hello">${talk.face=='me'?face(me().c,3):talk.face=='fu'||talk.face=='board'?ic('board',2):talk.face=='mail'?ic('mail',4):talk.face=='flag'?ic('flag',3):String(talk.face).startsWith('mob:')?mobPic(talk.face.slice(4),80):talk.face=='coin'?ic('i_coin',4):talk.face=='sap'?ic('i_sapling',4):face(talk.face,3,'n')}<p><b>${esc(talk.name)}</b><br>${talk.text}</p></div><div class="foot">${talk.btns.length?talk.btns.map(([t,f],i)=>`<button class="big ${i?'alt':''}" data-${f}>${t}</button>`).join(''):'<button class="big alt" data-close>好</button>'}</div>`;
 
@@ -192,12 +195,12 @@ V.end=()=>{ const s=Object.entries(S.today.sales), R=s.reduce((a,[,v])=>a+v.rev,
   <p class="sub">收成 ${S.today.harvest} 個作物，打敗 ${S.today.kills} 隻怪物。${S.today.miss>2&&S.shop?`有 ${S.today.miss} 位客人覺得有點貴。`:''}</p>
   ${S.shop>=2?`<details open><summary>看帳本</summary>${book}</details>`:S.day>1?`<details><summary>看帳本</summary>${book}</details>`:''}
   <p class="tmr an">${tomorrow().length?`<b>明天</b>　${tomorrow().join('、')}<br>`:''}進度已經存好了，想休息或換人都可以。</p>
-  <div class="foot"><button class="big" data-next="same">迎接第 ${S.day+1} 天</button><button class="big alt" data-next="swap">換下一位玩家</button></div>`); };
+  <div class="foot"><button class="big" data-next="same">迎接第 ${S.day+1} 天 <kbd>空白鍵</kbd></button><button class="big alt" data-next="swap">換下一位玩家</button></div>`); };
 
 let needWho=0;
 let pickC=0, sure=false;
 const chooser=()=>`<div class="faces">${[0,1,2,3,4,5].map(c=>`<button data-face="${c}" class="${pickC==c?'on':''}" aria-label="角色 ${c+1}">${face(c,3)}</button>`).join('')}</div><label class="nm">暱稱<input id="nick" maxlength="8" placeholder="不要用真名" autocomplete="off"></label>`;
-V.wait=()=>`<div class="hello">${face(me().c,3)}<p><b>晚安</b><br>等夥伴也上床，就會到明天。時間到了也會自動換日。</p></div><div class="foot"><button class="big alt" data-awake>先不睡</button></div>`;
+V.wait=()=>`<div class="hello">${face(me().c,3)}<p><b>晚安</b><br><span id="waitm">${bedText()}</span></p></div><div class="foot"><button class="big alt" data-awake>先不睡</button></div>`;
 V.say=()=>wrap('跟夥伴說', `<div class="slots">${SAYS.map((t,i)=>`<button class="slot" data-say="${i}"><b>${t}</b></button>`).join('')}</div>`);
 V.room=()=>wrap('班級房間', `<p>房號：<b>${esc(net.code)}</b>，目前 ${Object.keys(net.peers).length} 人在線上。</p><h3>還原村莊（老師用）</h3><p class="sub">會讓整個村莊回到那天早上。請先重新輸入房號，再選日期。</p><label class="nm">房號<input id="again" autocomplete="off"></label><p class="sub" id="rmsg"></p><div class="slots">${(net.backups||[]).sort((a,b)=>b.day-a.day).map(b=>`<button class="slot" data-restore="${b.i}"><b>第 ${b.day|0} 天早上</b></button>`).join('')||'<p class="empty">還沒有備份。每天早上會自動存一份。</p>'}</div>`);
 const roomBox=()=>{ if(!FIREBASE_URL) return ''; let c=''; try{ c=localStorage.getItem('heli-room')||''; }catch(e){}
@@ -215,9 +218,10 @@ function begin(){ join(); econFix(); for(const k in ITEMS) S.price[k]??=ITEMS[k]
 async function doConnect(code,make){ const r=await connect(code); if(!r) return; const n=$('nick')?.value||''; let seed=null; if(!r.val) seed=make=='copy'?load():freshState();
   enterRoom(r.val,seed); if($('nick')) $('nick').value=n; S.map='home'; S.x=140; S.y=72; S.hp=100; S.bag={}; if(seed&&!S.offers) rollDay(); begin(); }
 function join(){ let n=cleanName($('nick').value||'')||`村民${pickC+1}號`; S.cur=n; S.players[n]=Object.assign({kills:0,crops:0,sold:0,days:0},S.players[n],{c:pickC}); }
-function endDay(force){ if(ended) return; if(cook) endCook(false); if(race) endRace(2); inviteFrom=null; P.ride=0; myth=null; closeBuild(); P.sit=null; if(fade){ if(!force) return; fade=null; } if(net.on&&!force){ if(net.leader) endNight(); return; } ended=true; net.sleep=false; $('toast').classList.remove('on'); if(wild()) emptyBag(); enemies=forestE; shots=[]; me().days++; P.act=P.fish=null; panel=null; $('modal').classList.remove('on'); sfx('night'); if(!net.on||net.owner) customers.forEach(c=>{ if(c.buy) finish(c,c.buy,0); }); customers.length=0;
-  bump('sleep'); fade={t:0,fn(){ S.map='home'; S.x=162; S.y=60; P.dir=3; openPanel('end'); save(); }}; }
-function nextDay(){ ended=false; S.best=Math.max(S.best||0,Object.values(S.today.sales).reduce((a,v)=>a+v.rev,0)+S.today.tips); S.day++; S.t=0; S.today=newDay(); S.today.start=S.coins; S.plots.forEach((p,i)=>{ if(p.c&&p.g<3&&p.w) grow(p,i); if(!p.till&&!p.deb&&Math.random()<.12&&!farmHas('scare',i)) p.deb='weed'; }); const nh=morningHelp(); if(nh) setTimeout(()=>toast(`鄰居幫你澆了 ${nh} 株作物`),3200); S.hens.forEach((h,i)=>{ S.eggs[i]=Math.min(3,(S.eggs[i]||0)+(h.pet==S.day-1?2:1)); }); wake(); paintSeason(); rollDay(); rollGoals(); fillForest(); if(net.on) backup(); save(); morning(); }
+let endAt=0;
+function endDay(force){ if(ended) return; if(cook) endCook(false); if(race) endRace(2); inviteFrom=null; P.ride=0; tracOff(); myth=null; closeBuild(); P.sit=null; if(fade){ if(!force) return; fade=null; } if(net.on&&!force){ if(net.leader) endNight(); return; } ended=true; net.sleep=false; $('toast').classList.remove('on'); if(wild()) emptyBag(); enemies=forestE; shots=[]; me().days++; P.act=P.fish=null; panel=null; $('modal').classList.remove('on'); sfx('night'); if(!net.on||net.owner) customers.forEach(c=>{ if(c.buy) finish(c,c.buy,0); }); customers.length=0;
+  bump('sleep'); fade={t:0,fn(){ S.map='home'; S.x=162; S.y=60; P.dir=3; openPanel('end'); endAt=clock; save(); }}; }
+function nextDay(){ ended=false; S.best=Math.max(S.best||0,Object.values(S.today.sales).reduce((a,v)=>a+v.rev,0)+S.today.tips); S.day++; S.t=0; S.today=newDay(); S.today.start=S.coins; S.plots.forEach((p,i)=>{ if(p.c&&p.g<3&&p.w) grow(p,i); if(i<fieldN()&&!p.till&&!p.deb&&Math.random()<.12&&!farmHas('scare',i)) p.deb='weed'; }); const nh=morningHelp(); if(nh) setTimeout(()=>toast(`鄰居幫你澆了 ${nh} 株作物`),3200); S.hens.forEach((h,i)=>{ S.eggs[i]=Math.min(3,(S.eggs[i]||0)+(h.pet==S.day-1?2:1)); }); wake(); paintSeason(); rollDay(); rollGoals(); fillForest(); if(net.on) backup(); save(); morning(); }
 function wake(){ closeBuild(); P.sit=null; S.hp=maxHp(); P.buff=0; P.odd=null; S.buf={}; S.mp=999; P.act=P.fish=P.roll=null; enemies=forestE; S.map='home'; S.x=140; S.y=72; P.dir=3; }
 function morning(){ const d1=(S.day-1)%SEASON_DAYS==0; toast(d1?`${SEASONS[season()]}天到了！種子店有新種子`:fest()?'今天是市集日，客人特別多！':raceDay()?'今天是賽馬大會！賽馬場在鄰居小路的西邊':S.rain?'今天下雨，作物不用澆水':'早安！'); }
 
@@ -281,7 +285,7 @@ document.addEventListener('click',e=>{
   else if('hen' in d){ if(S.coins<COOP.hen||S.hens.length>=COOP.max) return; S.coins-=COOP.hen; S.today.invest+=COOP.hen; S.hens.push({name:COOP.names[S.hens.length]}); sfx('hen'); }
   else if('wish' in d){ if(S.coins<1) return; S.coins--; S.wish=S.day; closePanel(); sfx('coin'); burst(12*T,13*T,'#bfe8ff',14); later(.5,()=>{ if(Math.random()<.35){ const k=giftSeed(); S.seeds[k]=(S.seeds[k]||0)+2; sfx('win'); toast(`池底浮起 2 包${ITEMS[k].name}種子！`); hud(); } else toast('水面閃了一下，感覺今天會很順利'); }); return hud(); }
   else if(d.cook){ const [i,n]=d.cook.split(',').map(Number), r=qRec(RECIPES[i]), need=Object.fromEntries(Object.entries(r.need).map(([k,v])=>[k,v*n])); return startCook(Object.entries(r.need).flatMap(([k,v])=>Array(v).fill(k)),r.out,n,need); }
-  else if(d.up){ const u=UPGRADES.find(u=>u.id==d.up), l=S.up[u.id]; if(S.coins<u.coin[l]||!has(u.need[l])) return; spend(u.need[l]); S.coins-=u.coin[l]; S.today.invest+=u.coin[l]; S.up[u.id]++; bump('tool'); if(u.id=='wand'){ bump('wand'); S.el=ELS[S.up.wand-1]; S.mp=maxMp(); } cheer({big:1,tag:'打造完成！',icon:ic(u.icon[l],2),title:u.name[l],sub:u.note[l]}); }
+  else if(d.up){ const u=UPGRADES.find(u=>u.id==d.up), l=S.up[u.id]; if(S.coins<u.coin[l]||!has(u.need[l])) return; spend(u.need[l]); S.coins-=u.coin[l]; S.today.invest+=u.coin[l]; S.up[u.id]++; bump('tool'); if(u.id=='field') clearField(); if(u.id=='tractor') bigPacks(); if(u.id=='wand'){ bump('wand'); S.el=ELS[S.up.wand-1]; S.mp=maxMp(); } cheer({big:1,tag:'打造完成！',icon:ic(u.icon[l],2),title:u.name[l],sub:u.note[l]}); }
   else if(d.order){ if(!deliverOrder(+d.order)) return; }
   else if(d.build){ const p=PROJECTS.find(p=>p.id==d.build); if(S.proj[p.id]||S.coins<p.coin||!has(p.need)) return; spend(p.need); S.coins-=p.coin; S.today.invest+=p.coin; S.proj[p.id]=1; burst(LOTS[p.id].x+30,6*T,'#ffe48a',30); bump('build'); cheer({big:1,tag:'重建完成！',icon:ic(p.sprite,1),title:p.name,sub:p.perk}); if(PROJECTS.every(p=>S.proj[p.id])&&!S.won){ S.won=1; panel='win'; draw(); } else closePanel(); return hud(); }
   else if(d.craft) craft(d.craft);
@@ -302,9 +306,11 @@ addEventListener('keydown',e=>{
   if(panel=='race') return raceKey(e); if(panel=='merge') return mergeKey(e);
   if(panel=='cooking'){ if(e.code=='Space'||e.code=='Enter'){ e.preventDefault(); if(!e.repeat) cookTap(); } else if(e.code=='Escape') endCook(true); return; }
   if(build&&!panel) return buildKeyDown(e);
+  if(panel=='wait'&&e.code=='Escape') return document.querySelector('[data-awake]')?.click();
   if(e.code=='Escape') return panel?closePanel():started&&openPanel('menu');
   if(/^(Arrow|Space)/.test(e.code)&&!panel) e.preventDefault();
   if(/^(Arrow|Key[WASD])/.test(e.code)) keys[e.code]=true; // 視窗打開時也記住按著的方向
+  if(panel=='end'&&(e.code=='Space'||e.code=='Enter')){ e.preventDefault(); if(!e.repeat&&clock-endAt>.7) document.querySelector('[data-next=same]:not([disabled])')?.click(); return; }
   if(panel&&panel!='talk'&&!e.repeat&&e.code=='Space'){ e.preventDefault(); return closePanel(); }
   if(panel=='talk'&&!e.repeat&&(e.code=='Space'||e.code=='Enter')){ e.preventDefault(); const b=document.querySelector('#box .foot [data-close]')&&talk.btns.length&&talk.btns[0][1]=='give'?document.querySelector('#box .foot [data-close]'):document.querySelector('#box .foot button'); if(b) b.click(); return; }
   if(!playing()||e.repeat) return; keys[e.code]=true;
@@ -331,7 +337,7 @@ document.addEventListener('visibilitychange',()=>{ if(started) save(); });
 function step(dt){
   clock+=dt;
   if(fade){ const w=fade.t; fade.t+=dt; if(w<.46&&fade.t>=.46){ fade.fn(); } if(fade.t>.96) fade=null; }
-  netStep(dt); if(started){ joyStep(dt); coinTick(dt); buildStep(dt); cookStep(dt); raceStep(dt); rideStep(); beachStep(dt); invFix(dt); shelfClean(dt); mfxStep(dt); { const b=$('mergeb'), v=!canBench()||!!build||!(S.stat.sold>0); if(b.hidden!=v) b.hidden=v; } }
+  netStep(dt); if(started){ joyStep(dt); coinTick(dt); buildStep(dt); cookStep(dt); raceStep(dt); rideStep(); tracStep(); bedStep(dt); beachStep(dt); invFix(dt); shelfClean(dt); mfxStep(dt); { const b=$('mergeb'), v=!canBench()||!!build||!(S.stat.sold>0); if(b.hidden!=v) b.hidden=v; } }
   if(net.on&&net.ready&&started&&!ended&&!fade&&S.night==S.day) endDay(true); // 上次在結算畫面離開：重新進房時補上結算，才能換日
   if(net.on&&started&&!ended){ // 連線時，打開視窗也不會讓世界停下來
     S.t=Math.min(DAY_SECONDS,S.t+dt); if(net.leader) updateField(dt); if(net.owner){ updateSpawns(dt); updateCustomers(dt); } updateHens(dt); updateFolk(dt); if(net.leader&&S.t>=DAY_SECONDS) endNight(); }
