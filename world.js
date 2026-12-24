@@ -229,7 +229,7 @@ function areaOf(kind,i){
   return out;
 }
 const plotXY = i => i>=96?(([x,y])=>[x*T+8,y*T+8])((S.plots[i].at||'0_0').split('_').map(Number)):i>=GHF.b?[(GHF.x+i%8)*T+8,(GHF.y+((i-GHF.b)>>3))*T+8]:[(FIELD.x+i%8)*T+8,(FIELD.y+(i>>3))*T+8];
-const folkSpots = () => Object.entries(FOLK).filter(([,f])=>f.map==S.map).map(([id,f])=>({id:'folk-'+id, t:'和'+f.name+'聊天', x:f.x, y:f.y, r:22}));
+const folkSpots = () => nbSpots().concat(Object.entries(FOLK).filter(([,f])=>f.map==S.map).map(([id,f])=>({id:'folk-'+id, t:'和'+f.name+'聊天', x:f.x, y:f.y, r:22})));
 const farmSpots = () => [
   {id:'mail', t:hasMail()?'讀信':'看信箱', x:8*T+8, y:8*T, r:14}, ...TREE_X.map((x,i)=>({id:'tree-'+i, t:treeText(i), x, y:8*T, r:15})), ...(S.coop?[]:[{id:'coop', t:'看雞舍計畫', x:21*T+8, y:8*T+4, r:24}]),
   {id:'fish', t:'釣魚', x:POND.x*T-8, y:15*T+8, r:26}, {id:'fish', t:'釣魚', x:21*T, y:POND.y*T-4, r:26}, {id:'fish', t:'釣魚', x:24*T, y:POND.y*T-4, r:26}, {id:'fish', t:'釣魚', x:22*T, y:(POND.y+POND.h)*T+8, r:30},
@@ -426,7 +426,8 @@ function checkout(c,tip){ if(!c.inLine) return; c.inLine=0; c.q.shift(); finish(
 // ---- 畫面
 let Z=3, cam={x:0,y:0}, clock=0;
 function resize(){ const d=window.devicePixelRatio||1; cv.width=innerWidth*d; cv.height=innerHeight*d; Z=Math.max(2,Math.round(Math.min(cv.width/360,cv.height/240))); if(cv.height>cv.width) Z=Math.max(2,Math.round(cv.width/230)); }
-function person(c,x,y,dir,walk,moving,kind='c'){ const a=ATLAS[kind+c], f=Math.floor(moving?walk:clock*5)%6; cx.drawImage(img,a[0]+(dir*6+f)*16,a[1]+(moving?32:0),16,32,Math.round(x-8),Math.round(y-28),16,32); }
+function person(c,x,y,dir,walk,moving,kind='c'){ const f=Math.floor(moving?walk:clock*5)%6; if(typeof c=='string'){ const a=ATLAS['a_'+c]; cx.drawImage(img,a[0]+(dir%2*6+f)*24,a[1]+((dir>>1)+(moving?2:0))*32,24,32,Math.round(x-12),Math.round(y-29),24,32); return; } const a=ATLAS[kind+c]; // 文字代號是動物鄰居
+  cx.drawImage(img,a[0]+(dir*6+f)*16,a[1]+(moving?32:0),16,32,Math.round(x-8),Math.round(y-28),16,32); }
 function shadow(x,y,w){ cx.fillStyle='rgba(40,40,70,.25)'; cx.beginPath(); cx.ellipse(x,y,w,w*.4,0,0,7); cx.fill(); }
 const plain=s=>s.replace(/[◀▶]/g,'$&\uFE0E'); // iPhone 會把箭頭變成表情符號
 function label(text,x,y,col,size=8,bg){ text=plain(text); if(bg=='#34325acc'){ bg='#fbf6e4f2'; col='#6f5a4c'; }
@@ -478,6 +479,7 @@ function render(){
   const vis=(x,y)=>x>cam.x-90&&x<cam.x+W+10&&y>cam.y-70&&y<cam.y+H+50;
   for(const o of m.objs) if(vis(o.x,o.y)) L.push([o.f,()=>spr(cx,o.s,o.x,o.y)]);
   for(const id in FOLK){ const f=FOLK[id]; if(f.map==S.map&&!drawFly('f'+id,f.c,f.x,f.y,L)) L.push([f.y,()=>{ shadow(f.x,f.y+2,5); person(f.c,f.x,f.y,f.d,f.w||0,f.mv,'n'); if(f.nb&&!S.nb[id]) label('！',f.x,f.y-36+Math.sin(clock*4),'#34325a',9,'#ffc83c'); else if(f.emo) label(f.emo,f.x,f.y-35,'#34325a',7,'#fff'); }]); }
+  drawNbFinds(L);
   if(S.map=='farm'){
     drawPlots(); drawTracs(L);
     S.plots.forEach((p,i)=>{ if(!p.c&&!p.deb||i>=fieldN()) return; const x=(FIELD.x+i%8)*T, y=(FIELD.y+(i>>3))*T; L.push([y+12,()=>drawCrop(p,i,x,y)]); });
