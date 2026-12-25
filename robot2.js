@@ -2,7 +2,7 @@
 const HERBS=['herb','mushroom','iceflower'], HGN=12, HGMAX=48;
 Object.assign(CROPS,{ herb:{seed:10,sec:42,n:3,rare:1,get season(){ return season(); }}, mushroom:{seed:12,sec:54,n:3,rare:1,get season(){ return season(); }} });
 // ---- 藥草園：S.plots 144 到 155。規則和農地一樣，只能種藥草，水來自自己的純水桶 S.hg.u
-FURN.herbg={name:'藥草園',s:'hgard',w:8,h:4,coin:16000,need:{wood:40,glass:8,gear:2},max:1,req:'herbg',use:'herbg',ut:'加純水',fx:'12 格，只能種山藥草、蘑菇和冰晶花，四季都能種。要用純水',walk:1,flat:1,fac:1,land:1,at:'land',n:1,fd:(d,c,x,y)=>{ spr(c,'hgard',x,y); spr(c,'hgtank',x+110,y+10); }};
+FURN.herbg={name:'藥草園',s:'hgard',w:8,h:4,coin:16000,need:{wood:40,glass:8,gear:2},max:1,req:'herbg',use:'herbg',ut:'加純水',fx:'12 格，只能種山藥草、蘑菇和冰晶花，四季都能種。要用純水',walk:1,flat:1,fac:1,land:1,at:'land',n:1,fd:(d,c,x,y)=>{ spr(c,'hgard',x,y); spr(c,'hgtank',x+108,y+7); }};
 FURN.bottle={name:'自動裝瓶機',s:'b_bottle',w:5,h:2,coin:28000,need:{gear:8,glass:20,chip:3,orei:30},max:1,req:'bottle',use:'bottle',ut:'使用自動裝瓶機',light:[14,-6,34],fx:'照著配方書的一頁，一直做同一種藥水。用電 4',fac:1,land:1,at:'land',n:1,fd:drawFac};
 FACS.splice(FACS.indexOf('alch')+1,0,'herbg','bottle'); WANT.herbg={}; WANT.bottle={};
 const hgD=()=>facAll().find(d=>d.k=='herbg'), hgU=()=>Math.max(0,S.hg?.u||0), hgIds=()=>hgD()?Array.from({length:HGN},(_,i)=>144+i):[], hgXY=i=>{ const d=hgD()||{x:0,y:0}, k=i-144; return [(d.x+1+k%6)*T+8,(d.y+1+(k/6|0))*T+8]; };
@@ -10,7 +10,7 @@ const hgAt=(x,y)=>{ const d=hgD(); if(!d) return -1; const a=x-d.x-1, b=y-d.y-1;
 const hgTankXY=()=>{ const d=hgD(); return [d.x*T+110,d.y*T+42]; }, hgFill=n=>{ n=Math.min(n,S.inv.water||0,Math.floor((HGMAX-hgU())/tankPer())); if(n<1) return 0; S.inv.water-=n; (S.hg??={}).u=hgU()+n*tankPer(); return n; };
 const hgSpots=d=>[{id:'use-'+d.c,t:hgU()?`加純水（還能澆 ${hgU()} 次）`:'水桶空了，加純水',x:d.x*T+119,y:d.y*T+48,r:18}];
 { const r0=landRefresh; landRefresh=function(m){ r0(m); const d=m.fac.find(d=>d.k=='herbg'); if(d) m.boxes.push([d.x*T+111,d.y*T+34,16,8]); }; const f0=landFloor; landFloor=function(m){ f0(m); const d=hgD(); if(d) spr(cx,'hgard',d.x*T,d.y*T); };
-  const n0=drawNbFinds; drawNbFinds=function(L){ n0(L); if(S.map=='land'&&hgD()){ const [x,y]=hgTankXY(); L.push([y,()=>{ spr(cx,'hgtank',x,y-32); const h=Math.round(13*Math.min(1,hgU()/HGMAX)); px(cx,x+5,y-7-h,8,h,'#6fc8f4'); if(h) px(cx,x+5,y-7-h,8,1,'#e8faff'); if(!panel&&!build&&!hgU()) label('水桶空了',x+9,y-38,'#34325a',7,'#ffc83c'); }]); }
+  const n0=drawNbFinds; drawNbFinds=function(L){ n0(L); if(S.map=='land'&&hgD()){ const [x,y]=hgTankXY(); L.push([y,()=>{ spr(cx,'hgtank',x-2,y-35); const h=Math.round(14*Math.min(1,hgU()/HGMAX)); if(h){ px(cx,x+4,y-7-h,10,h,'#63bdf0'); px(cx,x+4,y-7-Math.min(h,5),10,Math.min(h,5),'#4a9edc'); px(cx,x+4,y-7-h,10,1,'#dff8ff'); } spr(cx,'hgglass',x-2,y-35); if(!panel&&!build&&!hgU()) label('水桶空了',x+9,y-38,'#34325a',7,'#ffc83c'); }]); }
     if(S.map=='town'&&(S.trk2?.on||tech('truck'))) truckDraw(L); }; }
 const hgPick=()=>HERBS.find(k=>S.seeds[k]>0);
 { const a0=plotAction; plotAction=function(i){ const hg=i>=144, p=S.plots[i]; if(!hg){ if((S.sel=='herb'||S.sel=='mushroom')&&!p.c&&p.till&&!p.deb){ const k=CROP_KEYS.find(k=>S.seeds[k]>0&&(inSeason(k)||plotMap(i)=='gh')); if(k) S.sel=k; else return {k:'none',t:'藥草要種在藥草園'}; } return a0(i); }

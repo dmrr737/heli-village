@@ -82,7 +82,7 @@ function buildForest(){
     else if(q<.42){ m.objs.push({s:'bigrock',x:X*T,y:y*T-16,f:y*T+14}); m.rect(X,y,2,1,m.solid); }
     else if(q<.46){ m.objs.push({s:'stone',x:X*T,y:y*T-16,f:y*T+14}); m.rect(X,y,1,1,m.solid); }
   }
-  m.objs.push({s:'cave',x:CAVE.x,y:CAVE.y-52,f:CAVE.y-4}); m.rect(22,6,4,2,m.solid); m.boxes.push([CAVE.x,CAVE.y-20,64,18]); m.spots.push({id:'cave',t:'進入礦坑',x:CAVE.x+32,y:CAVE.y+8,r:22});
+  m.objs.push({s:'cave',x:CAVE.x-2,y:CAVE.y-56,f:CAVE.y-4}); m.rect(22,6,4,2,m.solid); m.boxes.push([CAVE.x,CAVE.y-20,64,18]); m.spots.push({id:'cave',t:'進入礦坑',x:CAVE.x+32,y:CAVE.y+8,r:22});
   // 只在走得到的地方放東西
   const seen=new Uint8Array(m.w*m.h), q=[[2,15]]; seen[m.i(2,15)]=1; m.free=[];
   while(q.length){ const [x,y]=q.pop(); m.free.push([x,y]);
@@ -147,8 +147,8 @@ function buildRoom(id){
 function buildRooms(){ if(!S.dens?.[S.den]) S.den=S.cur; for(const id in ROOM_SIZE) buildRoom(id); refreshDeco(); }
 function refreshVillage(){ // 攤位升級後換外觀
   const m=maps.town; m.objs=m.objs.filter(o=>!o.shop); m.rect(16,10,7,3,m.solid,0);
-  if(S.shop==0){ m.objs.push({s:'stall',shop:1,x:17*T,y:13*T-44,f:13*T-2}); m.rect(17,12,4,1,m.solid); }
-  else if(S.shop==1){ m.objs.push({s:'stall2',shop:1,x:16*T,y:13*T-44,f:13*T-2}); m.rect(16,12,6,1,m.solid); }
+  if(S.shop==0){ m.objs.push({s:'stall',shop:1,x:17*T,y:13*T-46,f:13*T-2}); m.rect(17,12,4,1,m.solid); }
+  else if(S.shop==1){ m.objs.push({s:'stall2',shop:1,x:16*T,y:13*T-46,f:13*T-2}); m.rect(16,12,6,1,m.solid); }
   else { m.objs.push({s:'store'+S.shop,shop:1,x:17*T,y:13*T-58,f:13*T-6}); m.rect(17,10,5,2,m.solid); }
   DOORS.store.x=17*T+(S.shop>=3?40:36);
 }
@@ -448,9 +448,9 @@ function drawPlots(){
   }
 }
 function drawCrop(p,i,x,y){
-  const s=p.deb||(p.g==0?'g0':p.g==1?'g1':p.c+p.g), a=ATLAS[s], f=Math.max(0,FX[i])/.35, q=Math.sin(f*Math.PI*2)*.28*f, dx=S.x-(x+8), near=Math.abs(dx)<13&&Math.abs(S.y-y-10)<10&&P.moving;
+  const s=p.deb||(p.g==0?'g0':p.g==1&&!ATLAS[p.c+1]?'g1':p.c+p.g), a=ATLAS[s], f=Math.max(0,FX[i])/.35, q=Math.sin(f*Math.PI*2)*.28*f, dx=S.x-(x+8), near=Math.abs(dx)<13&&Math.abs(S.y-y-10)<10&&P.moving;
   const lean=p.deb&&p.deb!='weed'||p.g==0?0:near?-Math.sign(dx||1)*.22:Math.sin(clock*1.8+i)*(p.deb?.06:.05);
-  cx.save(); cx.translate(x+8,y+(p.deb?15:14)); cx.transform(1+q*.6,0,-lean,1-q,0,0); if(p.s&&p.g>=3){ const k=1.4+Math.sin(clock*3)*.04; cx.scale(k,k); } cx.drawImage(img,a[0],a[1],a[2],a[3],-8,-a[3]+(p.g>=3?0:0),a[2],a[3]); cx.restore();
+  cx.save(); cx.translate(x+8,y+(p.deb?15:14)); cx.transform(1+q*.6,0,-lean,1-q,0,0); if(p.s&&p.g>=3){ const k=1.4+Math.sin(clock*3)*.04; cx.scale(k,k); } cx.drawImage(img,a[0],a[1],a[2],a[3],-a[2]/2,-a[3]+(p.deb?0:1),a[2],a[3]); cx.restore();
   if(p.c&&p.g>=3){ const k=(clock*.7+i*.37)%1.6; if(p.s){ cx.strokeStyle='rgba(255,228,138,.9)'; cx.lineWidth=1; const r=9+Math.sin(clock*4)*1.5; cx.beginPath(); for(let j=0;j<6;j++){ const A=clock*.8+j*1.047; cx.moveTo(x+8+Math.cos(A)*r,y+3+Math.sin(A)*r); cx.lineTo(x+8+Math.cos(A)*(r+4),y+3+Math.sin(A)*(r+4)); } cx.stroke(); } if(k<.4){ cx.fillStyle='#fff8d0'; const r=Math.sin(k/.4*Math.PI)*3; cx.fillRect(x+12-r,y+.5,r*2,1); cx.fillRect(x+11.5,y+1-r,1,r*2); } }
   if(p.c&&!p.w&&p.g<3){ const b=Math.sin(clock*4+i)*.8; cx.fillStyle='#34325a'; cx.beginPath(); cx.arc(x+13,y+b,3.6,0,7); cx.fill(); cx.fillStyle='#7fd0ff'; cx.beginPath(); cx.arc(x+13,y+.5+b,2,0,7); cx.moveTo(x+11.2,y-.3+b); cx.lineTo(x+13,y-2.8+b); cx.lineTo(x+14.8,y-.3+b); cx.fill(); }
 }
@@ -512,7 +512,7 @@ function render(){
     if(m.mount) drawMountObjs(L);
     if(m.mine||m.mount) for(const b of shots) L.push([b.y+10,()=>{ shadow(b.x,b.y+10,4); spr(cx,b.k,b.x-8,b.y-8); }]);
     if(m.mine){ L.push([m.start.y-14,()=>spr(cx,'ladder',m.start.x-8,m.start.y-38)]); if(m.spots.some(s=>s.id=='down')) spr(cx,'hole',m.exit.x-10,m.exit.y-9); if(m.chest) L.push([m.chest.y,()=>spr(cx,'f_chest',m.chest.x-10,m.chest.y-14)]); }
-    for(const n of m.nodes) if(vis(n.x,n.y)) L.push([n.y+4,()=>{ const s=n.sh>0?rand(-1.5,1.5):0; spr(cx,ATLAS[n.k]?n.k:'i_'+NODES[n.k].item, n.x-8+s, n.y-9); }]);
+    for(const n of m.nodes) if(vis(n.x,n.y)) L.push([n.y+4,()=>{ const s=n.sh>0?rand(-1.5,1.5):0; const q=ATLAS[n.k]?n.k:'i_'+NODES[n.k].item, A=ATLAS[q]; spr(cx,q, n.x-(A[2]>>1)+s, n.y+7-A[3]); }]);
     for(const e of enemies) if(vis(e.x,e.y)) L.push([e.y,()=>drawEnemy(e)]);
   }
   for(const c of customers) if(c.map==S.map&&!drawFly('c'+c.nid,c.c,c.x,c.y,L)) L.push([c.y,()=>{ shadow(c.x,c.y+2,5); person(c.c,c.x,c.y,c.d,c.w,c.mv,'n'); if(c.vip&&!c.say) label('！',c.x,c.y-40,'#34325a',9,'#ffc83c'); if(c.buy) itSpr(c.buy.k,c.x,c.y-26); if(c.inLine&&queue()[0]==c&&!c.say) label('結帳！',c.x,c.y-50+Math.sin(clock*5),'#34325a',7,'#ffc83c'); }]);
@@ -543,7 +543,7 @@ function render(){
   } else if(S.map=='lane'){ if(!panel&&!build) laneTags(tag);
   } else if(S.map=='town'){
     if(f>.72){ cx.globalCompositeOperation='lighter'; for(const [x,y] of LAMPS){ const g=cx.createRadialGradient(x+6,y-48,2,x+6,y-40,52); g.addColorStop(0,'rgba(255,170,90,.26)'); g.addColorStop(1,'rgba(255,150,80,0)'); cx.fillStyle=g; cx.fillRect(x-50,y-96,112,112); } cx.globalCompositeOperation='source-over'; }
-    if(!panel){ tag('開拓區 ▼',24*T,21.4*T); tag('家具店',DOORS.wares.x,14*T-68); tag('腳踏車行',BSHOP.x+36,BSHOP.y-57); tag('種子店',DOORS.shop.x,8*T-68); tag('工坊',DOORS.work.x,8*T-68); tag('合力樹',VT.x,VT.y+12); tag('公布欄',BOARD.x+16,BOARD.y-36); for(const p of PROJECTS) S.proj[p.id]?tag(p.name,DOORS[p.id].x,8*T-68):tag('待重建',LOTS[p.id].x+LOTS[p.id].w/2,4.2*T); tag('◀ 農場',2.2*T,6.6*T); tag('森林 ▶',34*T,6.6*T); }
+    if(!panel){ tag('開拓區 ▼',24*T,21.4*T); tag('家具店',DOORS.wares.x,14*T-68); tag('腳踏車行',BSHOP.x+36,BSHOP.y-74); tag('種子店',DOORS.shop.x,8*T-68); tag('工坊',DOORS.work.x,8*T-68); tag('合力樹',VT.x,VT.y+12); tag('公布欄',BOARD.x+16,BOARD.y-36); for(const p of PROJECTS) S.proj[p.id]?tag(p.name,DOORS[p.id].x,8*T-68):tag('待重建',LOTS[p.id].x+LOTS[p.id].w/2,4.2*T); tag('◀ 農場',2.2*T,6.6*T); tag('森林 ▶',34*T,6.6*T); }
   } else if(S.map=='forest') { label('◀ 小鎮',4.6*T,12.6*T,'#fff',7,'#34325acc'); label('雲頂山 ▲',TRAIL.x,TRAIL.y-46,'#fff',7,'#34325acc'); }
   for(const c of customers) if(c.say&&c.map==S.map) label(c.say,c.x,c.y-36,'#34325a',7,'#fff');
   drawGuide(); drawBuild(W,H);
@@ -596,9 +596,9 @@ function drawWork(A){
 function enemySprite(e){
   const a=ATLAS[e.k], E0=ENEMIES[e.k];
   if(e.k=='ghost'){ cx.globalAlpha=.88; cx.drawImage(img,a[0]+(e.d*8+Math.floor(clock*7)%8)*16,a[1],16,48,Math.round(e.x-8),Math.round(e.y-38),16,48); cx.globalAlpha=1; }
-  else if(e.k=='mole'){ const j=e.st=='wind'?rand(-1.2,1.2):0, h=e.st=='dash'?0:Math.abs(Math.sin(e.a))*2.5, sq=e.st=='wind'?.85:1; cx.drawImage(img,a[0],a[1],a[2],a[3],e.x-13+j,e.y-26*sq-h,26,28*sq); }
+  else if(e.k=='mole'){ const j=e.st=='wind'?rand(-1.2,1.2):0, h=e.st=='dash'?0:Math.abs(Math.sin(e.a))*2.5, sq=e.st=='wind'?.85:1; cx.drawImage(img,a[0],a[1],a[2],a[3],e.x-15+j,e.y+3-32*sq-h,30,32*sq); }
   else if(E0.sc){ const s=E0.sc, j=e.st=='wind'||e.st=='cast'?rand(-1.4,1.4):0, h=e.st=='dash'?0:Math.abs(Math.sin(e.a))*2, w=a[2]*s, hh=a[3]*s; cx.drawImage(img,a[0],a[1],a[2],a[3],e.x-w/2+j,e.y+4-hh-h,w,hh); }
-  else { const h=8+Math.sin(e.a*2)*3; shadow(e.x,e.y+3,7); cx.drawImage(img,a[0],a[1],a[2],41,e.x-20,e.y-26-h+4,40,26); }
+  else { const h=8+Math.sin(e.a*2)*3; shadow(e.x,e.y+3,7); cx.drawImage(img,...a,e.x-21,e.y-24-h,42,28); }
 }
 function drawEnemy(e){
   const E=ENEMIES[e.k], sq=e.sq>0?Math.sin(e.sq/.16*Math.PI)*.2:0; if(sq){ cx.save(); cx.translate(e.x,e.y); cx.scale(1+sq,1-sq); cx.translate(-e.x,-e.y); } enemySprite(e); if(e.hit>0){ cx.globalCompositeOperation='lighter'; enemySprite(e); cx.globalCompositeOperation='source-over'; } if(e.fz>0||e.burn>0) drawStatus(e); if(sq) cx.restore();
