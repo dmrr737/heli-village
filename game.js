@@ -8,7 +8,7 @@ const DEBRIS=['weed','weed','twig','weed','rock','weed',null,'twig'];
 function freshState(){
   const o={v:5,day:1,t:0,coins:START_COINS,inv:{},seeds:{carrot:6},cost:{seed_carrot:4},price:{},disc:100,shop:0,shelf:[],love:{},met:{},
     plots:Array.from({length:PLOT_MAX},(_,i)=>i>=40?blankPlot():({deb:i%8>1&&i%8<6&&i<8?DEBRIS[i%4]:Math.random()<.6?pick(DEBRIS):null,till:0,c:null,g:0,p:0,w:0})),up:{hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0,tractor:0},proj:{},bag:{},hp:100,sel:'carrot',
-    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'carrot',econ:0,offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,alc:{},psh:{},pbk:{},pcb:{},pvu:{},pmp:{},pch:{},snow:{},slp:{},sno:0,horses:{},rd:{},bets:{},filt:{},hop:{},bikes:{},trk:null,mach:{},gh:{},tech:{},rub:{},fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbs:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
+    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'carrot',econ:0,offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,alc:{},psh:{},pbk:{},pcb:{},pvu:{},pmp:{},pch:{},snow:{},slp:{},npx:{},bots:{},hg:{},trk2:{},sno:0,horses:{},rd:{},bets:{},filt:{},hop:{},bikes:{},trk:null,mach:{},gh:{},tech:{},rub:{},fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbs:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
   o.today.start=o.coins; for(const k in ITEMS) o.price[k]=ITEMS[k].base; return o;
 }
 const me=()=>S.players[S.cur]||{c:0,kills:0,crops:0,sold:0,days:0};
@@ -27,7 +27,7 @@ function checkQuest(){ if(net.on&&!net.leader) return hud(); let q; while((q=QUE
 function log(k,n,rev){ const s=S.today.sales[k]||(S.today.sales[k]={n:0,rev:0,cost:0}); s.n+=n; s.rev+=rev; s.cost+=(S.cost[k]||0)*n; }
 
 const tierOpen=k=>{ const C=CROPS[k]; return !C.rare&&(!C.tier||C.tier==1&&(S.stat.harvest||0)>=6||S.shop>=1); }, cropOpen=k=>CROPS[k].season!=season()?S.map=='gh'&&S.seeds[k]>0:S.seeds[k]>0||tierOpen(k), seedP=(k,q)=>disc(inSeason(k)?q:q*2);
-const openCrops=()=>CROP_KEYS.filter(cropOpen).concat(S.seeds.iceflower>0?['iceflower']:[]), recipeOpen=r=>S.rec?.[r.out]?true:r.find?false:r.folk?(S.love[r.folk]||0)>=9||S.stat['learn_'+r.folk]>0:r.lv<=S.shop;
+const openCrops=()=>CROP_KEYS.filter(cropOpen).concat(HERBS.filter(k=>S.seeds[k]>0&&(k=='iceflower'||S.map=='land'))), recipeOpen=r=>S.rec?.[r.out]?true:r.find?false:r.folk?(S.love[r.folk]||0)>=9||S.stat['learn_'+r.folk]>0:r.lv<=S.shop;
 const bigPacks=()=>{ if(S.up.tractor&&S.offers) for(const k of CROP_KEYS) if(S.offers[k]&&!S.offers[k].some(o=>o[0]==20)) S.offers[k].push([20,Math.round(20*CROPS[k].seed*.85)]); }; // 有耕耘機後，種子店賣 20 包的大包裝
 function rollDay(){
   const sell=Object.keys(ITEMS).filter(k=>ITEMS[k].kind=='crop'?cropOpen(k)&&inSeason(k):ITEMS[k].kind=='food'?!ITEMS[k].q&&known(k):ITEMS[k].kind=='wild');
@@ -81,7 +81,7 @@ function hud(){
   const n=bagCount(); $('bagn').textContent=`${n}/${BAGS[S.up.bag]}`; $('bag').classList.toggle('full',n>=BAGS[S.up.bag]); $('atk').textContent=atk();
   const q=QUESTS[S.quest]; $('quest').innerHTML=q?`<b>目標</b> ${q.t}${q.n>1&&q.k!='shoplv'?`（${Math.min(S.stat[q.k]||0,q.n)}/${q.n}）${pbar(S.stat[q.k]||0,q.n)}`:''}`:'<b>村莊重建完成！</b> 繼續挑戰更高利潤';
   const food=FOODS.reduce((a,k)=>a+(S.inv[k]||0),0);
-  const inWild=wild(); if(!cropOpen(S.sel)||S.sel=='iceflower'&&!(S.seeds.iceflower>0)) S.sel=openCrops()[0]||'carrot'; $('hpc').hidden=!inWild; $('bag').hidden=!inWild; $('mpc').hidden=$('magicb').hidden=!inWild||!S.up.wand; mpHud(); $('rollb').hidden=!inWild; $('quest').hidden=inWild&&innerWidth<600; $('hot').hidden=!!maps[S.map].room&&S.map!='gh';
+  const inWild=wild(); if(!cropOpen(S.sel)||HERBS.includes(S.sel)&&!(S.seeds[S.sel]>0)) S.sel=openCrops()[0]||'carrot'; $('hpc').hidden=!inWild; $('bag').hidden=!inWild; $('mpc').hidden=$('magicb').hidden=!inWild||!S.up.wand; mpHud(); $('rollb').hidden=!inWild; $('quest').hidden=inWild&&innerWidth<600; $('hot').hidden=!!maps[S.map].room&&S.map!='gh';
   const bar=!inWild? openCrops().map((k,i)=>`<button data-seed="${k}" class="${S.sel==k?'on':''}" aria-label="${ITEMS[k].name}種子">${gd(k,42)}<b>${S.seeds[k]||0}</b><kbd>${i+1}</kbd></button>`).join('')+`<button data-meal aria-label="餐盒">${ic('i_soup')}<b>${edibles().length?'吃':''}</b><kbd>F</kbd></button>`
     : elBtns()+`<button data-eat aria-label="吃料理">${ic('i_soup')}<b>${food}</b><kbd>F</kbd></button><button data-meal aria-label="餐盒"><b style="position:static">餐盒</b><kbd>G</kbd></button>`;
   if($('hot').dataset.h!=bar){ $('hot').innerHTML=bar; $('hot').dataset.h=bar; }
@@ -100,7 +100,7 @@ function interact(id){
   if(a=='folk'&&!FOLK[b].nb){ const f=FOLK[b]; f.d=Math.abs(S.x-f.x)>Math.abs(S.y-f.y)?(S.x>f.x?0:2):(S.y>f.y?3:1); let gift='';
     if(S.met[b]!=S.day){ S.met[b]=S.day; S.love[b]=(S.love[b]||0)+1; if(S.love[b]%3==0){ const k=giftSeed(); S.seeds[k]=(S.seeds[k]||0)+3; gift=`　這 3 包${ITEMS[k].name}種子送你！`; } sfx('get'); }
     const r=RECIPES.find(r=>r.folk==b), h=Math.min(10,Math.floor((S.love[b]||0)/3)); let extra=''; if(r&&recipeOpen(r)&&!S.stat['learn_'+b]){ S.stat['learn_'+b]=1; extra=`<br>我們是好朋友了，教你做「${ITEMS[r.out].name}」！回家的爐子可以煮。`; sfx('win'); }
-    slotAt=b; return say(f.name,f.c,(madAt(b)?pick(MADSAY):pick(f.say)).replace('{hot}',ITEMS[S.hot].name)+gift+extra+`<br><span class="hearts">${'♥'.repeat(h)}<i>${'♥'.repeat(10-h)}</i></span>`,[...(S.gift[b]==S.day?[]:[['送禮物','give']]),['再見','close']]); }
+    slotAt=b; return say(f.name,f.c,(madAt(b)?pick(MADSAY):pick(f.say)).replace('{hot}',ITEMS[S.hot].name)+gift+extra+`<br><span class="hearts">${'♥'.repeat(h)}<i>${'♥'.repeat(10-h)}</i></span>`,[...(S.gift[b]==S.day?[]:[['送禮物','give']]),...potBtn(b),['再見','close']]); }
   if(a=='slot'){ slotAt=+b; return openPanel('slot'); }
   if(id=='till'){ const c=queue()[0]; if(c){ if(Math.abs(c.x-maps.store.till.x)<4){ if(net.on&&!net.owner){ if(c.asked) return; c.asked=1; sendOp(net.ownerId,{a:'serve',i:c.nid}); sfx('coin'); } else checkout(c,1); bump('serve'); } return; } return openMerge(); }
   if(id=='price') return openPanel('counter');

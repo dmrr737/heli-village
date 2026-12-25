@@ -22,7 +22,7 @@ function drawRubs(L){ const m=maps.land; for(const i of m.rub||[]){ const [k,X,Y
 
 // ---- 開墾的農地：和農場一樣按季節種，河流 2 格內會自動澆水
 const SOIL0=96, SOILN=48, soilOf=i=>S.plots[i]?.at, soilAt=(x,y)=>{ const k=x+'_'+y; for(let i=SOIL0;i<SOIL0+SOILN;i++) if(S.plots[i]?.at==k) return i; return -1; };
-const soilIds=()=>{ const o=[]; for(let i=SOIL0;i<SOIL0+SOILN;i++) if(soilOf(i)) o.push(i); return o; }, plotIds=()=>S.map=='gh'?Array.from({length:16},(_,i)=>80+i):S.map=='land'?soilIds():Array.from({length:fieldN()},(_,i)=>i), plotMap=i=>i<80?'farm':i<SOIL0?'gh':'land';
+const soilIds=()=>{ const o=[]; for(let i=SOIL0;i<SOIL0+SOILN;i++) if(soilOf(i)) o.push(i); return o; }, plotIds=()=>S.map=='gh'?Array.from({length:16},(_,i)=>80+i):S.map=='land'?soilIds().concat(hgIds()):Array.from({length:fieldN()},(_,i)=>i), plotMap=i=>i<80?'farm':i<SOIL0?'gh':i<144?'land':'hg';
 const wetSoil=i=>{ const at=soilOf(i); if(!at||!maps.land.tk) return false; const [x,y]=at.split('_').map(Number); for(let b=-2;b<3;b++) for(let a=-2;a<3;a++) if(landTk(x+a,y+b)=='water') return true; return false; };
 function soilFix(m){ // 每一格農地對到一筆作物資料；兩台同時開墾撞在一起時，由領頭的補上
   const have=new Set(), D=S.deco.land||{}; for(let i=SOIL0;i<SOIL0+SOILN;i++){ const p=S.plots[i]; if(!p?.at) continue; if(D['f'+p.at]!='soil'||have.has(p.at)){ if(!net.on||net.leader) S.plots[i]=blankPlot(); } else have.add(p.at); }

@@ -212,7 +212,7 @@ talkNb=function(id){ const b=NB[id], f=FOLK[id], n=nbs(); f.d=Math.abs(S.x-f.x)>
     if(love>=30&&!n['ph_'+id]){ n['ph_'+id]='1'; S.furn['pho_'+id]=(S.furn['pho_'+id]||0)+1; sfx('grand'); save(); later(.3,()=>cheer({big:1,tag:'收到照片！',icon:furnPic('pho_'+id,64),title:b.name+'的照片',sub:'按「布置」可以擺在家裡或農場'})); return nsay(id,[NT[id].photo],[]); } }
   if(!asleep&&!mad) P.aside=P.nbKeep; else if(mad) P.aside='';
   const btns=[]; if(!asleep&&!mad){ if(s) btns.push([`${NB[s.who[0]].name==b.name?'你在煩惱什麼？':'怎麼了？'}`,'nba="story"']); else if(canAsk(id)) btns.push(['有什麼要幫忙的嗎？','nba="ask"']); }
-  if(S.gift[id]!=S.day&&!asleep) btns.push(['送禮物','give']); btns.push(['再見','close']);
+  if(S.gift[id]!=S.day&&!asleep) btns.push(['送禮物','give']); if(!asleep&&!mad) btns.push(...potBtn(id)); btns.push(['再見','close']);
   nsay(id,parts0,btns,note); hud(); };
 function nickAsk(id){ const N=NT[id].nick, i=P.nick%N.length; nsay(id,[NT[id].nickAsk.replace('{n}',N[i])],[['好啊',`nba="nick:${i}"`],['換一個','nba="nicknext"'],['叫名字就好','nba="nick:-"']]); }
 document.addEventListener('click',e=>{ const b=e.target.closest?.('[data-nba]'); if(!b) return; e.stopPropagation(); const a=b.dataset.nba, id=slotAt; b.blur();

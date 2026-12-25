@@ -9,7 +9,7 @@ const warePanel=()=>wrap('家具店', hello('wares','今天擺出來的都可以
 function buyWare(k){ const F=FURN[k], p=warePrice(k); if(!F||F.house||S.coins<p) return; S.coins-=p; S.today.invest+=p; S.furn[k]=(S.furn[k]||0)+(F.n||1); bump('ware'); sfx('coin'); toast(`${F.name}送到倉庫了，按「布置」就能擺`); }
 // ---- 家具功能
 function useDeco(c){ const d=decoList(maps[S.map]).find(d=>d.c==c); if(!d) return; const u=FURN[d.k].use;
-  if(u=='mach') return machUse(c); if(u=='gh') return enterGh(); if(u=='lab') return openPanel('lab'); if(u=='alch') return openAlch(); if(u=='bed') return interact('bed'); if(u=='book'||u=='goals'||u=='who') return openPanel(u);
+  if(u=='mach') return machUse(c); if(u=='gh') return enterGh(); if(u=='lab') return openPanel('lab'); if(u=='alch') return openAlch(); if(u=='robo') return openPanel('bot'); if(u=='sweet') return sweetUse(c); if(u=='bottle') return bottleUse(c); if(u=='herbg') return openPanel('hgt'); if(u=='bed') return interact('bed'); if(u=='book'||u=='goals'||u=='who') return openPanel(u);
   if(u=='grill'){ if(!(S.inv.fishS>0&&S.inv.wood>0)) return toast('烤魚需要 1 條小溪魚和 1 個木材'); const c0=(S.cost.fishS||0)+(S.cost.wood||0); S.inv.fishS--; S.inv.wood--; P.act={k:'lift',i:-1,t:0,d:.85,hit:9,list:[]}; P.hold='grill'; addItem('grill',1,c0); bump('cook'); sfx('lift'); float(S.map,S.x,S.y-48,'烤魚 +1','#fff3a8'); save(); hud(); } }
 const RANGE=3, inRange=(d,i)=>{ const x=FIELD.x+i%8, y=FIELD.y+(i>>3); return Math.abs(d.x-x)<=RANGE&&Math.abs(d.y-y)<=RANGE; };
 const farmHas=(k,i)=>Object.entries(S.deco.farm||{}).some(([c,v])=>{ if(v!=k) return false; const q=c.slice(1).split('_'); return inRange({x:+q[0],y:+q[1]},i); });

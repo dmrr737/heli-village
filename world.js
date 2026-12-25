@@ -9,7 +9,7 @@ function spr(c, n, x, y){ const a = ATLAS[n]; c.drawImage(img, a[0],a[1],a[2],a[
 // 物品以底邊中央為準（袋裝、籃、禮盒的圖比單個大）
 const itSpr=(k,x,b)=>{ const a=ATLAS['i_'+k]; if(a) spr(cx,'i_'+k,Math.round(x-a[2]/2),Math.round(b-a[3])); };
 
-const FIELD = {x:4, y:13, w:8}, PLOT_MAX=144, GHF={x:2,y:4,w:8,rows:2,b:80}, blankPlot=()=>({deb:null,till:0,c:null,g:0,p:0,w:0}); // 農田一排 8 格，擴建後往南加
+const FIELD = {x:4, y:13, w:8}, PLOT_MAX=156, GHF={x:2,y:4,w:8,rows:2,b:80}, blankPlot=()=>({deb:null,till:0,c:null,g:0,p:0,w:0}); // 農田一排 8 格，擴建後往南加
 const rowsAt=l=>[3,5,7,10][l||0], fieldRows=()=>rowsAt(S.up.field), fieldN=()=>fieldRows()*8;
 const BOARD = {x:23*T, y:13*T};
 const LOTS = {inn:{x:15*T, w:48}, smith:{x:20*T, w:58}, lib:{x:25*T+8, w:80}};
@@ -208,7 +208,7 @@ function takeBag(item,n,from){
 }
 function emptyBag(){ let n=0; for(const k in S.bag){ addItem(k,S.bag[k],0); n+=S.bag[k]; } S.bag={}; if(n) toast(`背包裡的 ${n} 件物品已放進倉庫`); hud(); }
 
-function plotAt(x,y){ if(S.map=='land') return maps.land.tk?.[y*LW+x]=='soil'?soilAt(x,y):-1; if(S.map=='gh'){ const a=x-GHF.x, b=y-GHF.y; return a<0||a>=GHF.w||b<0||b>=GHF.rows?-1:GHF.b+b*GHF.w+a; } const a=x-FIELD.x, b=y-FIELD.y; if(a<0||a>=FIELD.w||b<0||b>=fieldRows()) return -1; return b*FIELD.w+a; }
+function plotAt(x,y){ if(S.map=='land') { const h=hgAt(x,y); if(h>=0) return h; } if(S.map=='land') return maps.land.tk?.[y*LW+x]=='soil'?soilAt(x,y):-1; if(S.map=='gh'){ const a=x-GHF.x, b=y-GHF.y; return a<0||a>=GHF.w||b<0||b>=GHF.rows?-1:GHF.b+b*GHF.w+a; } const a=x-FIELD.x, b=y-FIELD.y; if(a<0||a>=FIELD.w||b<0||b>=fieldRows()) return -1; return b*FIELD.w+a; }
 const tillable=()=>S.map=='farm'||S.map=='gh'||S.map=='land';
 function target(){ const v=DV[P.dir]; return plotAt(Math.floor((S.x+v[0]*9)/T), Math.floor((S.y-1+v[1]*9)/T)); }
 function plotAction(i){
@@ -228,7 +228,7 @@ function areaOf(kind,i){
   else for(let b=-1;b<2;b++) for(let a=-1;a<2;a++) add(x+v[0]+a,y+v[1]+b);
   return out;
 }
-const plotXY = i => i>=96?(([x,y])=>[x*T+8,y*T+8])((S.plots[i].at||'0_0').split('_').map(Number)):i>=GHF.b?[(GHF.x+i%8)*T+8,(GHF.y+((i-GHF.b)>>3))*T+8]:[(FIELD.x+i%8)*T+8,(FIELD.y+(i>>3))*T+8];
+const plotXY = i => i>=144?hgXY(i):i>=96?(([x,y])=>[x*T+8,y*T+8])((S.plots[i].at||'0_0').split('_').map(Number)):i>=GHF.b?[(GHF.x+i%8)*T+8,(GHF.y+((i-GHF.b)>>3))*T+8]:[(FIELD.x+i%8)*T+8,(FIELD.y+(i>>3))*T+8];
 const folkSpots = () => nbSpots().concat(catSpot(),Object.entries(FOLK).filter(([,f])=>f.map==S.map).map(([id,f])=>({id:'folk-'+id, t:'和'+f.name+'聊天', x:f.x, y:f.y, r:22})));
 const farmSpots = () => [
   {id:'mail', t:hasMail()?'讀信':'看信箱', x:8*T+8, y:8*T, r:14}, ...TREE_X.map((x,i)=>({id:'tree-'+i, t:treeText(i), x, y:8*T, r:15})), ...(S.coop?[]:[{id:'coop', t:'看雞舍計畫', x:21*T+8, y:8*T+4, r:24}]),
@@ -245,7 +245,7 @@ function updateHens(dt){ for(const h of HENS){ if((h.tm-=dt)<0){ h.tm=rand(1,3.2
 function liftUp(k,n=1){ P.act={k:'lift',i:-1,t:0,d:.85,hit:9,list:[]}; P.hold=k; addItem(k,n,0); sfx('lift'); float(S.map,S.x,S.y-48,`${ITEMS[k].name} +${n}`,'#fff3a8'); hud(); }
 const biting=()=>P.fish&&P.fish.t>P.fish.bite;
 function updateFish(dt,moving){ const f=P.fish; if(!f) return; const w=f.t; f.t+=dt; if(w<=f.bite&&f.t>f.bite){ const r=RARE[f.k]>=2; sfx(r?'find':'bell'); burst(f.x,f.y,r?'#ffe48a':'#bfe8ff',r?16:8); float(S.map,f.x,f.y-12,r?'！！':'！',r?'#ffe48a':'#fff'); if(r) ringFx(f.x,f.y,'#ffe48a',26); } if(f.t>f.bite+[1,1.5,1.8][S.up.rod||0]){ P.fish=null; toast('魚跑掉了，再試一次'); } else if(moving) P.fish=null; }
-function nearSpot(){ let b=null,bd=1e9; for(const s of (S.map=='farm'?farmSpots():S.map=='town'?townSpots():S.map=='lane'||S.map=='nbh'||S.map=='forest'||S.map=='mount'?maps[S.map].spots.concat(folkSpots(),snowSpots()):maps[S.map].spots).concat(decoSpots())){ const d=dist(s,S); if(d<(s.r||22)&&d<bd){b=s;bd=d;} } return b; }
+function nearSpot(){ let b=null,bd=1e9; for(const s of (S.map=='farm'?farmSpots():S.map=='town'?townSpots():S.map=='lane'||S.map=='nbh'||S.map=='forest'||S.map=='mount'||S.map=='beach'?maps[S.map].spots.concat(folkSpots(),snowSpots()):maps[S.map].spots).concat(decoSpots())){ const d=dist(s,S); if(d<(s.r||22)&&d<bd){b=s;bd=d;} } return b; }
 
 let lastPlot=-1;
 const DUR={till:.46, water:.55, plant:.4, clear:.42, harvest:.95};
@@ -254,7 +254,7 @@ function workHit(A){
   const each=(fn)=>A.list.forEach((j,n)=>later(n*.045,()=>{ if(plotAction(j).k!=A.k) return; const [x,y]=plotXY(j); fn(S.plots[j],x,y,j,pitch(chain(A.k))); praise(A.k,chainS[A.k].n,S.x,S.y-40); FX[j]=.35; bump(A.k); }));
   if(A.k=='till'){ P.shake=.09; each((p,x,y,j,q)=>{ p.till=1; burst(x,y,'#8a5a2c',10); burst(x,y,'#c98d4f',5); sfx('dig',q); }); }
   else if(A.k=='water') each((p,x,y,j,q)=>{ p.w=1; burst(x,y+2,'#bfe8ff',5); ringFx(x,y+3,'#bfe8ff',11); sfx('water',q/2); });
-  else if(A.k=='plant') each((p,x,y,j,q)=>{ S.seeds[S.sel]--; p.c=S.sel; p.s=0; p.g=0; p.p=0; p.w=S.up.water&&plotMap(j)!='gh'?1:0; sfx('plant',q); });
+  else if(A.k=='plant') each((p,x,y,j,q)=>{ S.seeds[S.sel]--; p.c=S.sel; p.s=0; p.g=0; p.p=0; p.w=S.up.water&&plotMap(j)!='gh'&&plotMap(j)!='hg'?1:0; sfx('plant',q); });
   else if(A.k=='clear') each((p,x,y,j,q)=>{ const d=p.deb; p.deb=null; burst(x,y,d=='rock'?'#b8b2c0':d=='twig'?'#a8693a':'#7fbf4c',12); sfx(d=='rock'?'hit':'pull',q); if(d=='twig') dropFx('wood',x,y); if(d=='twig'){ addItem('wood',1,0); float('farm',x,y-10,'+1 木材','#fff3a8'); } });
   else if(A.k=='harvest'){ const p=S.plots[A.i], [x,y]=plotXY(A.i), k=p.c, big=p.s, n=CROPS[k].n||1, q=chain('harvest'); p.s=0; const lk=fxOn('harvest')&&Math.random()<.4?1:0; if(lk) addItem(k,1,S.cost['seed_'+k]||0); P.hold=k; P.stop=calm?0:.04; if(big){ addItem(k,2,S.cost['seed_'+k]||0); glowUp(1,S.x,S.y-60); cheer({tag:'閃亮大作物！',icon:ic('i_'+k,4),title:`特大號${ITEMS[k].name}`,sub:'多收 2 個，微光 +1'}); } burst(x,y,'#8a5a2c',12); sfx('pull'); addItem(k,1,S.cost['seed_'+k]||0); const C=CROPS[k]; if(C.n) addItem(k,C.n-1,S.cost['seed_'+k]||0); if(C.again){ p.g=2;p.p=0;p.w=0; } else { p.c=null;p.g=0;p.w=0;p.p=0; } me().crops++; if(plotMap(A.i)=='gh') bump('ghcrop');
     later(.18,()=>{ sfx('lift',pitch(q)/2); praise('harvest',q,S.x,S.y-58); ringFx(S.x,S.y-36,'#ffe48a',big?48:22); float(S.map,S.x,S.y-46,ITEMS[k].name+' +'+(n+(big?2:0)+lk)+(lk?'　幸運！':''),'#fff3a8'); for(let n=0;n<8;n++) parts.push({x:S.x,y:S.y-36,vx:Math.cos(n*.785)*55,vy:Math.sin(n*.785)*55,t:.4,col:'#ffe48a',g:0}); }); bump('harvest'); A.list.filter(j=>j!=A.i).forEach((j,n)=>later(.1+n*.05,()=>reap(j))); }
@@ -353,10 +353,10 @@ function roll(){ if(!wild()||P.roll||P.rollCd>0||fade||P.act) return; let x=(key
 function unstick(){ const m=maps[S.map]; for(let r=2;r<80;r+=3) for(let a=0;a<16;a++){ const x=S.x+Math.cos(a*.3927)*r, y=S.y+Math.sin(a*.3927)*r; if(x>8&&x<m.w*T-8&&!blocked(m,x,y)){ S.x=x; S.y=y; return; } } }
 function updateField(dt){
   const sp=(S.proj.lib?1.2:1)*(treeLv()>=2?1.1:1)*dt;
-  S.plots.forEach((p,i)=>{ if(FX[i]>0) FX[i]-=dt; if(p.c&&p.g<3){ if(plotMap(i)=='gh'){ if(!p.w&&ghU()>0){ S.gh.u=ghU()-1; p.w=1; } } else if(S.up.water||S.rain||i>=96&&!p.w&&wetSoil(i)) p.w=1; if(p.w){ p.p+=sp*(plotMap(i)=='gh'&&ghAt()&&windy(ghAt())?1.4:1); if(p.p>=CROPS[p.c].sec*((S.stat.harvest||0)<6?.5:1)) grow(p,i); } } });
+  S.plots.forEach((p,i)=>{ if(FX[i]>0) FX[i]-=dt; if(p.c&&p.g<3){ if(plotMap(i)=='gh'){ if(!p.w&&ghU()>0){ S.gh.u=ghU()-1; p.w=1; } } else if(plotMap(i)=='hg'){ if(!p.w&&hgU()>0){ S.hg.u=hgU()-1; p.w=1; } } else if(S.up.water||S.rain||i>=96&&!p.w&&wetSoil(i)) p.w=1; if(p.w){ p.p+=sp*(plotMap(i)=='gh'&&ghAt()&&windy(ghAt())?1.4:1); if(p.p>=CROPS[p.c].sec*((S.stat.harvest||0)<6?.5:1)) grow(p,i); } } });
 }
 function grow(p,i){ p.g++; if(p.g==3){ S.grown=(S.grown||0)+1; p.s=S.grown%10==0?1:0; } // 每長成 10 株，第 10 株是閃亮大作物
-  p.p=0; p.w=S.up.water&&plotMap(i)!='gh'?1:0; FX[i]=.35; const [x,y]=plotXY(i); if(S.map==plotMap(i)){ for(let n=0;n<5;n++) parts.push({x:x+rand(-6,6),y:y+rand(-8,2),vx:0,vy:-28,t:.5,col:p.g>=3?'#ffe48a':'#c8f59a',g:0}); if(p.g>=3) sfx('ripe'); } }
+  p.p=0; p.w=S.up.water&&plotMap(i)!='gh'&&plotMap(i)!='hg'?1:0; FX[i]=.35; const [x,y]=plotXY(i); if(S.map==plotMap(i).replace('hg','land')){ for(let n=0;n<5;n++) parts.push({x:x+rand(-6,6),y:y+rand(-8,2),vx:0,vy:-28,t:.5,col:p.g>=3?'#ffe48a':'#c8f59a',g:0}); if(p.g>=3) sfx('ripe'); } }
 function updateEnemies(dt){
   const m=maps[S.map=='mine'||S.map=='mount'?S.map:'forest'], on=wild();
   for(const e of [...enemies]){ const E=ENEMIES[e.k];
@@ -479,7 +479,7 @@ function render(){
   const L=[]; drawDecoObjs(m,L);
   const vis=(x,y)=>x>cam.x-90&&x<cam.x+W+10&&y>cam.y-70&&y<cam.y+H+50;
   for(const o of m.objs) if(vis(o.x,o.y)) L.push([o.f,()=>spr(cx,o.s,o.x,o.y)]);
-  for(const id in FOLK){ const f=FOLK[id]; if(f.map==S.map&&!drawFly('f'+id,f.c,f.x,f.y,L)) L.push([f.y,()=>{ shadow(f.x,f.y+2,5); person(f.c,f.x,f.y,f.d,f.w||0,f.mv,'n'); if(f.nb&&!S.nb[id]) label('！',f.x,f.y-36+Math.sin(clock*4),'#34325a',9,'#ffc83c'); else if(f.emo) label(f.emo,f.x,f.y-35,'#34325a',7,'#fff'); }]); }
+  for(const id in FOLK){ const f=FOLK[id]; if(f.map==S.map&&!npDraw(id,f,L)&&!drawFly('f'+id,f.c,f.x,f.y,L)) L.push([f.y,()=>{ shadow(f.x,f.y+2,5); person(f.c,f.x,f.y,f.d,f.w||0,f.mv,'n'); if(f.nb&&!S.nb[id]) label('！',f.x,f.y-36+Math.sin(clock*4),'#34325a',9,'#ffc83c'); else if(f.emo) label(f.emo,f.x,f.y-35,'#34325a',7,'#fff'); }]); }
   drawNbFinds(L);
   if(S.map=='farm'){
     drawPlots(); drawTracs(L);
@@ -499,7 +499,7 @@ function render(){
     }
   } else if(S.map=='derby'){ drawDerbyObjs(L);
   } else if(S.map=='beach'){ drawSea(); drawBeachObjs(L);
-  } else if(S.map=='land'){ drawPlots(); for(const i of soilIds()){ const p=S.plots[i], [x,y]=plotXY(i); if(p.c) L.push([y+4,()=>drawCrop(p,i,x-8,y-8)]); } drawRubs(L);
+  } else if(S.map=='land'){ drawPlots(); for(const i of soilIds().concat(hgIds())){ const p=S.plots[i], [x,y]=plotXY(i); if(p.c) L.push([y+4,()=>drawCrop(p,i,x-8,y-8)]); } drawRubs(L);
   } else if(S.map=='lane'){
   } else if(m.room){
     if(S.map=='gh'){ drawPlots(); drawGhTank(L); for(let i=GHF.b;i<GHF.b+GHF.rows*8;i++){ const p=S.plots[i], [x,y]=plotXY(i); if(p.c) L.push([y+4,()=>drawCrop(p,i,x-8,y-8)]); } }

@@ -10,7 +10,7 @@ Object.assign(NOTES,{chip:'從海裡撈起來居然還會亮。過濾裝置少�
 const drawTank=(c,x,y,d,t)=>{ spr(c,'f_tank',x-1,y-15); for(const [k,sp,o,h] of [['i_puffer',.7,0,-12],['i_shrimp',1.1,2,-5]]){ const q=Math.sin(t*sp+o), f=Math.cos(t*sp+o)>0; c.save(); c.translate(x+16+q*8,y+h+Math.sin(t*2+o)); c.scale(f?-.6:.6,.6); c.drawImage(img,...ATLAS[k],-8,-8,16,16); c.restore(); } };
 Object.assign(FURN,{tank:{name:'水族箱',fx:'河豚和溪蝦在裡面游泳',w:2,h:1,d:drawTank,coin:120,need:{puffer:1,shrimp:2,crystal:1},at:'both'},mstat:{name:'美人魚雕像',fx:'手上捧著真的珍珠',w:1,h:1,s:'f_mstat',coin:150,need:{pearl:2,orei:6},at:'both'}});
 const spotNow=()=>S.map=='beach'?(S.y>15.4*T?'pier':'shore'):S.map;
-function fishTable(k=spotNow()){ const w=SPOTS[k][2], o={}, b=(S.up.rod>1?1.4:1)*(fxOn('fish')?1.6:1); let s=0; for(const i in w) s+=o[i]=w[i]*(RARE[i]>=2?b:1)*(i=='mermaid'&&fxOn('p_siren')?2:1); for(const i in o) o[i]/=s; return o; }
+function fishTable(k=spotNow()){ const w=SPOTS[k][2], o={}, b=(S.up.rod>1?1.4:1)*(fxOn('fish')?1.6:1); let s=0; for(const i in w) s+=o[i]=w[i]*(RARE[i]>=2?b:1)*(i=='mermaid'&&sirenOn()?2:1); for(const i in o) o[i]/=s; return o; }
 function rollFish(k){ const t=fishTable(k); let r=Math.random(); for(const i in t) if((r-=t[i])<0){ if(MYTH[i]&&S.stat['day_'+i+'_'+S.cur]==S.day) return k=='shore'||k=='pier'?'crab':'fishM'; return i; } return Object.keys(t)[0]; }
 const STREAM={x:28,y:20,w:10,h:4}, LAKE={x:12,y:58,w:6,h:3}, waterOf=()=>({farm:POND,forest:STREAM,mount:LAKE})[S.map];
 function drawPond(c,R){ const a=ATLAS.pond; for(let y=0;y<R.h;y++) for(let x=0;x<R.w;x++){ const u=x==0?0:x==R.w-1?2:1, v=y==0?0:y==R.h-1?2:1; c.drawImage(img,a[0]+u*T,a[1]+v*T,T,T,(R.x+x)*T,(R.y+y)*T,T,T); } }
@@ -28,7 +28,7 @@ let myth=null; const fishIn=()=>Object.keys(ITEMS).filter(k=>ITEMS[k].kind=='fis
 const takeJunk=n=>{ for(const k of JUNK) while(n>0&&S.inv[k]>0){ S.inv[k]--; n--; } };
 const wpick=l=>{ let r=Math.random()*l.reduce((a,x)=>a+x[1],0); for(const [k,w] of l) if((r-=w)<0) return k; return l[0][0]; };
 function mythRise(k,f){ S.stat['day_'+k+'_'+S.cur]=S.day; bump('myth_'+k); const first=S.stat['myth_'+k]==1; if(k=='goddess'&&first) glowUp(3); for(let i=0;i<5;i++) later(i*.12,()=>{ ringFx(f.x,f.y,k=='goddess'?'#dff6ff':'#8ff0d8',20+i*12); burst(f.x+rand(-14,14),f.y,'#bfe8ff',12); }); sfx('grand'); P.act={k:'lift',i:-1,t:0,d:.9,hit:9,list:[]}; P.hold=null;
-  const ev=k=='goddess'?wpick([['axe',45],['bless',20],['angry',20],['wash',15]]):fxOn('p_siren')?wpick([['gift',60],['song',40]]):wpick([['song',35],['trade',35],['prank',15],['gift',15]]); later(.8,()=>openMyth(k,ev)); }
+  const ev=k=='goddess'?wpick([['axe',45],['bless',20],['angry',20],['wash',15]]):sirenOn()?wpick([['gift',60],['song',40]]):wpick([['song',35],['trade',35],['prank',15],['gift',15]]); later(.8,()=>openMyth(k,ev)); }
 function openMyth(who,ev){ if(ended||panel) return; const it=pick([['金釣竿','木釣竿'],['金水壺','舊水壺'],['金鍋子','鐵鍋子']]); myth={who,ev,it}; const M={
   axe:[`「你剛剛掉的是這支${it[0]}，還是這支${it[1]}？」<br>（你其實什麼都沒掉。）`,[[it[0],'gold'],[it[1],'wood'],['我沒有掉東西','true']].sort(()=>Math.random()-.5)],
   bless:['「很久沒有人來看我了，謝謝你。」<br>女神舉起手，水面開始發光。',[['謝謝女神','bless']]],
@@ -47,7 +47,7 @@ function mythDo(k){ const m=myth; if(!m||m.end) return; let good=1,text='',end='
   else if(k=='clean'){ if(junkN()>=3){ takeJunk(3); glowUp(4); text='「謝謝你，水又變乾淨了。」'; end='微光 +4'; } else { const n=lose(1,20); glowUp(2); text='「願意負責，很好。」'; end=`付出 ${n} 元，微光 +2`; } }
   else if(k=='deny'){ good=0; P.noFish=clock+40; text='「那就先別釣了！」釣竿被水沖得濕透。'; end='40 秒內不能釣魚'; }
   else if(k=='wash'){ good=0; text='一陣大浪把你一路沖回農場，不過田也順便澆好水了。'; S.plots.forEach(p=>{ if(p.c&&p.g<3) p.w=1; }); end='被沖回農場，作物都澆了水'; m.wash=1; }
-  else if(k=='listen'){ if(fxOn('p_siren')||Math.random()<.6){ S.hp=maxHp(); S.mp=maxMp(); addFx('speed'); addFx('fish'); text='歌聲像海浪一樣，全身都輕了起來。'; end='體力和魔力全滿，走路加快、釣魚幸運'; } else { good=0; const f=pick(fishIn()); if(f){ S.inv[f]--; text='歌聲太溫柔，你睡著了……醒來時，美人魚已經不見了。'; end=`${ITEMS[f].name}少了 1 個`; } else { P.noFish=clock+30; text='歌聲太溫柔，你睡著了……醒來時，釣竿泡在水裡。'; end='30 秒內不能釣魚'; } } }
+  else if(k=='listen'){ if(sirenOn()||Math.random()<.6){ S.hp=maxHp(); S.mp=maxMp(); addFx('speed'); addFx('fish'); text='歌聲像海浪一樣，全身都輕了起來。'; end='體力和魔力全滿，走路加快、釣魚幸運'; } else { good=0; const f=pick(fishIn()); if(f){ S.inv[f]--; text='歌聲太溫柔，你睡著了……醒來時，美人魚已經不見了。'; end=`${ITEMS[f].name}少了 1 個`; } else { P.noFish=clock+30; text='歌聲太溫柔，你睡著了……醒來時，釣竿泡在水裡。'; end='30 秒內不能釣魚'; } } }
   else if(k=='cover'){ text='「哼，不聽就算了！」她丟來一枚貝殼，裡面夾著零錢。'; S.coins+=20; end='得到 20 元'; }
   else if(k=='trade'){ if((S.inv.shrimp||0)<2) return; S.inv.shrimp-=2; addItem('pearl',1,0); text='「好好吃！說好的，給你。」'; end='得到珍珠 1 顆'; }
   else if(k=='bye'||k=='later'){ good=0; text=k=='later'?'「那下次帶 2 隻來找我喔。森林溪谷有很多。」':'「好吧，那下次再說。」'; end='美人魚游走了'; }
