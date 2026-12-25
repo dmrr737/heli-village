@@ -471,7 +471,7 @@ function drawGuide(){ // 黃色箭頭：目標在別張地圖時，指向出口
 }
 function render(){
   const m=maps[S.map], W=cv.width/Z, H=cv.height/Z, mw=m.w*T, mh=m.h*T;
-  const fx=build?build.fx:S.x, fy=build?build.fy:S.y; cam.x = mw<W ? (mw-W)/2 : clamp(fx-W/2,0,mw-W); cam.y = mh<H ? (mh-H)/2 : clamp(fy-H/2-4,0,mh-H);
+  const fx=build?build.fx:S.x, fy=build?build.fy:S.y; cam.x = mw<W ? (mw-W)/2 : clamp(fx-W/2,0,mw-W); const pad=build?trayPad():0; cam.y = mh<H-pad ? (mh-H+pad)/2 : clamp(fy-(H-pad)/2-4,0,mh-H+pad);
   const sh=P.shake>0&&!calm?rand(-1.8,1.8):0, sv=P.shake>0&&!calm?rand(-1.2,1.2):0;
   cx.setTransform(Z,0,0,Z,-Math.round((cam.x+sh)*Z),-Math.round((cam.y+sv)*Z)); cx.imageSmoothingEnabled=false;
   cx.fillStyle=m.room?'#25233f':m.mine?'#1f1d36':m.mount?'#9fc8e0':['#4f9a58','#4f9a58','#a8954a','#c8d8e6'][curSeason]; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18);
