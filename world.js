@@ -248,16 +248,17 @@ function updateFish(dt,moving){ const f=P.fish; if(!f) return; const w=f.t; f.t+
 function nearSpot(){ let b=null,bd=1e9; for(const s of (S.map=='farm'?farmSpots():S.map=='town'?townSpots():S.map=='lane'||S.map=='nbh'||S.map=='forest'||S.map=='mount'||S.map=='beach'?maps[S.map].spots.concat(folkSpots(),snowSpots()):maps[S.map].spots).concat(decoSpots())){ const d=dist(s,S); if(d<(s.r||22)&&d<bd){b=s;bd=d;} } return b; }
 
 let lastPlot=-1;
-const DUR={till:.46, water:.55, plant:.4, clear:.42, harvest:.95};
-function startWork(i,a){ P.act={k:a.k,i,t:0,d:DUR[a.k]*(a.k=='harvest'&&clock-(chainS.harvest?.t??-9)<2.6?.72:1),hit:{till:.24,water:.2,plant:.16,clear:.2,harvest:.2}[a.k],list:areaOf(a.k,i)}; if(a.k!='harvest') sfx('swing'); }
+const DUR={fert:.42, till:.46, water:.55, plant:.4, clear:.42, harvest:.95};
+function startWork(i,a){ P.act={k:a.k,i,t:0,d:DUR[a.k]*(a.k=='harvest'&&clock-(chainS.harvest?.t??-9)<2.6?.72:1),hit:{fert:.17,till:.24,water:.2,plant:.16,clear:.2,harvest:.2}[a.k],list:areaOf(a.k,i)}; if(a.k!='harvest') sfx('swing'); }
 function workHit(A){
   const each=(fn)=>A.list.forEach((j,n)=>later(n*.045,()=>{ if(plotAction(j).k!=A.k) return; const [x,y]=plotXY(j); fn(S.plots[j],x,y,j,pitch(chain(A.k))); praise(A.k,chainS[A.k].n,S.x,S.y-40); FX[j]=.35; bump(A.k); }));
   if(A.k=='till'){ P.shake=.09; each((p,x,y,j,q)=>{ p.till=1; burst(x,y,'#8a5a2c',10); burst(x,y,'#c98d4f',5); sfx('dig',q); }); }
   else if(A.k=='water') each((p,x,y,j,q)=>{ p.w=1; burst(x,y+2,'#bfe8ff',5); ringFx(x,y+3,'#bfe8ff',11); sfx('water',q/2); });
   else if(A.k=='plant') each((p,x,y,j,q)=>{ S.seeds[S.sel]--; p.c=S.sel; p.s=0; p.g=0; p.p=0; p.w=S.up.water&&plotMap(j)!='gh'&&plotMap(j)!='hg'?1:0; sfx('plant',q); });
-  else if(A.k=='clear') each((p,x,y,j,q)=>{ const d=p.deb; p.deb=null; burst(x,y,d=='rock'?'#b8b2c0':d=='twig'?'#a8693a':'#7fbf4c',12); sfx(d=='rock'?'hit':'pull',q); if(d=='twig') dropFx('wood',x,y); if(d=='twig'){ addItem('wood',1,0); float('farm',x,y-10,'+1 木材','#fff3a8'); } });
-  else if(A.k=='harvest'){ const p=S.plots[A.i], [x,y]=plotXY(A.i), k=p.c, big=p.s, n=CROPS[k].n||1, q=chain('harvest'); p.s=0; const lk=fxOn('harvest')&&Math.random()<.4?1:0; if(lk) addItem(k,1,S.cost['seed_'+k]||0); P.hold=k; P.stop=calm?0:.04; if(big){ addItem(k,2,S.cost['seed_'+k]||0); glowUp(1,S.x,S.y-60); cheer({tag:'閃亮大作物！',icon:ic('i_'+k,4),title:`特大號${ITEMS[k].name}`,sub:'多收 2 個，微光 +1'}); } burst(x,y,'#8a5a2c',12); sfx('pull'); addItem(k,1,S.cost['seed_'+k]||0); const C=CROPS[k]; if(C.n) addItem(k,C.n-1,S.cost['seed_'+k]||0); if(C.again){ p.g=2;p.p=0;p.w=0; } else { p.c=null;p.g=0;p.w=0;p.p=0; } me().crops++; if(plotMap(A.i)=='gh') bump('ghcrop');
-    later(.18,()=>{ sfx('lift',pitch(q)/2); praise('harvest',q,S.x,S.y-58); ringFx(S.x,S.y-36,'#ffe48a',big?48:22); float(S.map,S.x,S.y-46,ITEMS[k].name+' +'+(n+(big?2:0)+lk)+(lk?'　幸運！':''),'#fff3a8'); for(let n=0;n<8;n++) parts.push({x:S.x,y:S.y-36,vx:Math.cos(n*.785)*55,vy:Math.sin(n*.785)*55,t:.4,col:'#ffe48a',g:0}); }); bump('harvest'); A.list.filter(j=>j!=A.i).forEach((j,n)=>later(.1+n*.05,()=>reap(j))); }
+  else if(A.k=='clear') each((p,x,y,j,q)=>{ const d=p.deb; p.deb=null; burst(x,y,d=='rock'?'#b8b2c0':d=='twig'?'#a8693a':'#7fbf4c',12); sfx(d=='rock'?'hit':'pull',q); if(d=='twig') dropFx('wood',x,y); if(d=='twig'){ addItem('wood',1,0); float('farm',x,y-10,'+1 木材','#fff3a8'); } if(d=='weed') cmpWeed(x,y); });
+  else if(A.k=='fert') each((p,x,y,j,q)=>fertDo(p,x,y,q));
+  else if(A.k=='harvest'){ const p=S.plots[A.i], [x,y]=plotXY(A.i), k=p.c, big=p.s, n=CROPS[k].n||1, q=chain('harvest'); p.s=0; const fz=p.f?1:0, lk=fxOn('harvest')&&Math.random()<.4?1:0; p.f=0; if(fz) addItem(k,1,S.cost['seed_'+k]||0); if(lk) addItem(k,1,S.cost['seed_'+k]||0); P.hold=k; P.stop=calm?0:.04; if(big){ addItem(k,2,S.cost['seed_'+k]||0); glowUp(1,S.x,S.y-60); cheer({tag:'閃亮大作物！',icon:ic('i_'+k,4),title:`特大號${ITEMS[k].name}`,sub:'多收 2 個，微光 +1'}); } burst(x,y,'#8a5a2c',12); sfx('pull'); addItem(k,1,S.cost['seed_'+k]||0); const C=CROPS[k]; if(C.n) addItem(k,C.n-1,S.cost['seed_'+k]||0); if(C.again){ p.g=2;p.p=0;p.w=0; } else { p.c=null;p.g=0;p.w=0;p.p=0; } me().crops++; if(plotMap(A.i)=='gh') bump('ghcrop');
+    later(.18,()=>{ sfx('lift',pitch(q)/2); praise('harvest',q,S.x,S.y-58); ringFx(S.x,S.y-36,'#ffe48a',big?48:22); float(S.map,S.x,S.y-46,ITEMS[k].name+' +'+(n+(big?2:0)+lk+fz)+(lk?'　幸運！':''),'#fff3a8'); for(let n=0;n<8;n++) parts.push({x:S.x,y:S.y-36,vx:Math.cos(n*.785)*55,vy:Math.sin(n*.785)*55,t:.4,col:'#ffe48a',g:0}); }); bump('harvest'); A.list.filter(j=>j!=A.i).forEach((j,n)=>later(.1+n*.05,()=>reap(j))); }
   hud();
 }
 function updateWork(dt){
@@ -353,7 +354,7 @@ function roll(){ if(!wild()||P.roll||P.rollCd>0||fade||P.act) return; let x=(key
 function unstick(){ const m=maps[S.map]; for(let r=2;r<80;r+=3) for(let a=0;a<16;a++){ const x=S.x+Math.cos(a*.3927)*r, y=S.y+Math.sin(a*.3927)*r; if(x>8&&x<m.w*T-8&&!blocked(m,x,y)){ S.x=x; S.y=y; return; } } }
 function updateField(dt){
   const sp=(S.proj.lib?1.2:1)*(treeLv()>=2?1.1:1)*dt;
-  S.plots.forEach((p,i)=>{ if(FX[i]>0) FX[i]-=dt; if(p.c&&p.g<3){ if(plotMap(i)=='gh'){ if(!p.w&&ghU()>0){ S.gh.u=ghU()-1; p.w=1; } } else if(plotMap(i)=='hg'){ if(!p.w&&hgU()>0){ S.hg.u=hgU()-1; p.w=1; } } else if(S.up.water||S.rain||i>=96&&!p.w&&wetSoil(i)) p.w=1; if(p.w){ p.p+=sp*(plotMap(i)=='gh'&&ghAt()&&windy(ghAt())?1.4:1); if(p.p>=CROPS[p.c].sec*((S.stat.harvest||0)<6?.5:1)) grow(p,i); } } });
+  S.plots.forEach((p,i)=>{ if(FX[i]>0) FX[i]-=dt; if(p.c&&p.g<3){ if(plotMap(i)=='gh'){ if(!p.w&&ghU()>0){ S.gh.u=ghU()-1; p.w=1; } } else if(plotMap(i)=='hg'){ if(!p.w&&hgU()>0){ S.hg.u=hgU()-1; p.w=1; } } else if(S.up.water||S.rain||i>=96&&!p.w&&wetSoil(i)) p.w=1; if(p.w){ p.p+=sp*(i>=96&&beePlot(i)?1.25:1)*(plotMap(i)=='gh'&&ghAt()&&windy(ghAt())?1.4:1); if(p.p>=CROPS[p.c].sec*((S.stat.harvest||0)<6?.5:1)) grow(p,i); } } });
 }
 function grow(p,i){ p.g++; if(p.g==3){ S.grown=(S.grown||0)+1; p.s=S.grown%10==0?1:0; } // 每長成 10 株，第 10 株是閃亮大作物
   p.p=0; p.w=S.up.water&&plotMap(i)!='gh'&&plotMap(i)!='hg'?1:0; FX[i]=.35; const [x,y]=plotXY(i); if(S.map==plotMap(i).replace('hg','land')){ for(let n=0;n<5;n++) parts.push({x:x+rand(-6,6),y:y+rand(-8,2),vx:0,vy:-28,t:.5,col:p.g>=3?'#ffe48a':'#c8f59a',g:0}); if(p.g>=3) sfx('ripe'); } }

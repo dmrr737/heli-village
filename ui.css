@@ -125,3 +125,5 @@ body:has(#modal.low.on) #hot,body:has(#modal.low.on) #prompt{display:none} #goal
 .seg button{font-weight:400!important}
 .trkp{flex:none;width:180px;display:grid;place-items:center;background:#e3f4ee;border-radius:28px;padding:10px 0} @media(max-width:640px){.trkp{width:112px;overflow:hidden}.trkp .ic{zoom:.6}}
 @media(max-width:640px){.btabs{gap:6px}.btabs button{flex:1;padding:8px 2px 9px;font-size:16px;white-space:nowrap}}
+
+.cmph{margin:10px 0 6px;font-weight:700;color:#a07848;font-size:15px}

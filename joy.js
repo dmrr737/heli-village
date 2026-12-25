@@ -9,7 +9,7 @@ const gl=(s=2)=>`<i class="gl" style="width:${12*s}px;height:${12*s}px"></i>`;
 
 // ---- 連續動作：越做越高的音階
 const SCALE=[0,2,4,7,9,12,14,16,19,21,24], chainS={};
-const CHAIN_WORD={harvest:'連續收成',water:'連續澆水',till:'連續翻土',plant:'連續播種',clear:'連續清理',coin:'連續賣出',kill:'連續打倒'};
+const CHAIN_WORD={harvest:'連續收成',water:'連續澆水',till:'連續翻土',plant:'連續播種',clear:'連續清理',fert:'連續施肥',coin:'連續賣出',kill:'連續打倒'};
 function chain(k,win=2.6){ const c=chainS[k]||(chainS[k]={n:0,t:-9}); c.n=clock-c.t<win?c.n+1:1; c.t=clock; return c.n; }
 const pitch=n=>SCALE[Math.min(SCALE.length-1,Math.max(0,n-1))];
 function praise(k,n,x,y){ if(n>=5&&n%5==0&&playing()){ float(S.map,x,y,`${CHAIN_WORD[k]} ×${n}！`,'#ffe48a',10); ringFx(x,y+14,'#ffe48a',26); } }

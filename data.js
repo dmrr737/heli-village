@@ -48,6 +48,7 @@ const ITEMS = {
   sugar:   {name:'糖',       base:4,  kind:'buy'},
   chip:    {name:'電子零件', base:30, kind:'mat'}, water:{name:'純水', base:36, kind:'water'},
   wheat:{name:'小麥', base:6, kind:'mat'}, sand:{name:'沙子', base:4, kind:'mat'}, flour:{name:'麵粉', base:16, kind:'mat'}, glass:{name:'玻璃', base:28, kind:'mat'}, fiber:{name:'纖維', base:24, kind:'mat'}, cloth:{name:'布料', base:90, kind:'mat'}, gear:{name:'機械零件', base:95, kind:'mat'}, shirt:{name:'手工衣服', base:240, kind:'mat'},
+  fert:{name:'肥料', base:20, kind:'mat'}, honey:{name:'蜂蜜', base:48, kind:'mat'}, hcake:{name:'蜂蜜蛋糕', base:190, kind:'food', heal:90, fx:['magic','speed']},
   potion:{name:'小瓶藥水', base:62, kind:'food', heal:30, fx:['magic']},
   fcake:{name:'水果蛋糕', base:150, kind:'food', heal:80, fx:['harvest','fish']},
   bread:{name:'手工麵包', base:70, kind:'food', heal:45, fx:['speed']}, bjuice:{name:'瓶裝果汁', base:75, kind:'food', heal:40, fx:['magic']},

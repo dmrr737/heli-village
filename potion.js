@@ -17,7 +17,8 @@ let alcIds={s:new Set(),b:new Set()}, alcTurn=0;
 const alcDay=()=>{ const ORD=ALG.dbg()?.ORD; if(!ORD||S.alc?.d==S.day) return; const r=rng(S.day*131+7), ok=o=>[].concat(o.w).every(k=>!AL.eff[k].rare||S.stat['brew_'+k]>0), n=S.stat.potsell||0, pool=ORD.map((o,i)=>i).filter(i=>ok(ORD[i])&&(!Array.isArray(ORD[i].w)||n>=4)), q=[]; while(q.length<(n<3?3:4)&&pool.length) q.push(pool.splice(Math.floor(r()*pool.length),1)[0]); S.alc={d:S.day,q:q.join(','),r:0}; alcTurn=0; };
 const alcQ=()=>String(S.alc?.q??'').split(',').filter(x=>x!=='').map(Number);
 const ALHOST={ muted:()=>muted, today:()=>S.alc?.r||0, stock:k=>Math.max(0,S.inv[k]||0), where:k=>WHERE[k],
-  spend(l){ const c={}; l.forEach(k=>c[k]=(c[k]||0)+1); const no=Object.keys(c).find(k=>(S.inv[k]||0)<c[k]); if(no) return `${ITEMS[no].name}不夠`; for(const k in c) S.inv[k]-=c[k]; save(); return ''; }, back(k){ addItem(k,1,0); },
+  spend(l){ const c={}; l.forEach(k=>c[k]=(c[k]||0)+1); const no=Object.keys(c).find(k=>(S.inv[k]||0)<c[k]); if(no) return `${ITEMS[no].name}不夠`; for(const k in c) S.inv[k]-=c[k]; save(); return ''; }, back(k){ S.inv[k]=(S.inv[k]||0)+1; },
+  honey:()=>Math.max(0,S.inv.honey||0), useHoney(){ if(!(S.inv.honey>0)) return false; S.inv.honey--; bump('honeypot'); save(); return true; },
   order(){ alcDay(); const q=alcQ(); return q.length?q[alcTurn%q.length]:-1; }, skip(){ alcTurn++; },
   sell(p){ const q=alcQ(); q.splice(alcTurn%Math.max(1,q.length),1); S.alc.q=q.join(','); S.alc.r=(S.alc.r||0)+p; S.coins+=p; S.today.tips+=p; me().sold+=p; bump('potsell'); save(); },
   brew(l){ bump('brew'); l.forEach(e=>bump('brew_'+e.k)); },
