@@ -58,7 +58,7 @@ const LAMPS=[[9*T,8*T-2],[14*T-4,8*T-2],[19*T,8*T-2],[9*T+6,17*T],[27*T-8,17*T],
 function buildTown(){
   const m=maps.town=makeMap(36,23), r=rng(11);
   m.rect(0,8,36,2,m.dirt); m.rect(9,10,18,7,m.dirt); m.rect(23,17,2,6,m.dirt);
-  const k=border(m,r,1,1); m.objs=m.objs.filter(o=>!(o.f==22*T+15&&(o.x==22*T||o.x==24*T))); m.rect(22,22,4,1,m.solid,0); [[2,16],[5,18],[11,20],[19,20],[28,19],[32,17]].forEach(p=>m.tree(p[0],p[1],k()));
+  const k=border(m,r,1,1); m.objs=m.objs.filter(o=>!(o.f==22*T+15&&(o.x==22*T||o.x==24*T))); m.rect(22,22,4,1,m.solid,0); [[2,16],[5,18],[11,20],[19,20],[8,20],[32,17]].forEach(p=>m.tree(p[0],p[1],k()));
   house(m,'houseB',3*T); house(m,'houseC',10*T);
   for(const id in LOTS){ const l=LOTS[id]; m.rect(Math.round(l.x/T),5,Math.round(l.w/T),2,m.solid); }
   deco(m,'board',BOARD.x,BOARD.y,1); m.fount={x:11*T,y:12*T-4}; m.boxes.push([m.fount.x+1,m.fount.y+26,30,20]);
@@ -545,7 +545,7 @@ function render(){
   } else if(S.map=='lane'){ if(!panel&&!build) laneTags(tag);
   } else if(S.map=='town'){
     if(f>.72){ cx.globalCompositeOperation='lighter'; for(const [x,y] of LAMPS){ const g=cx.createRadialGradient(x+6,y-48,2,x+6,y-40,52); g.addColorStop(0,'rgba(255,170,90,.26)'); g.addColorStop(1,'rgba(255,150,80,0)'); cx.fillStyle=g; cx.fillRect(x-50,y-96,112,112); } cx.globalCompositeOperation='source-over'; }
-    if(!panel){ tag('開拓區 ▼',24*T,21.4*T); tag('家具店',DOORS.wares.x,14*T-68); tag('腳踏車行',BSHOP.x+36,BSHOP.y-74); tag('種子店',DOORS.shop.x,8*T-68); tag('工坊',DOORS.work.x,8*T-68); tag('合力樹',VT.x,VT.y+12); tag('公布欄',BOARD.x+16,BOARD.y-36); for(const p of PROJECTS) S.proj[p.id]?tag(p.name,DOORS[p.id].x,8*T-68):tag('待重建',LOTS[p.id].x+LOTS[p.id].w/2,4.2*T); tag('◀ 農場',2.2*T,6.6*T); tag('森林 ▶',34*T,6.6*T); }
+    if(!panel){ tag('開拓區 ▼',24*T,21.4*T); tag('家具店',DOORS.wares.x,14*T-68); tag('腳踏車行',BSHOP.x+36,BSHOP.y-74); tag('種子店',DOORS.shop.x,8*T-68); tag('工坊',DOORS.work.x,8*T-68); tag('合力樹',VT.x,VT.y+12); tag('公布欄',BOARD.x+16,BOARD.y-45); for(const p of PROJECTS) S.proj[p.id]?tag(p.name,DOORS[p.id].x,8*T-68):tag('待重建',LOTS[p.id].x+LOTS[p.id].w/2,4.2*T); tag('◀ 農場',2.2*T,6.6*T); tag('森林 ▶',34*T,6.6*T); }
   } else if(S.map=='forest') { label('◀ 小鎮',4.6*T,12.6*T,'#fff',7,'#34325acc'); label('雲頂山 ▲',TRAIL.x,TRAIL.y-46,'#fff',7,'#34325acc'); }
   for(const c of customers) if(c.say&&c.map==S.map) label(c.say,c.x,c.y-36,'#34325a',7,'#fff');
   drawGuide(); drawBuild(W,H);
