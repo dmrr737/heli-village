@@ -374,4 +374,4 @@ function boot(){
   document.documentElement.style.setProperty('--atlas',`url(${ATLAS_URL})`); { const e=document.querySelector('.coin'), a=ATLAS.i_coin; e.style.cssText=`background-position:-${a[0]*1.5}px -${a[1]*1.5}px;background-size:${raw.naturalWidth*1.5}px ${raw.naturalHeight*1.5}px`; }
   S=freshState(); buildFarm(); buildLand(); buildLane(); buildDerby(); buildBeach(); buildTown(); buildForest(); buildMount(); refreshVillage(); buildRooms(); rollDay(); resize(); openPanel('title'); requestAnimationFrame(loop);
 }
-raw.onload=()=>{ (raw.decode?raw.decode():Promise.resolve()).catch(()=>{}).then(boot); }; raw.onerror=()=>{ $('box').textContent='圖片沒有載入成功，請重新整理頁面。'; $('modal').classList.add('on'); }; raw.src=ATLAS_URL;
+raw.onload=()=>{ (raw.decode?raw.decode():Promise.resolve()).catch(()=>{}).then(()=>document.readyState=='loading'&&new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}))).then(boot).catch(e=>{ console.error(e); $('box').textContent='遊戲沒有載入完整，請重新整理頁面。'; $('modal').classList.add('on'); }); }; raw.onerror=()=>{ $('box').textContent='圖片沒有載入成功，請重新整理頁面。'; $('modal').classList.add('on'); }; raw.src=ATLAS_URL;
