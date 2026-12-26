@@ -1,6 +1,6 @@
 // ===== 介面：圖示、四季小山丘、改版面板（圖案原創） =====
 {
- const svg=(b,v=48)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${v} ${v}'>${b}</svg>`).replace(/'/g,'%27')}")`, st=document.body.style;
+ const svg=(b,v=49)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${v} ${v}'>${b}</svg>`).replace(/'/g,'%27')}")`, st=document.body.style;
  const I={ sun:`<g stroke='#f7b733' stroke-width='4' stroke-linecap='round'><path d='M24 3v5M24 40v5M3 24h5M40 24h5M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4'/></g><circle cx='24' cy='24' r='11.5' fill='#fbcf52'/><path d='M17 21a8 8 0 0 1 6-5' stroke='#fff3c4' stroke-width='3' fill='none' stroke-linecap='round'/>`,
   blossom:`<g fill='#f9a9c0'><circle cx='24' cy='12' r='9'/><circle cx='36' cy='21' r='9'/><circle cx='31' cy='35' r='9'/><circle cx='17' cy='35' r='9'/><circle cx='12' cy='21' r='9'/></g><circle cx='24' cy='25' r='6.5' fill='#fbdc7a'/>`,
   leaf:`<path d='M24 45C8 36 5 20 24 4c19 16 16 32 0 41z' fill='#ef9450'/><path d='M24 14v29M24 25l-7-5M24 32l7-6' stroke='#fbd9a8' stroke-width='3' fill='none' stroke-linecap='round'/>`,
