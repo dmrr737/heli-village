@@ -49,6 +49,10 @@ const ITEMS = {
   chip:    {name:'電子零件', base:30, kind:'mat'}, water:{name:'純水', base:36, kind:'water'},
   wheat:{name:'小麥', base:6, kind:'mat'}, sand:{name:'沙子', base:4, kind:'mat'}, flour:{name:'麵粉', base:16, kind:'mat'}, glass:{name:'玻璃', base:28, kind:'mat'}, fiber:{name:'纖維', base:24, kind:'mat'}, cloth:{name:'布料', base:90, kind:'mat'}, gear:{name:'機械零件', base:95, kind:'mat'}, shirt:{name:'手工衣服', base:240, kind:'mat'},
   fert:{name:'肥料', base:20, kind:'mat'}, honey:{name:'蜂蜜', base:48, kind:'mat'}, hcake:{name:'蜂蜜蛋糕', base:190, kind:'food', heal:90, fx:['magic','speed']},
+  pizza:{name:'起司披薩', base:0, kind:'food', heal:80, fx:['speed','sell']}, pudding:{name:'鮮奶布丁', base:0, kind:'food', heal:55, fx:['buy']}, gratin:{name:'焗烤番茄薯', base:0, kind:'food', heal:90, fx:['guard','harvest']},
+  milk:{name:'牛奶', base:40, kind:'mat'}, cheese:{name:'起司', base:165, kind:'mat'}, cshirt:{name:'彩色衣服', base:400, kind:'mat'}, mshirt:{name:'流行彩衣', base:600, kind:'mat'}, cloudf:{name:'雲朵棉', base:55, kind:'mat'}, stard:{name:'星砂', base:90, kind:'mat'},
+  roma:{name:'寶塔花菜', base:64, kind:'hyb'}, pomato:{name:'番茄薯', base:72, kind:'hyb'}, smelon:{name:'金紋瓜', base:76, kind:'hyb'}, rabbi:{name:'蘿蔔甘藍', base:58, kind:'hyb'}, rcorn:{name:'彩虹玉米', base:52, kind:'hyb'}, pcarrot:{name:'紫胡蘿蔔', base:50, kind:'hyb'},
+  slug:{name:'子彈', base:14, kind:'mat'}, rbul:{name:'步槍彈', base:30, kind:'mat'}, sball:{name:'鋼芯', base:44, kind:'mat'}, cell:{name:'電池', base:22, kind:'mat'},
   potion:{name:'小瓶藥水', base:62, kind:'food', heal:30, fx:['magic']},
   fcake:{name:'水果蛋糕', base:150, kind:'food', heal:80, fx:['harvest','fish']},
   bread:{name:'手工麵包', base:70, kind:'food', heal:45, fx:['speed']}, bjuice:{name:'瓶裝果汁', base:75, kind:'food', heal:40, fx:['magic']},
@@ -80,6 +84,9 @@ const RECIPES = [
   {out:'juice', need:{watermelon:1, berry:1}, note:'夏天就是要喝這個，走路變快', lv:0},
   {out:'bakepotato', need:{potato:2, wood:1}, note:'外皮脆脆的，回復 40 點體力', lv:0},
   {out:'caulisoup', need:{cauli:2, mushroom:1}, note:'冬天的暖身湯，回復 45 點體力', lv:0},
+  {out:'pudding', need:{milk:1, egg:1, sugar:1}, note:'要有牛奶才做得出來，回復 55 點體力', lv:2},
+  {out:'pizza', need:{flour:1, cheese:1, mushroom:1}, note:'起司會牽絲，回復 80 點體力', lv:2},
+  {out:'gratin', need:{pomato:1, cheese:1, wood:1}, note:'上面的番茄和下面的馬鈴薯一起烤，回復 90 點體力', lv:2},
 ];
 // find = 自己試煮才會發現，hint 是食譜頁上的提示
 RECIPES.push(
@@ -126,6 +133,11 @@ const UPGRADES = [
   {id:'pick',  at:1, req:'geo', name:['青銅鎬','鋼鎬'], note:['可以敲第 11 層以下的硬岩層','可以敲第 16 層以下最硬的岩層'], coin:[4000,12000], need:[{bronze:4,wood:10},{steel:6,wood:10}], icon:['i_pick1','i_pick2']},
   {id:'xbow',  at:1, req:'xbow', name:['十字弓'], note:['冒險時按 V 或射擊鈕射箭，箭可以撿回來'], coin:[9000], need:[{bronze:5,wood:20,fiber:6}], icon:['i_xbow']},
   {id:'flint', at:1, req:'flint', name:['燧發槍'], note:['冒險時按 V 或射擊鈕。威力很大，裝填要一點時間'], coin:[18000], need:[{steel:8,bronze:3,wood:20}], icon:['i_flint']},
+  {id:'rev', at:1, req:'rev', name:['轉輪槍'], note:['一次裝 6 發，可以連續打。打完要轉一圈重新裝'], coin:[24000], need:[{steel:10,gear:4,wood:10}], icon:['i_rev']},
+  {id:'rifle', at:1, req:'rifle', name:['步槍'], note:['打得最遠也最準，一發一發慢慢來'], coin:[30000], need:[{steel:14,gear:4,wood:30}], icon:['i_rifle']},
+  {id:'coil', at:1, req:'coil', name:['磁力砲'], note:['用電磁鐵把鋼芯推出去，能打穿一整排怪物'], coin:[38000], need:[{steel:12,copper:20,magnet:12,chip:3}], icon:['i_coil']},
+  {id:'laser', at:1, req:'laser', name:['雷射槍'], note:['光碰到牆壁會反射，躲在轉角的怪物也打得到'], coin:[48000], need:[{dgem:2,fgem:4,copper:12,glass:12,chip:4}], icon:['i_laser']},
+  {id:'radar', at:1, req:'radar', name:['探勘雷達'], note:['在礦坑裡顯示寶箱、樓梯和礦物的方向'], coin:[8000], need:[{copper:6,glass:4,chip:2}], icon:['i_radar']},
   {id:'wand',  at:1, name:['見習魔杖','水晶魔杖','星光魔杖'], note:['學會火焰魔法，按 Z 施放','學會冰霜魔法，能凍住怪物','學會閃電魔法，一次打三隻'], coin:[900,3000,8000], need:[{wood:5,dust:3},{dust:6,silver:4},{silver:8,crystal:6}], icon:['wand1','wand2','wand3']},
   {id:'bag',   at:0, name:['大背包','登山背包','探險家背包'],   note:['可以裝 20 件','可以裝 30 件','可以裝 45 件'],         coin:[250,1500,6000], need:[{wing:4},{wing:8},{silver:8,crystal:4}], icon:['i_bag','i_bag','i_bag']},
   {id:'field', at:1, name:['擴建農田','大農田','豐收大農場'], note:['24 格變 40 格','40 格變 56 格','56 格變 80 格'], coin:[900,3500,9000], need:[{wood:10},{wood:25,orei:15},{wood:50,orei:30,silver:6}], icon:['i_hoe','i_hoe','i_hoe']},
@@ -150,6 +162,9 @@ const ENEMIES = {
   golem:{weak:'ice', name:'石頭人', hp:130, dmg:15, drop:'orei', r:11, xp:14, ai:'dash', sp:105, sc:1},
   breeze:{weak:'thunder', name:'風精靈', hp:70, dmg:9, drop:'wing', r:10, xp:12, ai:'fly', sc:1},
   snow:{weak:'fire', name:'雪球怪', hp:110, dmg:14, drop:'iceflower', r:10, xp:16, ai:'dash', sp:165, sc:1},
+  zapc:{weak:'thunder', name:'雷雲怪', hp:170, dmg:15, drop:'stard', r:13, xp:20, ai:'shoot', sc:1, shot:'i_spark'},
+  kitef:{weak:'fire', name:'風箏魚', hp:120, dmg:12, drop:'wing', r:12, xp:16, ai:'fly', sc:1},
+  ram:{weak:'ice', name:'雲綿羊', hp:230, dmg:17, drop:'cloudf', r:13, xp:24, ai:'dash', sp:150, sc:1},
   boss3:{weak:'fire', name:'雪山巨人', hp:1500, dmg:24, drop:'crystal', r:26, xp:220, ai:'boss', sc:1},
   boss1:{weak:'thunder', name:'糖果機械王', hp:440, dmg:18, drop:'crystal', r:22, xp:80, ai:'boss', sc:1},
   boss2:{weak:'ice', name:'地鼠大王',  hp:1000, dmg:24, drop:'crystal', r:24, xp:160, ai:'boss', sc:1},
@@ -158,6 +173,7 @@ const NODES = {
   mushroom:{hits:1, item:'mushroom', n:1}, berrybush:{hits:1, item:'berry', n:2},
   log:{hits:2, item:'wood', n:2}, ore:{hits:3, item:'orei', n:1},
   herb:{hits:1, item:'herb', n:2}, iceflower:{hits:1, item:'iceflower', n:1},
+  s_cloud:{hits:1, item:'cloudf', n:1}, s_star:{hits:2, item:'stard', n:1},
   n_rock:{hits:2, item:'orei', n:1, odds:.35}, n_silver:{hits:3, item:'silver', n:1}, n_crystal:{hits:4, item:'crystal', n:1},
 };
 const VILLAGERS = ['阿福伯','小麥','米亞','鐵匠大熊','郵差小藍','麵包師傅'];

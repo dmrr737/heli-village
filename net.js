@@ -1,11 +1,11 @@
 // ===== 雙機連線 =====
 // 村莊狀態存在 rooms/房號/state。金幣、庫存這類數字用「加減」同步，兩台同時賺錢也不會互相蓋掉。
 // 線上資歷最久的一台負責時間、作物和換日（leader）；人在小鎮的那台負責客人（owner）。
-const LOCAL_KEYS=new Set(['map','x','y','hp','sel','cur','bag','ring','starDay','den','nbIn','buf','mp','el','wp']);
+const LOCAL_KEYS=new Set(['map','x','y','hp','sel','cur','bag','ring','starDay','den','nbIn','buf','mp','el','wp','mf']);
 const LIST_KEYS=new Set(['plots','hens','eggs','shelf','trees','orders','rings','decor','goals']);
-const INC=/^(coins$|gh\/u$|hg\/u$|trk2\/(s\/|[nm]$)|mach\/[^/]+\/([io]\/|n$)|glow$|poured$|inv\/|seeds\/|furn\/|hop\/|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
+const INC=/^(coins$|gh\/u$|hg\/u$|trk2\/(s\/|[nm]$)|mach\/[^/]+\/([io]\/|n$)|glow$|poured$|inv\/|seeds\/|furn\/|hop\/|trn\/(load\/|[nm]$)|rst\/(n|mny)$|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
 const net={on:false,leader:false,owner:false,peers:{},base:{},id:Math.random().toString(36).slice(2,10),sleep:false,status:'',code:''};
-const APP_VER=25; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
+const APP_VER=26; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
 const others=()=>Object.entries(net.peers).filter(([id])=>id!=net.id).map(([id,p])=>({id,...p}));
 const cleanName=n=>n.replace(/[.#$\[\]\/]/g,'').trim();
 
@@ -25,7 +25,7 @@ function buildKey(K,flat){ // 由攤平的資料組回 S[K]
   if(K=='today'){ const n=newDay(); for(const k in root) n[k]=root[k]; for(const k in n.sales) n.sales[k]={n:0,rev:0,cost:0,...n.sales[k]}; return n; }
   if(K=='players'){ for(const k in root) root[k]={c:0,kills:0,crops:0,sold:0,days:0,...root[k]}; return root; }
   if(K=='price'){ for(const k in ITEMS) root[k]??=ITEMS[k].base; return root; }
-  if(K=='up') return {hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0,tractor:0,pick:0,xbow:0,flint:0,...root};
+  if(K=='up') return {hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0,tractor:0,pick:0,xbow:0,flint:0,rev:0,rifle:0,coil:0,laser:0,radar:0,...root};
   if(K=='bounty') return any?{done:0,...root}:null;
   const f=net.fresh[K]; return any?root:(f&&typeof f=='object'?(Array.isArray(f)?[]:{}):f??null);
 }
@@ -66,7 +66,7 @@ function elect(){ const list=Object.entries(net.peers).filter(([,p])=>p.j).sort(
 function onPeers(v){ const old=net.peers; net.peers=v||{}; for(const id in net.peers){ const p=net.peers[id], o=old[id]; if(id==net.id) continue; p.rx=o&&o.m==p.m?o.rx:p.x; p.ry=o&&o.m==p.m?o.ry:p.y; p.w=o?.w||0; if(!o&&started&&p.n) toast(`${p.n} 加入村莊了！`);
     if(p.say&&p.sayId!=o?.sayId&&started&&o){ toast(`${p.n}：${p.say}`); sfx('bell'); } }
   for(const id in old) if(!net.peers[id]&&id!=net.id&&started&&old[id].n) toast(`${old[id].n} 離開了，村莊會繼續運作`);
-  elect(); const o=others()[0]; $('mate').hidden=!o||!started; if(o) $('mate').innerHTML=`<b>${esc(o.n||'夥伴')}</b> ${{farm:'在農場',town:'在小鎮',forest:'在森林',mine:`礦坑第 ${o.fl|0} 層`,home:'在家',store:'顧店中',den:'在房間',lane:'在鄰居小路',land:'在開拓區',gh:'在溫室',beach:'在海邊',derby:o.qs?'比賽中':'在賽馬場',nbh:'在鄰居家',wares:'在家具店',mount:`在雲頂山 ${alt(o.y||0)} 公尺`}[o.m]||'在室內'}${o.z?'・睡覺中':o.m=='forest'||o.m=='mine'||o.m=='mount'?`・體力 ${o.hp|0}%`:''}${others().length>1?`，還有 ${others().length-1} 人`:''}`;
+  elect(); const o=others()[0]; $('mate').hidden=!o||!started; if(o) $('mate').innerHTML=`<b>${esc(o.n||'夥伴')}</b> ${{farm:'在農場',town:'在小鎮',forest:'在森林',mine:`礦坑第 ${o.fl|0} 層`,home:'在家',store:'顧店中',den:'在房間',lane:'在鄰居小路',land:'在開拓區',gh:'在溫室',sky:'在浮空島',resto:'在餐廳',beach:'在海邊',derby:o.qs?'比賽中':'在賽馬場',nbh:'在鄰居家',wares:'在家具店',mount:`在雲頂山 ${alt(o.y||0)} 公尺`}[o.m]||'在室內'}${o.z?'・睡覺中':o.m=='forest'||o.m=='mine'||o.m=='mount'?`・體力 ${o.hp|0}%`:''}${others().length>1?`，還有 ${others().length-1} 人`:''}`;
   for(const o of others()) if(o.z&&!old[o.id]?.z&&old[o.id]&&started&&!net.sleep&&!ended){ toast(`${o.n} 上床了，你也上床就會天亮`); sfx('bell'); }
   if(net.leader&&net.sleep) trySleep(); }
 function drawPeers(L){ for(const o of others()){ const p=net.peers[o.id]; if(!p.n||p.m!=S.map||p.m=='mine'||p.m=='den'&&p.r!=S.den||p.m=='nbh'&&p.r!=S.nbIn) continue; const c=clamp(p.c|0,0,5), k=.22; p.rx+=(p.x-p.rx)*k; p.ry+=(p.y-p.ry)*k; p.w+=.16;

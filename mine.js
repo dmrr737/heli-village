@@ -1,7 +1,7 @@
 // ===== 四季、天氣、礦坑、戒指、冒險等級、圖鑑 =====
 const SEASONS=['春','夏','秋','冬'], SEASON_DAYS=5;
 const season=()=>Math.floor((S.day-1)/SEASON_DAYS)%4, fest=()=>S.day%SEASON_DAYS==0;
-const wild=()=>S.map=='forest'||S.map=='mine'||S.map=='mount', outside=()=>S.map=='farm'||S.map=='town'||S.map=='forest'||S.map=='lane'||S.map=='derby'||S.map=='beach'||S.map=='land';
+const wild=()=>S.map=='forest'||S.map=='mine'||S.map=='mount'||S.map=='sky', outside=()=>S.map=='farm'||S.map=='town'||S.map=='forest'||S.map=='lane'||S.map=='derby'||S.map=='beach'||S.map=='land';
 
 // ---- 換季：把樹、草地重新上色
 let curSeason=-1;
@@ -18,7 +18,7 @@ function paintSeason(){
       const green=isTree?(g>r+6&&g>b-46):(g>r+14&&g>b+14); if(!green) continue;
       const l=clamp(((r*.3+g*.6+b*.1)-(isTree?52:110))/(isTree?140:70),0,1); for(let j=0;j<3;j++) p[i+j]=ramp[0][j]+(ramp[1][j]-ramp[0][j])*l; }
     x.putImageData(d,a[0],a[1]); }
-  buildFarm(); buildLand(); buildLane(); buildDerby(); buildBeach(); buildTown(); buildForest(); buildMount(); refreshVillage(); refreshDeco();
+  buildFarm(); buildLand(); buildLane(); buildDerby(); buildBeach(); buildTown(); buildForest(); buildMount(); buildSky(); refreshVillage(); refreshDeco();
 }
 // iPhone、iPad 記憶體不夠或切到別的 App 時，會把存在畫布裡的圖清空。每隔幾秒檢查一個點，空了就全部重畫；不動怪物、村民和進度
 let artT=0, artBad=0; const probe=document.createElement('canvas'); probe.width=probe.height=2; const probeX=probe.getContext('2d',{willReadFrequently:true});
@@ -28,10 +28,10 @@ const artCanvases=()=>[img,sandC,...Object.values(treeArts),...Object.values(map
 const freeArt=before=>{ const now=new Set(artCanvases()); for(const c of new Set(before)) if(!now.has(c)) c.width=c.height=0; };
 { const p0=paintSeason; paintSeason=function(){ if(season()==curSeason) return; const b=curSeason<0&&artBad?[]:artCanvases(); p0(); freeArt(b); }; }
 function reart(){ const before=artCanvases();
-  const old={...maps}, fe=[...forestE], me=[...mountE]; for(const k in treeArts) delete treeArts[k]; for(const k in picCache) delete picCache[k]; sandC=edgeM=null; paintGlow();
+  const old={...maps}, fe=[...forestE], me=[...mountE], se=[...skyE]; for(const k in treeArts) delete treeArts[k]; for(const k in picCache) delete picCache[k]; sandC=edgeM=null; paintGlow();
   curSeason=-1; paintSeason(); if(artBad>2) img=raw; buildRooms();
   for(const id in old){ const n=maps[id], o=old[id]; if(n!==o){ o.ground=n.ground; maps[id]=o; } o.floorV=-1; } maps.mine?.paint?.();
-  forestE.length=mountE.length=0; forestE.push(...fe); mountE.push(...me); refreshVillage(); refreshDeco(); refreshMount(); freeArt(before);
+  forestE.length=mountE.length=0; forestE.push(...fe); mountE.push(...me); skyE.length=0; skyE.push(...se); refreshVillage(); refreshDeco(); refreshMount(); freeArt(before);
 }
 function artCheck(now){ if(!started||fade) return; const n=performance.now(); if(!now&&n-artT<3000*2**Math.min(artBad,5)) return; // 一直救不回來就越隔越久，不要拖垮手機
   artT=n; try{ if(artLost()){ artBad++; reart(); if(!artLost()) artBad=0; } else artBad=0; }catch(e){ console.error(e); } }
@@ -71,7 +71,7 @@ function makeMine(f){
   const free=[]; for(let y=2;y<h-1;y++) for(let x=1;x<w-1;x++) if(!m.solid[m.i(x,y)]) free.push([x,y]);
   const away=(d)=>{ for(let i=0;i<80;i++){ const p=pick(free), o={x:p[0]*T+8,y:p[1]*T+8}; if(dist(o,m.start)>d&&dist(o,m.exit)>26&&!m.nodes.some(n=>n.tx==p[0]&&n.ty==p[1])) return [p,o]; } return null; };
   const spawnAt=(k,o)=>{ const E=ENEMIES[k], hp=Math.round(E.hp*scaleOf(f)); m.enemies.push({k,x:o.x,y:o.y,hp,max:hp,st:'idle',tm:rand(.5,2),vx:0,vy:0,kx:0,ky:0,hit:0,a:rand(0,6),d:3,n:0}); };
-  if(isBoss(f)) spawnAt(f%10==0?'boss2':'boss1',{x:13*T+8,y:7*T}); else for(let i=0;i<5+Math.min(4,f>>1);i++){ const p=away(90); if(p) spawnAt(pick(mineKinds(f)),p[1]); }
+  if(isBoss(f)) spawnAt(f%10==0?'boss2':'boss1',{x:13*T+8,y:7*T}); else for(let i=0;i<5+Math.min(4,f>>1)-(S.mf=='land'?2:0);i++){ const p=away(90); if(p) spawnAt(pick(mineKinds(f)),p[1]); }
   for(let i=0;i<(isBoss(f)?4:15);i++){ const p=away(24); if(!p) continue; const q=Math.random(), k=f>=5&&q<.16?'n_crystal':f>=2&&q<.42?'n_silver':q<.72?'ore':'n_rock'; m.nodes.push({k,tx:p[0][0],ty:p[0][1],x:p[1].x,y:p[1].y+1,hp:NODES[k].hits,sh:0}); }
   oreVeins(m,f,away); if(f%3==0){ const p=away(60); if(p) addChest(m,p[1]); }
   // 畫地板和岩壁
@@ -85,8 +85,8 @@ function makeMine(f){
   return m;
 }
 const addChest=(m,o)=>{ m.chest={x:o.x,y:o.y}; m.spots.push({id:'chest',t:'打開寶箱',x:o.x,y:o.y+2,r:20}); };
-function toFloor(f){ const m=makeMine(f); go('mine',m.start.x,m.start.y+2,3,()=>{ maps.mine=m; enemies=m.enemies; shots=[]; S.deep=Math.max(S.deep||0,f); bump('mine'); toast(isBoss(f)?`第 ${f} 層：強大的守衛！`:`礦坑第 ${f} 層`); }); sfx('door'); }
-function toSurface(){ sfx('door'); go('forest',CAVE.x+32,CAVE.y+12,3,()=>{ enemies=forestE; shots=[]; }); }
+function toFloor(f){ const m=makeMine(f); go('mine',m.start.x,m.start.y+2,3,()=>{ maps.mine=m; enemies=m.enemies; shots=[]; S.deep=Math.max(S.deep||0,f); bump('mine'); toast(isBoss(f)?`第 ${f} 層：強大的守衛！`:`${S.mf=='land'?'礦洞':'礦坑'}第 ${f} 層`); }); sfx('door'); }
+function toSurface(){ sfx('door'); if(S.mf=='land'){ const d=qryD(); return go('land',d?(d.x+2.7)*T:20*T,d?(d.y+2)*T+10:48,3,()=>{ enemies=forestE; shots=[]; }); } go('forest',CAVE.x+32,CAVE.y+12,3,()=>{ enemies=forestE; shots=[]; }); }
 function openChest(){ const m=maps.mine, f=m.floor, c=m.chest; findRare(c,2); m.chest=null; m.spots=m.spots.filter(s=>s.id!='chest'); burst(c.x,c.y-6,'#ffe48a',26); sfx('win');
   const left=Object.keys(RINGS).filter(k=>!S.rings.includes(k)&&!RINGS[k].mt), first=!S.chests[f]; S.chests[f]=1;
   if(first&&left.length&&(f%5==0||f==3||f==8)){ const k=left[0]; S.rings.push(k); if(!S.ring) S.ring=k; P.act={k:'lift',i:-1,t:0,d:1.1,hit:9,list:[]}; P.hold='ring:'+k; sfx('lift'); cheer({big:1,tag:'寶箱裡有飾品！',icon:ic('r_'+k,2),title:RINGS[k].name,sub:RINGS[k].note}); }
@@ -102,7 +102,7 @@ function bossAI(e,dt,dx,dy,d,m){ if(e.k=='boss3'&&(d>190||S.y>23*T)) return; con
     if(e.k=='boss2'&&m.enemies.length<6) for(const s of [-1,1]) m.enemies.push({k:'mole',x:e.x+s*24,y:e.y+4,hp:30,max:30,st:'idle',tm:.6,vx:0,vy:0,kx:0,ky:0,hit:0,a:0,d:3}); e.st='idle'; e.tm=rage?.8:1.3; }
 }
 function drawMine(m,W,H){ // 礦坑的黑暗和頭目血條
-  const g=cx.createRadialGradient(S.x,S.y-10,fxOn('p_glow')?120:40,S.x,S.y-10,fxOn('p_glow')?300:170); g.addColorStop(0,'rgba(18,14,42,0)'); g.addColorStop(1,'rgba(18,14,42,.72)'); cx.fillStyle=g; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18);
+  const lr=0, g=cx.createRadialGradient(S.x,S.y-10,fxOn('p_glow')?120:40+lr,S.x,S.y-10,fxOn('p_glow')?300:170+lr*1.3); g.addColorStop(0,'rgba(18,14,42,0)'); g.addColorStop(1,'rgba(18,14,42,.72)'); cx.fillStyle=g; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18);
   const b=enemies.find(e=>e.k.startsWith('boss')); if(b){ const w=W*.44, x=cam.x+(W-w)/2, y=cam.y+30; label(ENEMIES[b.k].name,cam.x+W/2,y-8,'#ffe48a',9); cx.fillStyle='#34325a'; cx.fillRect(x-1.5,y-1.5,w+3,8); cx.fillStyle='#f0413a'; cx.fillRect(x,y,w*Math.max(0,b.hp)/b.max,5); }
 }
 

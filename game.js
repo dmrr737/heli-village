@@ -7,7 +7,7 @@ const newDay=()=>({sales:{}, buy:0, invest:0, start:0, kills:0, harvest:0, gathe
 const DEBRIS=['weed','weed','twig','weed','rock','weed',null,'twig'];
 function freshState(){
   const o={v:5,day:1,t:0,coins:START_COINS,inv:{},seeds:{carrot:6},cost:{seed_carrot:4},price:{},disc:100,shop:0,shelf:[],love:{},met:{},
-    plots:Array.from({length:PLOT_MAX},(_,i)=>i>=40?blankPlot():({deb:i%8>1&&i%8<6&&i<8?DEBRIS[i%4]:Math.random()<.6?pick(DEBRIS):null,till:0,c:null,g:0,p:0,w:0})),up:{hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0,tractor:0,pick:0,xbow:0,flint:0},gk:{},smt:{},lift:0,wp:'',proj:{},bag:{},hp:100,sel:'carrot',
+    plots:Array.from({length:PLOT_MAX},(_,i)=>i>=40?blankPlot():({deb:i%8>1&&i%8<6&&i<8?DEBRIS[i%4]:Math.random()<.6?pick(DEBRIS):null,till:0,c:null,g:0,p:0,w:0})),up:{hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0,tractor:0,pick:0,xbow:0,flint:0,rev:0,rifle:0,coil:0,laser:0,radar:0},trn:{},rst:{},hyb:{},dyc:{},bln:0,whl:0,whd:{},gk:{},smt:{},lift:0,wp:'',proj:{},bag:{},hp:100,sel:'carrot',
     map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'carrot',econ:0,offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,alc:{},psh:{},pbk:{},pcb:{},pvu:{},pmp:{},pch:{},snow:{},slp:{},npx:{},bots:{},hg:{},trk2:{},cmpa:{},cmk:0,sno:0,horses:{},rd:{},bets:{},filt:{},hop:{},bikes:{},trk:null,mach:{},gh:{},tech:{},rub:{},fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbs:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0};
   o.today.start=o.coins; for(const k in ITEMS) o.price[k]=ITEMS[k].base; return o;
 }
@@ -16,7 +16,7 @@ const playing=()=>started&&!panel&&!build;
 function save(){ if(net.on) return pushState(); try{ localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }catch(e){} }
 function load(){ try{ const o=JSON.parse(localStorage.getItem(SAVE_KEY)); if(!o) return null; const f=freshState(), n=Object.assign({},f,o,{econ:o.econ||0,up:{...f.up,...o.up},today:{...newDay(),...o.today}});
   while(n.plots.length<PLOT_MAX) n.plots.push(blankPlot());
-  n.v=5; if(n.map=='gh') n.map='land',n.x=20*T,n.y=48; if(n.map=='derby'||n.map=='beach') n.map='home',n.x=140,n.y=72; if(n.map=='mount'){ n.map='forest'; n.x=TRAIL.x-6; n.y=TRAIL.y+8; } if(n.map=='nbh') n.map='home',n.x=140,n.y=72; if(n.map=='den'&&!n.dens?.[n.den]) n.map='home',n.x=140,n.y=72; if(n.map=='mine'){ n.map='forest'; n.x=CAVE.x+32; n.y=CAVE.y+14; } for(const k in n.inv) if(n.inv[k]>0) n.seen[k]=1;
+  n.v=5; if(n.map=='gh'||n.map=='resto'||n.map=='sky') n.map='land',n.x=20*T,n.y=48; if(n.map=='derby'||n.map=='beach') n.map='home',n.x=140,n.y=72; if(n.map=='mount'){ n.map='forest'; n.x=TRAIL.x-6; n.y=TRAIL.y+8; } if(n.map=='nbh') n.map='home',n.x=140,n.y=72; if(n.map=='den'&&!n.dens?.[n.den]) n.map='home',n.x=140,n.y=72; if(n.map=='mine'){ if(n.mf=='land') n.map='land',n.x=20*T,n.y=48; else n.map='forest',n.x=CAVE.x+32,n.y=CAVE.y+14; } for(const k in n.inv) if(n.inv[k]>0) n.seen[k]=1;
   if(o.v<3){ n.map='farm'; n.x=8*T; n.y=10*T; n.bag={}; for(const k in o.bag) n.inv[k]=(n.inv[k]||0)+o.bag[k]; }
   if(o.v==1){ n.orders=n.offers=null; n.stat={...n.stat,clear:3,sleep:1}; n.shelf=Object.keys(ITEMS).filter(k=>o.inv[k]>0&&ITEMS[k].kind!='mat'&&k!='sugar').slice(0,2); } // 舊版存檔轉換
   if(o.v<5){ for(const k in ITEMS) n.price[k]??=ITEMS[k].base; n.offers=null; n.quest=0; while(QUESTS[n.quest]&&(n.stat[QUESTS[n.quest].k]||0)>=QUESTS[n.quest].n) n.quest++; } // 做過的目標直接跳過
@@ -27,7 +27,7 @@ function checkQuest(){ if(net.on&&!net.leader) return hud(); let q; while((q=QUE
 function log(k,n,rev){ const s=S.today.sales[k]||(S.today.sales[k]={n:0,rev:0,cost:0}); s.n+=n; s.rev+=rev; s.cost+=(S.cost[k]||0)*n; }
 
 const tierOpen=k=>{ const C=CROPS[k]; return !C.rare&&(!C.tier||C.tier==1&&(S.stat.harvest||0)>=6||S.shop>=1); }, cropOpen=k=>CROPS[k].season!=season()?S.map=='gh'&&S.seeds[k]>0:S.seeds[k]>0||tierOpen(k), seedP=(k,q)=>disc(inSeason(k)?q:q*2);
-const openCrops=()=>CROP_KEYS.filter(cropOpen).concat(HERBS.filter(k=>S.seeds[k]>0&&(k=='iceflower'||S.map=='land'))), recipeOpen=r=>S.rec?.[r.out]?true:r.find?false:r.folk?(S.love[r.folk]||0)>=9||S.stat['learn_'+r.folk]>0:r.lv<=S.shop;
+const openCrops=()=>CROP_KEYS.filter(cropOpen).concat(HERBS.filter(k=>S.seeds[k]>0&&(k=='iceflower'||S.map=='land')),HYB.filter(k=>S.seeds[k]>0)), recipeOpen=r=>S.rec?.[r.out]?true:r.find?false:r.folk?(S.love[r.folk]||0)>=9||S.stat['learn_'+r.folk]>0:r.lv<=S.shop;
 const bigPacks=()=>{ if(S.up.tractor&&S.offers) for(const k of CROP_KEYS) if(S.offers[k]&&!S.offers[k].some(o=>o[0]==20)) S.offers[k].push([20,Math.round(20*CROPS[k].seed*.85)]); }; // 有耕耘機後，種子店賣 20 包的大包裝
 function rollDay(){
   const sell=Object.keys(ITEMS).filter(k=>ITEMS[k].kind=='crop'?cropOpen(k)&&inSeason(k):ITEMS[k].kind=='food'?!ITEMS[k].q&&known(k):ITEMS[k].kind=='wild');
@@ -78,7 +78,7 @@ function hud(){
   if(!started) return; trayHud();
   { const G=S.goals||[], n=G.filter(g=>g.done).length, e=$('goals'), g0=Math.max(0,S.glow||0); $('glowc').hidden=!(g0||S.poured); $('glown').textContent=g0; e.hidden=!G.length||wild()&&innerWidth<600; const now=G.map(gNow), ch=hud.g?.length==now.length?now.findIndex((v,i)=>v>hud.g[i]&&!G[i].done):-1; if(ch>=0){ hud.m=ch; hud.mt=clock+2; } hud.g=now; const live=hud.mt>clock&&G[hud.m]&&gDef(G[hud.m]); e.classList.toggle('go',!!live); e.innerHTML=live?`${gDef(G[hud.m]).t} ${now[hud.m]}/${G[hud.m].n}`:`小目標 ${G.map(g=>`<i class="d ${g.done?'on':''}"></i>`).join('')}`; }
   $('day').textContent=`第 ${S.day} 天・${SEASONS[season()]}${fest()?'・市集日':raceDay()?'・賽馬日':S.rain?'・雨':''}`; const mx=maxHp(); $('hpbar').style.width=clamp(S.hp/mx,0,1)*100+'%'; $('hpn').textContent=`${Math.max(0,S.hp)}/${mx}`; $('lv').textContent=level();
-  const n=bagCount(); $('bagn').textContent=`${n}/${BAGS[S.up.bag]}`; $('bag').classList.toggle('full',n>=BAGS[S.up.bag]); $('atk').textContent=atk();
+  const n=bagCount(); $('bagn').textContent=`${n}/${bagMax()}`; $('bag').classList.toggle('full',n>=bagMax()); $('atk').textContent=atk();
   const q=QUESTS[S.quest]; $('quest').innerHTML=q?`<b>目標</b> ${q.t}${q.n>1&&q.k!='shoplv'?`（${Math.min(S.stat[q.k]||0,q.n)}/${q.n}）${pbar(S.stat[q.k]||0,q.n)}`:''}`:'<b>村莊重建完成！</b> 繼續挑戰更高利潤';
   const food=FOODS.reduce((a,k)=>a+(S.inv[k]||0),0);
   const inWild=wild(); if(!cropOpen(S.sel)||HERBS.includes(S.sel)&&!(S.seeds[S.sel]>0)) S.sel=openCrops()[0]||'carrot'; $('hpc').hidden=!inWild; $('bag').hidden=!inWild; $('mpc').hidden=$('magicb').hidden=!inWild||!S.up.wand; mpHud(); $('rollb').hidden=!inWild; $('gunb').hidden=!inWild||!curGun(); $('quest').hidden=inWild&&innerWidth<600; $('hot').hidden=!!maps[S.map].room&&S.map!='gh';
@@ -117,7 +117,7 @@ function interact(id){
   if(a=='play') return playMusic(id.slice(5));
   if(id=='den') return Object.keys(S.dens).some(n=>n!=S.cur)?openPanel('dens'):visitDen(S.cur);
   if(id=='vtree') return visitTree();
-  if(id=='cave') return openPanel('mine');
+  if(id=='cave'){ S.mf='forest'; return openPanel('mine'); }
   if(id=='booth') return openBooth();
   if(id=='finfo') return openPanel('fish');
   if(id=='trail') return openPanel('mt');
