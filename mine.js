@@ -73,7 +73,7 @@ function makeMine(f){
   const spawnAt=(k,o)=>{ const E=ENEMIES[k], hp=Math.round(E.hp*scaleOf(f)); m.enemies.push({k,x:o.x,y:o.y,hp,max:hp,st:'idle',tm:rand(.5,2),vx:0,vy:0,kx:0,ky:0,hit:0,a:rand(0,6),d:3,n:0}); };
   if(isBoss(f)) spawnAt(f%10==0?'boss2':'boss1',{x:13*T+8,y:7*T}); else for(let i=0;i<5+Math.min(4,f>>1);i++){ const p=away(90); if(p) spawnAt(pick(mineKinds(f)),p[1]); }
   for(let i=0;i<(isBoss(f)?4:15);i++){ const p=away(24); if(!p) continue; const q=Math.random(), k=f>=5&&q<.16?'n_crystal':f>=2&&q<.42?'n_silver':q<.72?'ore':'n_rock'; m.nodes.push({k,tx:p[0][0],ty:p[0][1],x:p[1].x,y:p[1].y+1,hp:NODES[k].hits,sh:0}); }
-  if(f%3==0){ const p=away(60); if(p) addChest(m,p[1]); }
+  oreVeins(m,f,away); if(f%3==0){ const p=away(60); if(p) addChest(m,p[1]); }
   // 畫地板和岩壁
   m.paint=()=>{ const g=m.ground=document.createElement('canvas'); g.width=w*T; g.height=h*T; const c=g.getContext('2d'), S0=(x,y)=>x<0||y<0||x>=w||y>=h||m.solid[y*w+x], fl=ATLAS[f<5?'fl_smith':'fl_work'], wl=ATLAS.wl_work;
   c.fillStyle='#1f1d36'; c.fillRect(0,0,g.width,g.height);

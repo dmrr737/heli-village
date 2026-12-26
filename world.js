@@ -289,12 +289,12 @@ function act(fresh){ if(P.trac){ if(fresh) tracToggle(); return; }
   let near=null, nd=38; for(const e of enemies){ const d=dist(e,S); if(d<nd){nd=d;near=e;} }
   if(!near) for(const n of maps[S.map].nodes){ const d=dist(n,S); if(d<Math.min(nd,24)){nd=d;near=n;} }
   if(near){ const dx=near.x-S.x, dy=near.y-S.y; P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?3:1); }
-  P.combo=P.comboT>0?P.combo%3+1:1; P.comboT=.75; const spin=P.combo==3; P.spin=spin; P.swing=P.swingD=spin?.38:.28; sfx(spin?'spin':'swing');
+  P.pick=0; P.combo=P.comboT>0?P.combo%3+1:1; P.comboT=.75; const spin=P.combo==3; P.spin=spin; P.swing=P.swingD=spin?.38:.28; sfx(spin?'spin':'swing');
   const v=DV[P.dir], hx=S.x+v[0]*14, hy=S.y-4+v[1]*14, nodes=maps[S.map].nodes;
   for(const b of [...shots]) if(Math.hypot(b.x-(spin?S.x:hx),b.y-(spin?S.y-10:hy-4))<(spin?38:22)){ shots.splice(shots.indexOf(b),1); burst(b.x,b.y,'#ff9ac4',6); }
   for(const e of [...enemies]) if(spin?Math.hypot(e.x-S.x,e.y-S.y)<36+ENEMIES[e.k].r*.6:Math.hypot(e.x-hx,e.y-4-hy)<18+ENEMIES[e.k].r*.5) hurtEnemy(e,spin?1.5:1);
   for(const n of [...nodes]) if(Math.hypot(n.x-hx,n.y-hy)<16){
-    n.hp--; n.sh=.2; sfx('hit',3-n.hp*2); P.stop=calm?0:.03; burst(n.x,n.y-4,S.map=='mine'||n.k=='ore'?'#d8d2e0':'#a8d468',4);
+    if((NODES[n.k].lay||0)>(S.up.pick||0)){ rockHard(n); break; } P.pick=NODES[n.k].lay!==undefined?1:0; n.hp-=1+(NODES[n.k].lay!==undefined&&(S.up.pick||0)>NODES[n.k].lay?1:0); n.sh=.2; sfx('hit',3-n.hp*2); P.stop=calm?0:.03; burst(n.x,n.y-4,S.map=='mine'||n.k=='ore'?'#d8d2e0':'#a8d468',4);
     if(n.hp<=0){ const N=NODES[n.k]; const lucky=!N.odds||Math.random()<N.odds; if(!lucky||takeBag(N.item,N.n,n)>0){ nodes.splice(nodes.indexOf(n),1); ringFx(n.x,n.y,'#fff',16); burst(n.x,n.y,S.map=='mine'||n.k=='ore'?'#b8b2c0':'#7fbf4c'); bump('gather'); rareRoll(n,.025); } else n.hp=1; }
     break;
   }
@@ -512,7 +512,7 @@ function render(){
   } else {
     if(m.mount) drawMountObjs(L);
     if(m.mine||m.mount) for(const b of shots) L.push([b.y+10,()=>{ shadow(b.x,b.y+10,4); spr(cx,b.k,b.x-8,b.y-8); }]);
-    if(m.mine){ L.push([m.start.y-14,()=>spr(cx,'ladder',m.start.x-8,m.start.y-38)]); if(m.spots.some(s=>s.id=='down')) spr(cx,'hole',m.exit.x-10,m.exit.y-9); if(m.chest) L.push([m.chest.y,()=>spr(cx,'f_chest',m.chest.x-10,m.chest.y-14)]); }
+    if(m.mine){ L.push([m.start.y-14,()=>S.lift?spr(cx,'lift',m.start.x-16,m.start.y-52):spr(cx,'ladder',m.start.x-8,m.start.y-38)]); if(m.spots.some(s=>s.id=='down')) spr(cx,'hole',m.exit.x-10,m.exit.y-9); if(m.chest) L.push([m.chest.y,()=>spr(cx,'f_chest',m.chest.x-10,m.chest.y-14)]); }
     for(const n of m.nodes) if(vis(n.x,n.y)) L.push([n.y+4,()=>{ const s=n.sh>0?rand(-1.5,1.5):0; const q=ATLAS[n.k]?n.k:'i_'+NODES[n.k].item, A=ATLAS[q]; spr(cx,q, n.x-(A[2]>>1)+s, n.y+7-A[3]); }]);
     for(const e of enemies) if(vis(e.x,e.y)) L.push([e.y,()=>drawEnemy(e)]);
   }
@@ -567,7 +567,7 @@ function drawPlayer(){
   if(drawOdd()) return; if(P.odd?.k=='wingy'){ cx.save(); cx.translate(0,-5-Math.sin(clock*5)*2); drawPlayerBody(); cx.restore(); } else drawPlayerBody();
 }
 function drawPlayerBody(){
-  const sw=()=>{ const v=DV[P.dir], base=Math.atan2(v[1],v[0]), k=1-P.swing/(P.swingD||.28), a=P.spin?base+k*Math.PI*2:base-1.3+k*2.6; cx.save(); cx.translate(S.x,S.y-9); cx.rotate(a); const tl=P.spin?2.6:.9; cx.fillStyle=P.spin?'rgba(255,228,138,.5)':'rgba(255,255,255,.35)'; cx.beginPath(); cx.arc(0,0,P.spin?33:26,-tl,0); cx.arc(0,0,17,0,-tl,true); cx.fill(); cx.rotate(Math.PI/4); spr(cx,'sword'+S.up.sword,2,-26); cx.restore(); };
+  const sw=()=>{ const v=DV[P.dir], base=Math.atan2(v[1],v[0]), k=1-P.swing/(P.swingD||.28), a=P.spin?base+k*Math.PI*2:base-1.3+k*2.6; cx.save(); cx.translate(S.x,S.y-9); cx.rotate(a); const tl=P.spin?2.6:.9; cx.fillStyle=P.spin?'rgba(255,228,138,.5)':'rgba(255,255,255,.35)'; cx.beginPath(); cx.arc(0,0,P.spin?33:26,-tl,0); cx.arc(0,0,17,0,-tl,true); cx.fill(); cx.rotate(Math.PI/4); spr(cx,P.pick?'pick'+(S.up.pick||0):'sword'+S.up.sword,2,-26); cx.restore(); };
   if(P.cast>0){ const v=DV[P.dir], w=()=>{ cx.save(); cx.translate(S.x+v[0]*9+(P.dir%2?5:0),S.y-14+v[1]*4); cx.rotate((P.dir==2?-1:1)*(.2-P.cast*2)); spr(cx,'wand'+Math.max(1,S.up.wand),-4,-14); cx.restore(); }; if(P.dir==1) w(); actFrame(4); if(P.dir!=1) w(); return; }
   if(P.sit) return seated(me().c,S.x,S.y); if(P.act) return drawWork(P.act); if(P.fish) return actFrame(4);
   if(P.swing>0&&P.dir==1) sw(); if(P.swing>0) actFrame(3+Math.min(2,Math.floor((1-P.swing/(P.swingD||.28))*3))); else person(me().c,S.x,S.y,P.dir,P.walk,P.moving); if(P.swing>0&&P.dir!=1) sw();
