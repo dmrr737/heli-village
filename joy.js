@@ -43,7 +43,7 @@ function drawScreenFx(){
 const cheers=[]; let cheerT=0;
 function cheer(o){ if(!started||ended) return; if(cheers.length>4) cheers.splice(cheers.findIndex(c=>!c.big)>0?cheers.findIndex(c=>!c.big):1,1); cheers.push(o); }
 function cheerStep(dt){ const e=$('cheer'); if(cheerT>0){ cheerT-=dt; if(cheerT<=0) e.classList.remove('on'); return; } if(cheerT>-.18){ cheerT-=dt; return; }
-  if(!cheers.length||fade||['title','end','who','wait','cooking','cooked','race','goals','star','vtree','book','talk'].includes(panel)) return; const c=cheers.shift(); cheerT=c.big?2.6:1.7;
+  if(!cheers.length||fade||['title','end','who','wait','cooking','cooked','race','goals','star','obs','ship','vtree','book','talk'].includes(panel)) return; const c=cheers.shift(); cheerT=c.big?2.6:1.7;
   e.className=c.big?'gala':''; e.innerHTML=`${c.icon||''}<div><small>${c.tag||''}</small><b>${c.title}</b>${c.sub?`<span>${c.sub}</span>`:''}</div>`; paintTrees(e); void e.offsetWidth; e.classList.add('on'); if(c.big) confetti(); sfx(c.big?'grand':'find'); }
 
 // ---- 錢包數字滾動
@@ -124,7 +124,7 @@ let star=null;
 function starStep(dt){ if(star&&star.day!=S.day) star=null;
   if(!star){ if(S.starDay==S.day||S.day<2||S.t<DAY_SECONDS*.64||(S.map!='farm'&&S.map!='town')||fade) return; const m=maps[S.map];
     for(let i=0;i<40;i++){ const a=rand(0,6.28), d=rand(50,96), x=S.x+Math.cos(a)*d, y=S.y+Math.sin(a)*d; if(x<30||y<60||x>m.w*T-30||y>m.h*T-40) continue; let ok=true; for(let k=0;k<=1;k+=.08) if(blocked(m,S.x+(x-S.x)*k,S.y+(y-S.y)*k)){ ok=false; break; } if(!ok) continue; star={day:S.day,map:S.map,x,y,t:0}; S.starDay=S.day; sfx('star'); break; } return; }
-  const w=star.t; star.t+=dt; if(w<1.1&&star.t>=1.1&&S.map==star.map){ ringFx(star.x,star.y,'#fff3a8',34); burst(star.x,star.y,'#ffe48a',18); P.shake=.1; toast('流星掉在附近了，走過去撿吧'); }
+  const w=star.t; star.t+=dt; if(w<1.1&&star.t>=1.1&&S.map==star.map){ ringFx(star.x,star.y,'#fff3a8',34); burst(star.x,star.y,'#ffe48a',18); P.shake=.1; toast(S.sp?.end?'有人寄種子回來了，走過去撿吧':'流星掉在附近了，走過去撿吧'); }
   if(star.t>1.1&&S.map==star.map&&playing()&&dist(star,S)<16){ glowUp(2); ringFx(S.x,S.y-10,'#fff3a8',40); burst(S.x,S.y-20,'#fff3a8',20); sfx('lift'); star=null; bump('star'); hud(); } }
 
 // ---- 手帳

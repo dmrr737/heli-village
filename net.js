@@ -3,9 +3,9 @@
 // 線上資歷最久的一台負責時間、作物和換日（leader）；人在小鎮的那台負責客人（owner）。
 const LOCAL_KEYS=new Set(['map','x','y','hp','sel','cur','bag','ring','starDay','den','nbIn','buf','mp','el','wp','mf']);
 const LIST_KEYS=new Set(['plots','hens','eggs','shelf','trees','orders','rings','decor','goals']);
-const INC=/^(coins$|gh\/u$|hg\/u$|trk2\/(s\/|[nm]$)|mach\/[^/]+\/([io]\/|n$)|glow$|poured$|inv\/|seeds\/|furn\/|hop\/|trn\/(load\/|[nm]$)|rst\/(n|mny)$|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
+const INC=/^(coins$|gh\/u$|hg\/u$|trk2\/(s\/|[nm]$)|mach\/[^/]+\/([io]\/|n$)|glow$|poured$|inv\/|seeds\/|furn\/|hop\/|trn\/(load\/|[nm]$)|rst\/(n|mny)$|big\/\d\/g\/|sp\/g\/|fl\/c$|sap\/|stat\/(?!learn_)|love\/|today\/(sales\/|k\/|buy$|invest$|kills$|harvest$|gather$|orders$|miss$|tips$)|players\/[^/]+\/(kills|crops|sold|days|xp)$)/;
 const net={on:false,leader:false,owner:false,peers:{},base:{},id:Math.random().toString(36).slice(2,10),sleep:false,status:'',code:''};
-const APP_VER=27; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
+const APP_VER=29; // 存檔內容有新增時加 1，舊版的電腦會被擋下來，避免蓋掉新資料
 const others=()=>Object.entries(net.peers).filter(([id])=>id!=net.id).map(([id,p])=>({id,...p}));
 const cleanName=n=>n.replace(/[.#$\[\]\/]/g,'').trim();
 
