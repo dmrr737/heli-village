@@ -43,7 +43,7 @@ function drawScreenFx(){
 const cheers=[]; let cheerT=0;
 function cheer(o){ if(!started||ended) return; if(cheers.length>4) cheers.splice(cheers.findIndex(c=>!c.big)>0?cheers.findIndex(c=>!c.big):1,1); cheers.push(o); }
 function cheerStep(dt){ const e=$('cheer'); if(cheerT>0){ cheerT-=dt; if(cheerT<=0) e.classList.remove('on'); return; } if(cheerT>-.18){ cheerT-=dt; return; }
-  if(!cheers.length||fade||['title','end','who','wait','cooking','cooked','race','goals','vtree','book','talk'].includes(panel)) return; const c=cheers.shift(); cheerT=c.big?2.6:1.7;
+  if(!cheers.length||fade||['title','end','who','wait','cooking','cooked','race','goals','star','vtree','book','talk'].includes(panel)) return; const c=cheers.shift(); cheerT=c.big?2.6:1.7;
   e.className=c.big?'gala':''; e.innerHTML=`${c.icon||''}<div><small>${c.tag||''}</small><b>${c.title}</b>${c.sub?`<span>${c.sub}</span>`:''}</div>`; paintTrees(e); void e.offsetWidth; e.classList.add('on'); if(c.big) confetti(); sfx(c.big?'grand':'find'); }
 
 // ---- 錢包數字滾動
