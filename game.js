@@ -8,7 +8,7 @@ const DEBRIS=['weed','weed','twig','weed','rock','weed',null,'twig'];
 function freshState(){
   const o={v:5,day:1,t:0,coins:START_COINS,inv:{},seeds:{carrot:6},cost:{seed_carrot:4},price:{},disc:100,shop:0,shelf:[],love:{},met:{},
     plots:Array.from({length:PLOT_MAX},(_,i)=>i>=40?blankPlot():({deb:i%8>1&&i%8<6&&i<8?DEBRIS[i%4]:Math.random()<.6?pick(DEBRIS):null,till:0,c:null,g:0,p:0,w:0})),up:{hoe:0,can:0,sword:0,bag:0,field:0,water:0,wand:0,rod:0,sickle:0,pot:0,tractor:0,pick:0,xbow:0,flint:0,rev:0,rifle:0,coil:0,laser:0,radar:0},trn:{},rst:{},hyb:{},dyc:{},bln:0,whl:0,whd:{},gk:{},smt:{},lift:0,wp:'',proj:{},bag:{},hp:100,sel:'carrot',
-    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'carrot',econ:0,offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,alc:{},psh:{},pbk:{},pcb:{},pvu:{},pmp:{},pch:{},snow:{},slp:{},npx:{},bots:{},hg:{},trk2:{},cmpa:{},cmk:0,sno:0,horses:{},rd:{},bets:{},filt:{},hop:{},bikes:{},trk:null,mach:{},gh:{},tech:{},rub:{},fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbs:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0,sm:0,flv:{},big:{},ob:{},sp:{},fl:{}};
+    map:'farm',x:8*T,y:10*T,coop:0,rain:0,rings:[],ring:null,chests:{},deep:0,seen:{},gift:{},trees:[null,null,null,null],sap:{},decor:[],contest:0,hens:[],eggs:[],mail:0,hot:'carrot',econ:0,offers:null,orders:null,bounty:null,deco:{},furn:{},dens:{},den:'',mt:0,camp:0,mchest:{},flags:{},giant:0,alc:{},psh:{},pbk:{},pcb:{},pvu:{},pmp:{},pch:{},snow:{},slp:{},npx:{},bots:{},hg:{},trk2:{},cmpa:{},cmk:0,sno:0,horses:{},rd:{},bets:{},filt:{},hop:{},bikes:{},trk:null,mach:{},gh:{},tech:{},rub:{},fx:{},buf:{},rec:{},mp:60,el:'fire',nb:{},nbs:{},nbDay:0,nbIn:'',fset:0,glow:0,poured:0,goals:[],ach:{},grown:0,starDay:0,tgift:0,best:0,today:newDay(),players:{},cur:null,stat:{},quest:0,won:0,sm:0,flv:{},big:{},ob:{},sp:{},fl:{},tr:{}};
   o.today.start=o.coins; for(const k in ITEMS) o.price[k]=ITEMS[k].base; return o;
 }
 const me=()=>S.players[S.cur]||{c:0,kills:0,crops:0,sold:0,days:0};
@@ -48,7 +48,7 @@ function choose(c){
   }
   S.today.miss++; say(many>3?`${ITEMS[k].name}買過了，有別的嗎？`:`${ITEMS[k].name}有點貴…`); return null;
 }
-function finish(c,b,tip){ tip+=b.gift||0; const rev=b.p*b.n; log(b.k,b.n,rev); S.coins+=rev+tip; S.today.tips+=tip; me().sold+=rev+tip; bump('sold',b.n);
+function finish(c,b,tip){ tip+=b.gift||0; const rev=b.p*b.n; if(bless('tip')) tip+=Math.max(1,Math.round(rev*.15)); log(b.k,b.n,rev); S.coins+=rev+tip; S.today.tips+=tip; me().sold+=rev+tip; bump('sold',b.n);
   float(c.map,c.x,c.y-46,`+${rev}`+(tip?`　小費 +${tip}`:''),'#ffe48a'); const cn=chain('coin',6); if(S.map==c.map){ coinFx(c.x,c.y-30,rev+tip); praise('coin',cn,c.x,c.y-62); } for(let i=0;i<6&&S.map==c.map;i++) parts.push({x:c.x,y:c.y-30,vx:rand(-40,40),vy:rand(-80,-30),t:.5,col:'#ffc83c'}); if(tip){ c.say='謝謝老闆！'; c.sayT=1.5; } sfx('coin',pitch(cn)); hud(); }
 const sellPrice=k=>Math.max(1,Math.round(S.price[k]*S.disc/100));
 const has=need=>Object.entries(need).every(([k,n])=>(S.inv[k]||0)>=n);
@@ -240,7 +240,7 @@ function endDay(force){ if(ended) return; if(cook) endCook(false); if(race) endR
   bump('sleep'); fade={t:0,fn(){ S.map='home'; S.x=162; S.y=60; P.dir=3; openPanel('end'); endAt=clock; save(); }}; }
 function nextDay(){ ended=false; indSkip(); S.best=Math.max(S.best||0,Object.values(S.today.sales).reduce((a,v)=>a+v.rev,0)+S.today.tips); S.day++; S.t=0; S.today=newDay(); S.today.start=S.coins; S.plots.forEach((p,i)=>{ if(p.c&&p.g<3&&p.w) grow(p,i); if(i<fieldN()&&!p.till&&!p.deb&&Math.random()<.12&&!farmHas('scare',i)) p.deb='weed'; }); const nh=morningHelp(); if(nh) setTimeout(()=>toast(`鄰居幫你澆了 ${nh} 株作物`),3200); S.hens.forEach((h,i)=>{ S.eggs[i]=Math.min(3,(S.eggs[i]||0)+(h.pet==S.day-1?2:1)); }); wake(); paintSeason(); rollDay(); rollGoals(); fillForest(); if(net.on) backup(); save(); morning(); }
 function wake(){ closeBuild(); P.sit=null; S.hp=maxHp(); P.buff=0; P.odd=null; S.buf={}; S.mp=999; P.act=P.fish=P.roll=null; enemies=forestE; S.map='home'; S.x=140; S.y=72; P.dir=3; }
-function morning(){ const d1=(S.day-1)%SEASON_DAYS==0; toast(d1?`${SEASONS[season()]}天到了！種子店有新種子`:fest()?'今天是市集日，客人特別多！':raceDay()?'今天是賽馬大會！賽馬場在鄰居小路的西邊':S.rain?'今天下雨，作物不用澆水':'早安！'); }
+function morning(){ const d1=(S.day-1)%SEASON_DAYS==0; toast((d1?`${SEASONS[season()]}天到了！種子店有新種子`:fest()?'今天是市集日，客人特別多！':raceDay()?'今天是賽馬大會！賽馬場在鄰居小路的西邊':S.rain?'今天下雨，作物不用澆水':'早安！')+blessDay()); }
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; const d=b.dataset; b.blur();

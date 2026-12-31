@@ -83,7 +83,7 @@ const M0=c=>{ S.mach??={}; const st=S.mach[c]??={}; st.i??={}; st.o??={}; st.a??
 const near4=(d,fn)=>{ const F=FURN[d.k]; for(let x=d.x;x<d.x+F.w;x++) if(fn(x,d.y-1)||fn(x,d.y+F.h)) return true; for(let y=d.y;y<d.y+F.h;y++) if(fn(d.x-1,y)||fn(d.x+F.w,y)) return true; return false; };
 const landTk=(x,y)=>x>=0&&y>=0&&x<LW&&y<LH?maps.land.tk[y*LW+x]:'', byRiver=d=>near4(d,(x,y)=>landTk(x,y)=='water'), canDig=d=>byRiver(d)||near4(d,(x,y)=>landTk(x,y)=='sand');
 const mid=d=>[d.x+FURN[d.k].w/2,d.y+FURN[d.k].h/2], windy=d=>facAll().some(w=>{ if(w.k!='wind') return false; const [a,b]=mid(w),[x,y]=mid(d); return Math.hypot(a-x,b-y)<=windR(); });
-const facSpeed=d=>(tech('speed')?.85:1)*(FLS[flOf(d.k)]||1)*(windy(d)?.6:1)*(FURN[d.k].river==1&&byRiver(d)?.65:1)*(d.k=='sweet'?1/pwRate():1)*(d.k=='field'&&beeHit(d)?.8:1)*(d.k=='bee'?beeSec(d)/BEE_S:1), wantOf=k=>{ const w={}; for(const [need] of FURN[k].R||[]) for(const i in need) w[i]=Math.max(w[i]||0,need[i]); return w; }, WANT={}; for(const k of FACS) WANT[k]=wantOf(k);
+const facSpeed=d=>(tech('speed')?.85:1)*(bless('fac')?.7:1)*(FLS[flOf(d.k)]||1)*(windy(d)?.6:1)*(FURN[d.k].river==1&&byRiver(d)?.65:1)*(d.k=='sweet'?1/pwRate():1)*(d.k=='field'&&beeHit(d)?.8:1)*(d.k=='bee'?beeSec(d)/BEE_S:1), wantOf=k=>{ const w={}; for(const [need] of FURN[k].R||[]) for(const i in need) w[i]=Math.max(w[i]||0,need[i]); return w; }, WANT={}; for(const k of FACS) WANT[k]=wantOf(k);
 // 一座設施會做很多種東西時（FURN.sel），只收「現在選的那一種」的材料。S.mach[c].rc = 要做的成品
 const SELW={}, wantD=d=>FURN[d.k].sel?SELW[S.mach?.[d.c]?.rc]||{}:WANT[d.k];
 const canRun=d=>{ const r=FURN[d.k].river; return r==2?canDig(d):r==3?byRiver(d):true; };

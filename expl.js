@@ -28,7 +28,7 @@ FACS.splice(FACS.indexOf('compost'),0,'assay','smelt'); WANT.assay={}; WANT.smel
 
 // ---- 礦坑裡的礦脈：越深種類越多，深的岩層要更好的十字鎬
 const bandOf=f=>f<6?0:f<11?1:f<16?2:3, BAND=[['coal','coal','calcite'],['chalco','chalco','cass','coal'],['magnet','hema','chalco','coal','calcite'],['fluor','fluor','fluor','magnet','hema','cass','diam']], PICKN=['石鎬','青銅鎬','鋼鎬'];
-function oreVeins(m,f,away){ if(!tech('geo')) return; for(let i=0;i<(isBoss(f)?2:6)+(S.mf=='land'?3:0);i++){ const p=away(30); if(!p) continue; const k='v_'+pick(BAND[bandOf(f)]); m.nodes.push({k,tx:p[0][0],ty:p[0][1],x:p[1].x,y:p[1].y+1,hp:NODES[k].hits,sh:0}); } }
+function oreVeins(m,f,away){ if(!tech('geo')) return; for(let i=0;i<(isBoss(f)?2:6)+(S.mf=='land'?3:0)+(bless('ore')?3:0);i++){ const p=away(30); if(!p) continue; const k='v_'+pick(BAND[bandOf(f)]); m.nodes.push({k,tx:p[0][0],ty:p[0][1],x:p[1].x,y:p[1].y+1,hp:NODES[k].hits,sh:0}); } }
 let hardT=0; function rockHard(n){ P.pick=1; n.sh=.15; sfx('hit',9); burst(n.x,n.y-6,'#ffe48a',5); if(clock-hardT>1||clock<hardT){ hardT=clock; float(S.map,S.x,S.y-34,`岩石太硬，要用${PICKN[NODES[n.k].lay]}`,'#ffd9a0'); } }
 
 // ---- 升降梯

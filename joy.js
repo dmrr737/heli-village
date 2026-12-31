@@ -60,27 +60,33 @@ const mobPic=(k,w=44)=>{ const a=ATLAS[k], g=k=='ghost', s=Math.min(w/(g?16:a[2]
 function found(k){ const m=k.startsWith('m_'), id=m?k.slice(2):k; cheer({tag:m?'第一次打倒':'新發現！',icon:m?mobPic(id):ic('i_'+id,3),title:(m?ENEMIES:ITEMS)[id].name,sub:NOTES[id]||''}); }
 
 // ---- 合力樹：兩種玩法都能拿到微光，一起把樹養大
-const TREE_AT=[0,5,18,40,72,115], VT={x:5*T+8,y:14*T+10};
-const TREE_GAIN=['','小鎮開滿花，樹下每天早上有 3 包種子','蝴蝶飛來了，作物長得更快','夜晚有螢火蟲，體力上限多 20','樹上掛滿燈籠，客人來得更快','金色花盛開，每天的種子變成 6 包'];
-const TREE_NAME=['小樹苗','長出新葉','長成小樹','枝葉茂盛','高過屋頂','金色的合力樹'];
-const treeLv=()=>{ const p=S&&S.poured||0; let l=0; while(l<5&&p>=TREE_AT[l+1]) l++; return l; };
+// 八階（第 38 版）。每一階要累積的微光，加上全村一起送的東西（TREE_NEED）。S.tr={v,g:{'階_物品':n},b:{0:祝福},bd:哪一天選的,st:{星星}}
+const TREE_AT=[0,5,20,50,100,170,260,370,500], TREE_OLD=[0,5,18,40,72,115], VT={x:5*T+8,y:14*T+10}, TREE_MAX=8, TREE_FLY=5;
+const TREE_NEED=[null,{wood:8},{crop:20},{cloth:10},{bread:20,bjuice:10},{bronze:12,glass:12},{potion:10,honey:10},{steel:15,cloudf:15},{stard:15,dgem:3,hcake:8}];
+const TREE_WHY=['','樹還好小。用木材幫它立支架','把作物做成堆肥，埋在樹下','織一條大披肩，幫它擋冬天的風','大家在樹下野餐，讓它聽聽說話的聲音','做五盞燈籠，掛在樹枝上','用藥水和蜂蜜，讓果實亮起來','用鋼撐住樹枝，再鋪上雲朵棉，讓雲可以停下來','送上星砂、鑽石和蛋糕，請星星住下來'];
+const TREE_GAIN=['','樹下每天早上有 3 包種子','作物長得更快','體力上限多 20','客人來得更快','樹的光照得到太空，太空船可以起飛。每天的種子變成 6 包，可以同時選 2 個祝福','多一種祝福','可以同時選 3 個祝福','每天早上，樹下多一樣珍貴的禮物'];
+const TREE_NAME=['小樹苗','長出新葉','長成小樹','枝葉茂盛','高過屋頂','金色的合力樹','結滿光的果實','七彩的合力樹','星星住的樹'];
+const treeOld=()=>{ const p=S?.poured||0; let l=0; while(l<5&&p>=TREE_OLD[l+1]) l++; return l; };
+const treeLeft=(l,k)=>Math.max(0,TREE_NEED[l][k]-(S.tr?.g?.[l+'_'+k]||0)), treeFed=l=>Object.keys(TREE_NEED[l]).every(k=>!treeLeft(l,k));
+const treeLv=()=>{ if(!S) return 0; if(!S.tr?.v) return treeOld(); const p=S.poured||0; let l=0; while(l<TREE_MAX&&p>=TREE_AT[l+1]&&treeFed(l+1)) l++; return l; };
 const treeArts={};
 function treeArt(lv,s){ const key=lv+'-'+s; if(treeArts[key]) return treeArts[key];
-  const W=[22,36,50,66,80,88][lv], H=[26,42,58,76,92,100][lv], c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'), r=rng(40+lv), O='#2b3a4a';
-  const P0=lv==5?['#a86a1e','#d99a2c','#ffc94a','#ffe98a']:[['#c4688f','#e58bb0','#f9b4cc','#ffdce8'],['#2f7a45','#45a052','#74c45a','#b2e37c'],['#a8482c','#d2703a','#ee9a48','#ffc870'],['#8fa8c4','#b8cce0','#dfeaf5','#ffffff']][s];
+  const W=[22,36,50,66,80,88,92,96,100][lv], H=[26,42,58,76,92,100,102,104,106][lv], c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'), r=rng(40+lv), O='#2b3a4a';
+  const P0=lv>4?[['#a86a1e','#d99a2c','#ffc94a','#ffe98a'],['#a86a1e','#dd9f30','#ffcf55','#ffee9c'],['#b0722c','#e6aa3e','#ffd766','#fff3b4'],['#bb8238','#eebb58','#ffe284','#fffbe0']][lv-5]:[['#c4688f','#e58bb0','#f9b4cc','#ffdce8'],['#2f7a45','#45a052','#74c45a','#b2e37c'],['#a8482c','#d2703a','#ee9a48','#ffc870'],['#8fa8c4','#b8cce0','#dfeaf5','#ffffff']][s];
   const px=(a,b,w,h,f)=>{ x.fillStyle=f; x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h)); };
   const disc=(X,Y,R,f)=>{ x.fillStyle=f; for(let j=-R;j<=R;j++){ const w=Math.floor(Math.sqrt(R*R-j*j)); x.fillRect(Math.round(X)-w,Math.round(Y)+j,w*2+1,1); } };
-  const tw=[3,5,8,11,14,15][lv], mx=W/2, th=H*.45; // 樹幹和樹根
+  const tw=[3,5,8,11,14,15,16,17,18][lv], mx=W/2, th=H*.45; // 樹幹和樹根
   px(mx-tw/2-1,H-th,tw+2,th-1,O); px(mx-tw/2,H-th,tw,th-1,'#8a5a34'); px(mx-tw/2,H-th,Math.max(1,tw*.35),th-1,'#b47c48'); px(mx+tw/2-Math.max(1,tw*.2),H-th,Math.max(1,tw*.2),th-1,'#67402a');
   if(lv>1) for(const q of [-1,1]) for(let i=0;i<tw*.6;i++) px(mx+q*(tw/2+i)-(q<0?1:0),H-5+Math.floor(i/2),1,4-Math.floor(i/2),i%2?'#8a5a34':'#67402a');
   const R0=Math.floor(W*.25), cy=H*.36, B=[[0,-.1,1.05],[-.95,.2,.82],[.95,.2,.82],[-.5,-.55,.8],[.5,-.55,.8],[0,.42,.95]].map(b=>[mx+b[0]*R0,cy+b[1]*R0+1,Math.max(3,Math.floor(b[2]*R0))]);
   for(const b of B) disc(b[0],b[1],b[2]+1,O); for(const b of B) disc(b[0],b[1],b[2],P0[0]); for(const b of B) disc(b[0]-b[2]*.1,b[1]-b[2]*.14,Math.max(2,Math.floor(b[2]*.84)),P0[1]); for(const b of B) disc(b[0]-b[2]*.22,b[1]-b[2]*.3,Math.max(1,Math.floor(b[2]*.56)),P0[2]);
   for(let i=0;i<W*1.5;i++){ const b=B[Math.floor(r()*6)], a=r()*6.28, d=Math.sqrt(r())*b[2]*.85, X=b[0]+Math.cos(a)*d, Y=b[1]+Math.sin(a)*d, up=Y<cy; px(X,Y,2,1,up?(r()<.5?P0[3]:P0[2]):(r()<.6?P0[0]:P0[1])); if(r()<.4) px(X,Y+1,1,1,up?P0[2]:P0[0]); }
-  if(lv>=2&&s!=3||lv==5) for(let i=0;i<lv*4;i++){ const b=B[Math.floor(r()*6)], a=r()*6.28, X=b[0]+Math.cos(a)*b[2]*.6, Y=b[1]+Math.sin(a)*b[2]*.6, f=lv==5?'#fffbe0':'#fff3dc'; px(X-1,Y,3,1,f); px(X,Y-1,1,3,f); px(X,Y,1,1,lv==5?'#ff9a3c':'#ffc83c'); }
+  if(lv>=2&&s!=3||lv>4) for(let i=0;i<Math.min(lv,5)*4;i++){ const b=B[Math.floor(r()*6)], a=r()*6.28, X=b[0]+Math.cos(a)*b[2]*.6, Y=b[1]+Math.sin(a)*b[2]*.6, f=lv>6?['#ffb8d0','#a8e0ff','#c8f0a8','#d8c0ff','#fffbe0'][i%5]:lv>4?'#fffbe0':'#fff3dc'; px(X-1,Y,3,1,f); px(X,Y-1,1,3,f); px(X,Y,1,1,lv>4?'#ff9a3c':'#ffc83c'); }
+  if(lv>5) for(let i=0;i<9;i++){ const b=B[i%6], a=i*2.4, X=Math.round(b[0]+Math.cos(a)*b[2]*.62), Y=Math.round(b[1]+Math.sin(a)*b[2]*.5+3); disc(X,Y,3,'#8a4a1e'); disc(X,Y,2,'#ffe27a'); px(X-1,Y-2,2,2,'#fffbe0'); } // 發光的果實
   return treeArts[key]=c; }
 function drawVillageTree(L){ const lv=treeLv(), a=treeArt(lv,season()), b=treeB>0?Math.sin(treeB*18)*treeB*.12:0; if(treeB>0) treeB-=.016;
   L.push([VT.y,()=>{ shadow(VT.x,VT.y,a.width*.36); cx.save(); cx.translate(VT.x,VT.y+2); cx.transform(1+b,0,-Math.sin(clock*1.1)*.012,1-b,0,0); cx.drawImage(a,-a.width/2,-a.height);
-    if(lv>=4) for(let i=0;i<6;i++) spr(cx,'lantern',-a.width*.38+i*a.width*.76/5-6,-a.height*.42+Math.sin(i/5*Math.PI)*9+Math.sin(clock*2+i)*.8); cx.restore();
+    treeTrim(cx,a.width,a.height,clock); cx.restore();
     if((S.glow||0)>0){ const y=VT.y-a.height-10+Math.sin(clock*3)*2; cx.drawImage(GLOW,VT.x-6,y-6); } }]); }
 let treeB=0;
 function drawAmbient(W,H){ // 樹長大後出現的蝴蝶和螢火蟲
@@ -88,9 +94,9 @@ function drawAmbient(W,H){ // 樹長大後出現的蝴蝶和螢火蟲
   if(lv>=2&&f<.72&&!S.rain&&season()!=3) for(let i=0;i<6;i++){ const x=(i*131+Math.sin(clock*.5+i*2)*46+clock*(i%2?5:-5))%(maps[S.map].w*T), X=(x+maps[S.map].w*T)%(maps[S.map].w*T), y=(6+i*2.4)*T+Math.sin(clock*1.7+i)*14, w=Math.abs(Math.sin(clock*11+i))*2.6+.6; cx.fillStyle=['#ffd45a','#ff9ac4','#9fd8ff'][i%3]; cx.fillRect(X-w,y-1.5,w,3); cx.fillRect(X+.8,y-1.5,w,3); cx.fillStyle='#34325a'; cx.fillRect(X,y-1.5,.8,3.4); }
   if(lv>=3&&f>.7){ cx.globalCompositeOperation='lighter'; for(let i=0;i<16;i++){ const x=(i*97.3%(maps[S.map].w*T-60))+30+Math.sin(clock*.6+i*1.7)*24, y=(5*T+i*61.7%(maps[S.map].h*T-9*T))+Math.cos(clock*.5+i)*18, a=Math.max(0,Math.sin(clock*1.6+i*1.3)); cx.fillStyle=`rgba(210,255,120,${a*.22})`; cx.beginPath(); cx.arc(x,y,5,0,7); cx.fill(); cx.fillStyle=`rgba(240,255,170,${a})`; cx.fillRect(x-1,y-1,2,2); } cx.globalCompositeOperation='source-over'; } }
 function flowerTown(c,m){ if(treeLv()<1||curSeason==3) return; const r=rng(77); for(let i=0;i<52+treeLv()*14;i++){ const x=2+Math.floor(r()*(m.w-4)), y=4+Math.floor(r()*(m.h-6)), n=Math.floor(r()*5); if(!m.dirt[m.i(x,y)]&&!m.solid[m.i(x,y)]) spr(c,'flower'+n,x*T,y*T); } }
-function treeGrew(){ const lv=treeLv(); curSeason=-1; paintSeason(); treeB=1; cheer({big:1,tag:'合力樹長大了！',icon:`<canvas width="${treeArt(lv,season()).width}" height="${treeArt(lv,season()).height}" data-tree></canvas>`,title:TREE_NAME[lv],sub:TREE_GAIN[lv]}); later(.05,()=>{ if(S.map=='town'){ ringFx(VT.x,VT.y-30,'#ffe48a',70); burst(VT.x,VT.y-40,'#ffe48a',30); burst(VT.x,VT.y-30,'#ff9ac4',16); } }); }
-function pour(){ const n=Math.max(0,S.glow||0); if(!n) return; const was=treeLv(); S.glow-=n; S.poured=(S.poured||0)+n; closePanel(); const h=treeArt(was,season()).height; for(let i=0;i<Math.min(12,n);i++) drops.push({k:'glow',map:'town',x:S.x,y:S.y-14,a:rand(-30,30),h:rand(18,44),t:-i*.09,to:{x:VT.x,y:VT.y-h*.6}}); for(let i=0;i<Math.min(8,n);i++) later(.4+i*.09,()=>{ treeB=.5; sfx('spark',pitch(i+1)); });
-  later(.55+Math.min(8,n)*.09,()=>{ if(treeLv()>was) treeGrew(); else float('town',VT.x,VT.y-h-8,`再 ${TREE_AT[was+1]-S.poured||0} 點就會長大`,'#ffe48a'); }); bump('pour',n); save(); hud(); }
+function treeGrew(){ const lv=treeLv(); curSeason=-1; paintSeason(); treeB=1; cheer({big:1,tag:'合力樹長大了！',icon:`<canvas width="${treeArt(lv,season()).width}" height="${treeArt(lv,season()).height}" data-tree></canvas>`,title:`第 ${lv} 階　${TREE_NAME[lv]}`,sub:TREE_GAIN[lv]+(treeTech(lv).length?`。可以研究：${treeTech(lv).map(k=>TECH[k].n).join('、')}`:'')}); later(.05,()=>{ if(S.map=='town'){ ringFx(VT.x,VT.y-30,'#ffe48a',70); burst(VT.x,VT.y-40,'#ffe48a',30); burst(VT.x,VT.y-30,'#ff9ac4',16); } }); }
+function pour(){ const n=Math.min(Math.max(0,S.glow||0),Math.max(0,TREE_AT[TREE_MAX]-(S.poured||0))); if(!n) return; const was=treeLv(); S.glow-=n; S.poured=(S.poured||0)+n; closePanel(); const h=treeArt(was,season()).height; for(let i=0;i<Math.min(12,n);i++) drops.push({k:'glow',map:'town',x:S.x,y:S.y-14,a:rand(-30,30),h:rand(18,44),t:-i*.09,to:{x:VT.x,y:VT.y-h*.6}}); for(let i=0;i<Math.min(8,n);i++) later(.4+i*.09,()=>{ treeB=.5; sfx('spark',pitch(i+1)); });
+  later(.55+Math.min(8,n)*.09,()=>{ if(treeLv()>was) treeUp(); else float('town',VT.x,VT.y-h-8,(S.poured||0)<TREE_AT[was+1]?`再 ${TREE_AT[was+1]-S.poured} 點微光`:'微光夠了，還要送東西','#ffe48a'); }); bump('pour',n); save(); hud(); }
 const glowUp=(n,x=S.x,y=S.y-30)=>{ S.glow=(S.glow||0)+n; if(started) float(S.map,x,y,`微光 +${n}`,'#ffe48a'); };
 
 // ---- 每日小目標：農場、商店、冒險各一個。沒做完會留到明天，做完的隔天早上換新
@@ -129,13 +135,13 @@ function starStep(dt){ if(star&&star.day!=S.day) star=null;
 
 // ---- 手帳
 const pbar=(a,b)=>`<span class="pb"><i style="width:${clamp(a/b,0,1)*100}%"></i></span>`;
-const treeRow=()=>{ const lv=treeLv(), p=S.poured||0; return `<p>${lv<5?`再 <b>${TREE_AT[lv+1]-p}</b> 點微光，就會長成「${TREE_NAME[lv+1]}」`:'合力樹已經長到最大，謝謝大家！'}</p>${lv<5?pbar(p-TREE_AT[lv],TREE_AT[lv+1]-TREE_AT[lv]):''}`; };
+const treeRow=()=>{ const lv=treeLv(), p=S.poured||0, q=lv+1; if(lv>=TREE_MAX) return '<p>合力樹已經長到最大，謝謝大家！</p>'; const gl0=Math.max(0,TREE_AT[q]-p), it=Object.keys(TREE_NEED[q]).filter(k=>treeLeft(q,k)).map(k=>`${treeNm(k)} ${treeLeft(q,k)} 個`); return `<p>現在是第 ${lv} 階。下一階「${TREE_NAME[q]}」還要：${[gl0?`<b>微光 ${gl0} 點</b>`:'',...it].filter(Boolean).join('、')}</p>${pbar(Math.min(p,TREE_AT[q])-TREE_AT[lv],TREE_AT[q]-TREE_AT[lv])}`; };
 function noteBook(){ return wrap('村莊手帳', `<h3>小目標</h3>${S.goals?.length?S.goals.map(g=>{ const d=gDef(g); return d?`<div class="row ${g.done?'off':''}"><span class="tagw w${d.w}">${W_NAME[d.w]}</span><div class="g"><b>${d.t} ${gNow(g)}/${g.n}</b>${pbar(gNow(g),g.n)}</div><div class="gain">${g.done?'完成！':`${gl(1.5)}1　10 元`}</div></div>`:''; }).join('')+'<p class="sub">三個都完成，再多 2 點微光。沒做完會留到明天，不用趕。</p>':'<p class="empty">睡過第一晚，就會出現小目標。</p>'}
   <h3>合力樹</h3>${treeRow()}<h3>印章</h3><div class="slots small">${ACH.map(([k,name,icon,t])=>{ const l=S.ach?.[k]||0, v=S.stat[k]||0; return `<div class="slot stamp t${l}">${ic(icon,icon=='board'?1.2:2)}<b>${l?TIER[l]:''}${name}</b><small>${l<4?`${v}/${t[l]}`:'最高階'}</small></div>`; }).join('')}</div>`, `<span class="wal">${gl(1.5)}微光 ${Math.max(0,S.glow||0)}</span>`); }
 function treePanel(){ const lv=treeLv(), a=treeArt(lv,season()), n=Math.max(0,S.glow||0); return wrap('合力樹', `<div class="vt"><canvas data-tree width="${a.width}" height="${a.height}"></canvas><div><b>${TREE_NAME[lv]}</b>${treeRow()}<p class="sub">種田、開店、冒險都能拿到微光，兩種人一起才養得快。</p></div></div>
   <button class="big" data-pour ${n?'':'disabled'}>${n?`送出 ${n} 點微光`:'還沒有微光，完成目標就會得到'}</button><h3>長大後的變化</h3><ul class="vg">${TREE_GAIN.slice(1).map((t,i)=>`<li class="${i<lv?'ok':''}">${i<lv?'✓ ':''}${t}</li>`).join('')}</ul>`); }
 function paintTrees(root){ root.querySelectorAll('canvas[data-tree]').forEach(c=>c.getContext('2d').drawImage(treeArt(treeLv(),season()),0,0)); }
-function visitTree(){ if(treeLv()>=1&&S.tgift!=S.day){ S.tgift=S.day; const k=giftSeed(), n=treeLv()>=5?6:3; S.seeds[k]=(S.seeds[k]||0)+n; dropFx(k,VT.x,VT.y-40,n); sfx('get'); float('town',S.x,S.y-40,`樹下有 ${n} 包${ITEMS[k].name}種子`,'#fff3a8'); save(); return hud(); } openPanel('vtree'); }
+function visitTree(){ if(treeLv()>=1&&S.tgift!=S.day){ S.tgift=S.day; const k=giftSeed(), n=treeLv()>=5?6:3; treeGift(); S.seeds[k]=(S.seeds[k]||0)+n; dropFx(k,VT.x,VT.y-40,n); sfx('get'); float('town',S.x,S.y-40,`樹下有 ${n} 包${ITEMS[k].name}種子`,'#fff3a8'); save(); return hud(); } openPanel('vtree'); }
 
 // ---- 每日結算：數字慢慢數上去
 function countUp(){ const e=document.querySelector('[data-count]'); if(!e) return; const n=+e.dataset.count, t0=performance.now(); let i=0; if(calm||n<2) return; const f=t=>{ if(!e.isConnected) return; const k=clamp((t-t0-350)/1100,0,1); e.textContent=Math.round(n*(1-(1-k)**2))+' 元'; if(Math.floor(k*9)>i){ i=Math.floor(k*9); sfx('tick',pitch(i)); } if(k<1) requestAnimationFrame(f); else { e.classList.add('done'); if(document.querySelector('.rec')){ sfx('win'); confetti(60); } } }; e.textContent='0 元'; requestAnimationFrame(f); }
