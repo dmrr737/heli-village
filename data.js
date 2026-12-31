@@ -50,7 +50,7 @@ const ITEMS = {
   wheat:{name:'小麥', base:6, kind:'mat'}, sand:{name:'沙子', base:4, kind:'mat'}, flour:{name:'麵粉', base:16, kind:'mat'}, glass:{name:'玻璃', base:28, kind:'mat'}, fiber:{name:'纖維', base:24, kind:'mat'}, cloth:{name:'布料', base:90, kind:'mat'}, gear:{name:'機械零件', base:95, kind:'mat'}, shirt:{name:'手工衣服', base:240, kind:'mat'},
   fert:{name:'肥料', base:20, kind:'mat'}, honey:{name:'蜂蜜', base:48, kind:'mat'}, hcake:{name:'蜂蜜蛋糕', base:190, kind:'food', heal:90, fx:['magic','speed']},
   pizza:{name:'起司披薩', base:0, kind:'food', heal:80, fx:['speed','sell']}, pudding:{name:'鮮奶布丁', base:0, kind:'food', heal:55, fx:['buy']}, gratin:{name:'焗烤番茄薯', base:0, kind:'food', heal:90, fx:['guard','harvest']},
-  milk:{name:'牛奶', base:40, kind:'mat'}, cheese:{name:'起司', base:165, kind:'mat'}, cshirt:{name:'彩色衣服', base:400, kind:'mat'}, mshirt:{name:'流行彩衣', base:600, kind:'mat'}, cloudf:{name:'雲朵棉', base:55, kind:'mat'}, stard:{name:'星砂', base:90, kind:'mat'},
+  milk:{name:'牛奶', base:40, kind:'mat'}, cheese:{name:'起司', base:165, kind:'mat'}, cshirt:{name:'訂製染色服', base:400, kind:'mat'}, mshirt:{name:'當季流行服', base:600, kind:'mat'}, cloudf:{name:'雲朵棉', base:55, kind:'mat'}, stard:{name:'星砂', base:90, kind:'mat'},
   roma:{name:'寶塔花菜', base:64, kind:'hyb'}, pomato:{name:'番茄薯', base:72, kind:'hyb'}, smelon:{name:'金紋瓜', base:76, kind:'hyb'}, rabbi:{name:'蘿蔔甘藍', base:58, kind:'hyb'}, rcorn:{name:'彩虹玉米', base:52, kind:'hyb'}, pcarrot:{name:'紫胡蘿蔔', base:50, kind:'hyb'},
   slug:{name:'子彈', base:14, kind:'mat'}, rbul:{name:'步槍彈', base:30, kind:'mat'}, sball:{name:'鋼芯', base:44, kind:'mat'}, cell:{name:'電池', base:22, kind:'mat'},
   potion:{name:'小瓶藥水', base:62, kind:'food', heal:30, fx:['magic']},
