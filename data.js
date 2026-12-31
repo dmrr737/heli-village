@@ -118,7 +118,7 @@ const SHOP = [
   {name:'路邊小攤',   slots:2},
   {name:'大攤位',     slots:4,  coin:400,  need:{wood:6},                  gain:['可以擺 4 樣商品','能決定賣便宜或賣貴一點','解鎖玉米種子和莓果醬']},
   {name:'自己的小店', slots:6,  coin:3000, need:{wood:15, orei:6},         gain:['擁有自己的店面，客人會走進來逛','可以站櫃台幫客人結帳','解鎖南瓜種子和南瓜派']},
-  {name:'鎮上大店',   slots:10, coin:8000, need:{wood:20, wing:10, dust:8}, gain:['更大的店面和 10 個展示架','種子店提供大包裝特價','客人更多']},
+  {name:'鎮上大店',   slots:10, coin:8000, need:{wood:20, wing:10, dust:8}, gain:['更大的店面和 10 個展示架','店裡有廚房，不用回家就能煮料理','種子店提供大包裝特價','客人更多']},
 ];
 const SWORDS = [{name:'石劍', atk:12},{name:'銅劍', atk:20},{name:'冰晶劍', atk:32},{name:'王者之劍', atk:50}];
 const BAGS = [12, 20, 30, 45];
@@ -165,9 +165,11 @@ const ENEMIES = {
   zapc:{weak:'thunder', name:'雷雲怪', hp:170, dmg:15, drop:'stard', r:13, xp:20, ai:'shoot', sc:1, shot:'i_spark'},
   kitef:{weak:'fire', name:'風箏魚', hp:120, dmg:12, drop:'wing', r:12, xp:16, ai:'fly', sc:1},
   ram:{weak:'ice', name:'雲綿羊', hp:230, dmg:17, drop:'cloudf', r:13, xp:24, ai:'dash', sp:150, sc:1},
-  boss3:{weak:'fire', name:'雪山巨人', hp:1500, dmg:24, drop:'crystal', r:26, xp:220, ai:'boss', sc:1},
-  boss1:{weak:'thunder', name:'糖果機械王', hp:440, dmg:18, drop:'crystal', r:22, xp:80, ai:'boss', sc:1},
-  boss2:{weak:'ice', name:'地鼠大王',  hp:1000, dmg:24, drop:'crystal', r:24, xp:160, ai:'boss', sc:1},
+  boss3:{weak:'fire', name:'雪山巨人', hp:2800, dmg:24, drop:'crystal', r:26, xp:220, ai:'boss', sc:1},
+  boss1:{weak:'thunder', name:'糖果機械王', hp:900, dmg:18, drop:'crystal', r:22, xp:80, ai:'boss', sc:1},
+  boss4:{weak:'fire', name:'老樹守衛', hp:480, dmg:12, drop:'wood', r:26, xp:50, ai:'boss', sc:1},
+  boss5:{weak:'ice', name:'雷雲之王', hp:5200, dmg:26, drop:'stard', r:28, xp:400, ai:'boss', sc:1},
+  boss2:{weak:'ice', name:'地鼠大王',  hp:1900, dmg:24, drop:'crystal', r:24, xp:160, ai:'boss', sc:1},
 };
 const NODES = {
   mushroom:{hits:1, item:'mushroom', n:1}, berrybush:{hits:1, item:'berry', n:2},

@@ -97,7 +97,7 @@ const DOORS = {resto:{map:'land',x:20*T,y:3*T}, gh:{map:'land',x:20*T,y:3*T}, nb
 const doorMap = id => DOORS[id].map||'town';
 const doorOpen = id => id=='coop' ? !!S.coop : id=='store' ? S.shop>=2 : PROJECTS.some(p=>p.id==id) ? !!S.proj[id] : true;
 function buildRoom(id){
-  let [w,h]=ROOM_SIZE[id]; if(id=='store'&&S.shop>=3) w=17;
+  let [w,h]=ROOM_SIZE[id]; if(id=='store'&&S.shop>=3) w=22;
   const m=maps[id]=makeMap(w,h), W=w*T, H=h*T, cx0=W/2; m.room=id; m.rect(0,0,w,2,m.solid);
   const g=m.ground=document.createElement('canvas'); g.width=W; g.height=H; const c=g.getContext('2d'); if(id=='gh') return buildGh(m);
   const tx=id=='coop'||id=='resto'?'shop':id=='den'?(S.dens?.[S.den]||'home'):id=='wares'?'shop':id=='nbh'?(NB[S.nbIn]?.style||'home'):id, fl=ATLAS['fl_'+tx], wl=ATLAS['wl_'+tx];
@@ -138,11 +138,16 @@ function buildRoom(id){
     flat('window',60,1); m.nests=[]; for(let i=0;i<4;i++){ const x=12+i*24+(i>1?44:0), y=36; flat('nest',x,y); m.nests.push({x:x+10,y:y+8}); spot('nest-'+i,'撿雞蛋',x+10,y+18,15); }
     put('trough',14,92,8); put('hay',128,88); put('hay',112,94); spot('hens','照顧雞群',30,110,22);
   } else if(id=='store'){
-    const n=S.shop>=3?5:3; flat('window',20,1); flat('paint',66,10); if(n>3){ flat('window',96,1); flat('paint',142,10); flat('window',170,1); }
-    const has=k=>S.decor.includes(k); if(has('rug')) flat('rug',cx0-30,H-52); if(has('lantern')) for(let i=0;i<5;i++) spr(c,'lantern',8+i*(W-20)/4.4,14); if(has('star')) for(let i=0;i<3;i++) spr(c,'i_star',W-66+i*15,1+(i==1?-1:2));
-    if(has('flower')){ m.objs.push({s:'t_fb',x:W-76,y:20,f:52}); m.boxes.push([W-76,44,48,9]); } if(has('cat')){ m.cat={x:cx0+2,y:H-28}; spot('shopcat','摸摸店貓',cx0,H-24,12); }
+    const big=S.shop>=3, W1=big?272:W, n=big?5:3; flat('window',20,1); flat('paint',66,10); if(n>3){ flat('window',96,1); flat('paint',142,10); flat('window',170,1); }
+    const has=k=>S.decor.includes(k); if(has('rug')) flat('rug',cx0-30,H-52); if(has('lantern')) for(let i=0;i<5;i++) spr(c,'lantern',8+i*(W1-20)/4.4,14); if(has('star')) for(let i=0;i<3;i++) spr(c,'i_star',W1-66+i*15,1+(i==1?-1:2));
+    if(has('flower')){ m.objs.push({s:'t_fb',x:W1-76,y:20,f:52}); m.boxes.push([W1-76,44,48,9]); } if(has('cat')){ m.cat={x:cx0+2,y:H-28}; spot('shopcat','摸摸店貓',cx0,H-24,12); }
     m.slots=[]; for(let i=0;i<n*2;i++){ const x=14+(i%n)*40, y=i<n?46:88; put(i<n?'bench':'bench2',x,y,11); m.slots.push({x:x+15,y:y+26}); spot('slot-'+i,'擺商品',x+15,y+22,15); }
-    const X=W-54; put('counter2',X,84,18); top('f_register',X+28,74,109); put('plant',W-22,18,8); m.till={x:X+20,y:120}; spot('till','打開整理台',X+22,78,20); spot('till','打開整理台',X+10,118,17); m.objs.push({s:'pboard',x:W-28,y:H-34,f:H-7}); m.boxes.push([W-27,H-14,20,7]); m.pb={x:W-17,y:H-37}; spot('price','看價目表',W-17,H-12,19);
+    const X=W1-54; put('counter2',X,84,18); top('f_register',X+28,74,109); put('plant',W1-22,18,8); m.till={x:X+20,y:120}; spot('till','打開整理台',X+22,78,20); spot('till','打開整理台',X+10,118,17); m.objs.push({s:'pboard',x:W1-28,y:H-34,f:H-7}); m.boxes.push([W1-27,H-14,20,7]); m.pb={x:W1-17,y:H-37}; spot('price','看價目表',W1-17,H-12,19);
+    if(big){ // 大店的廚房：在店裡就能煮
+      const k=W1+4, F2=ATLAS.fl_home, w2=ATLAS.wl_home; for(let y=2;y<h;y++) for(let x=17;x<w;x++) c.drawImage(img,F2[0]+(x==17?0:16),F2[1]+(y==2?0:16),16,16,x*T,y*T,16,16); for(let x=17;x<w;x++) c.drawImage(img,w2[0],w2[1],16,32,x*T,0,16,32); c.fillStyle='rgba(40,36,80,.18)'; c.fillRect(W1,32,W-W1,3);
+      c.fillStyle='#34325a'; c.fillRect(W1-2,0,6,52); c.fillStyle='#b87b46'; c.fillRect(W1-1,0,4,51); c.fillStyle='#e0ac70'; c.fillRect(W1-1,0,1,51); m.boxes.push([W1-2,30,6,20]);
+      flat('window',k+48,1); put('fridge',k+4,14); put('stove',k+22,24); put('kcounter',k+42,25); put('table',k+20,76,24); put('stool',k+6,92,5); put('stool',k+60,92,5); top('i_soup',k+31,80,111); spot('cook','煮料理',k+34,54,26); m.kit={x:k+30,y:10};
+    }
   }
 }
 function buildRooms(){ if(!S.dens?.[S.den]) S.den=S.cur; for(const id in ROOM_SIZE) buildRoom(id); refreshDeco(); }
@@ -329,7 +334,7 @@ function updatePlayer(dt){
   if(P.moving){
     if(l>1){x/=l;y/=l;}
     if(P.swing<=0) P.dir=Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?3:1);
-    const sp=(wild()?84:94)*(S.map=='sky'?1.08:1)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(bless('walk')&&!P.bike?1.2:1)*(P.ride||P.trac||P.bike?1:potSpeed())*(P.ride?1.55:P.trac?.92:P.bike?BIKES[P.bike].sp:1)*(P.odd?.k=='rocky'?.8:1); { const y0=S.y, n=Math.max(1,Math.ceil(sp*dt/4)); for(let i=0;i<n;i++) move(maps[S.map],S,x*sp*dt/n,y*sp*dt/n); if(y<-.3&&S.y==y0&&Math.abs(x)<.5) doorSlide(maps[S.map],sp*dt); } P.walk+=dt*10;
+    const sp=(wild()?84:94)*(S.map=='sky'?1.08:1)*(S.ring=='wind'?1.2:1)*(fxOn('speed')?1.28:1)*(bless('walk')&&!P.bike?1.2:1)*(P.ride||P.trac||P.bike?1:potSpeed())*(P.ride?1.55:P.trac?.92:P.bike?BIKES[P.bike].sp:1)*(P.odd?.k=='rocky'?.8:1)*(P.slow>0?.5:1); { const y0=S.y, n=Math.max(1,Math.ceil(sp*dt/4)); for(let i=0;i<n;i++) move(maps[S.map],S,x*sp*dt/n,y*sp*dt/n); if(y<-.3&&S.y==y0&&Math.abs(x)<.5) doorSlide(maps[S.map],sp*dt); } P.walk+=dt*10;
   }
   for(const k of ['swing','inv','buff','shake','comboT','rollCd']) if(P[k]>0) P[k]-=dt;
   if(wild()&&P.swing<=0&&P.buf>0&&!P.roll){ const b=P.buf; P.buf=-9; if(clock-b<.3) act(true); }
@@ -472,10 +477,10 @@ function drawGuide(){ // 黃色箭頭：目標在別張地圖時，指向出口
 }
 function render(){
   const m=maps[S.map], W=cv.width/Z, H=cv.height/Z, mw=m.w*T, mh=m.h*T;
-  const fx=build?build.fx:S.x, fy=build?build.fy:S.y; cam.x = mw<W ? (mw-W)/2 : clamp(fx-W/2,0,mw-W); const pad=build?trayPad():0; cam.y = mh<H-pad ? (mh-H+pad)/2 : clamp(fy-(H-pad)/2-4,0,mh-H+pad);
+  const [fx,fy]=build?[build.fx,build.fy]:bossCam(W,H); cam.x = mw<W ? (mw-W)/2 : clamp(fx-W/2,0,mw-W); const pad=build?trayPad():0; cam.y = mh<H-pad ? (mh-H+pad)/2 : clamp(fy-(H-pad)/2-4,0,mh-H+pad);
   const sh=P.shake>0&&!calm?rand(-1.8,1.8):0, sv=P.shake>0&&!calm?rand(-1.2,1.2):0;
   cx.setTransform(Z,0,0,Z,-Math.round((cam.x+sh)*Z),-Math.round((cam.y+sv)*Z)); cx.imageSmoothingEnabled=false;
-  cx.fillStyle=m.room?'#25233f':m.mine?'#1f1d36':m.mount||m.sky?'#9fc8e0':['#4f9a58','#4f9a58','#a8954a','#c8d8e6'][curSeason]; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18);
+  cx.fillStyle=m.room?'#25233f':m.bg?m.bg:m.mine?'#1f1d36':m.mount||m.sky?'#9fc8e0':['#4f9a58','#4f9a58','#a8954a','#c8d8e6'][curSeason]; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18);
   if(m.room){ cx.fillStyle='#34325a'; cx.beginPath(); cx.roundRect(-5,-5,mw+10,mh+10,4); cx.fill(); cx.fillStyle='#e9dcc3'; cx.fillRect(-2,-2,mw+4,mh+4); }
   cx.drawImage(m.ground,0,0); drawDecoFloor(m);
   const L=[]; drawDecoObjs(m,L);
@@ -513,9 +518,9 @@ function render(){
   } else {
     if(m.mount) drawMountObjs(L);
     if(m.sky) drawSkyObjs(L); if(m.mine||m.mount||m.sky) for(const b of shots) L.push([b.y+10,()=>{ shadow(b.x,b.y+10,4); spr(cx,b.k,b.x-8,b.y-8); }]);
-    if(m.mine){ L.push([m.start.y-14,()=>S.lift?spr(cx,'lift',m.start.x-16,m.start.y-52):spr(cx,'ladder',m.start.x-8,m.start.y-38)]); if(m.spots.some(s=>s.id=='down')) spr(cx,'hole',m.exit.x-10,m.exit.y-9); if(m.chest) L.push([m.chest.y,()=>spr(cx,'f_chest',m.chest.x-10,m.chest.y-14)]); }
+    if(m.arena) drawArena(L,m); else if(m.mine){ L.push([m.start.y-14,()=>S.lift?spr(cx,'lift',m.start.x-16,m.start.y-52):spr(cx,'ladder',m.start.x-8,m.start.y-38)]); if(m.spots.some(s=>s.id=='down')) spr(cx,'hole',m.exit.x-10,m.exit.y-9); if(m.chest) L.push([m.chest.y,()=>spr(cx,'f_chest',m.chest.x-10,m.chest.y-14)]); }
     for(const n of m.nodes) if(vis(n.x,n.y)) L.push([n.y+4,()=>{ const s=n.sh>0?rand(-1.5,1.5):0; const q=ATLAS[n.k]?n.k:'i_'+NODES[n.k].item, A=ATLAS[q]; spr(cx,q, n.x-(A[2]>>1)+s, n.y+7-A[3]); }]);
-    for(const e of enemies) if(vis(e.x,e.y)) L.push([e.y,()=>drawEnemy(e)]);
+    for(const e of enemies) if(vis(e.x,e.y)) L.push([e.y,()=>drawEnemy(e)]); drawBossBits(L,m);
   }
   for(const c of customers) if(c.map==S.map&&!drawFly('c'+c.nid,c.c,c.x,c.y,L)) L.push([c.y,()=>{ shadow(c.x,c.y+2,5); person(c.c,c.x,c.y,c.d,c.w,c.mv,'n'); if(c.vip&&!c.say) label('！',c.x,c.y-40,'#34325a',9,'#ffc83c'); if(c.buy) itSpr(c.buy.k,c.x,c.y-26); if(c.inLine&&queue()[0]==c&&!c.say) label('結帳！',c.x,c.y-50+Math.sin(clock*5),'#34325a',7,'#ffc83c'); }]);
   if(net.on) drawPeers(L);
@@ -535,7 +540,7 @@ function render(){
   if(f<.1){ cx.fillStyle=`rgba(255,190,120,${.22*(1-f/.1)})`; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18); }
   if(f>.7){ const k=(f-.7)/.3; cx.fillStyle=k<.5?`rgba(255,140,60,${k*.36})`:`rgba(${Math.round(255-230*(k-.5)*2)},${Math.round(140-100*(k-.5)*2)},${Math.round(60+40*(k-.5)*2)},${.18+(k-.5)*.5})`; cx.fillRect(cam.x-9,cam.y-9,W+18,H+18); }
   drawAmbient(W,H); drawDecoLight(m,f); if(S.map=='den') label(S.den+'的房間',mw/2,-14,'#fff',9);
-  const tag=(n,x,y)=>label(n,x,y,'#fff',7,'#34325acc'); if(S.map=='store'&&!panel&&maps.store.pb){ const m=maps.store; tag('價目表',m.pb.x-2,m.pb.y); tag('整理台',m.till.x+4,m.till.y-52); }
+  const tag=(n,x,y)=>label(n,x,y,'#fff',7,'#34325acc'); if(S.map=='store'&&!panel&&maps.store.pb){ const m=maps.store; tag('價目表',m.pb.x-2,m.pb.y); tag('整理台',m.till.x+4,m.till.y-52); if(m.kit) tag('廚房',m.kit.x,m.kit.y); }
   if(S.map=='land') landTags(tag);
   if(tillable()){
     const i=target(); if(i>=0&&playing()&&!P.act&&!P.sit&&!P.trac){ const k=plotAction(i).k, a=k=='till'||k=='water'||k=='harvest'?areaOf(k,i):[i]; cx.strokeStyle='#fff'; cx.lineWidth=1; for(const j of a.length?a:[i]) cx.strokeRect(plotXY(j)[0]-7.5,plotXY(j)[1]-7.5,15,15); }

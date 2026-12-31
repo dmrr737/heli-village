@@ -23,7 +23,7 @@ function drawBridge(c,x,y,d){ const wt=(u,v)=>d&&terAt(d.x+u,d.y+v)=='water'&&de
 const HWD=[[1,0],[0,-1],[-1,0],[0,1]]; // 右、上、左、下
 // 帶子由中心往相連的方向伸出去：先畫影子、外框、木邊，最後畫帶面，接起來就是連續的
 function beltArms(d){ if(!d||S.map!='land'||!maps.land.fo) return [3,0,3,0]; const m=maps.land, r=HWD.map(([a,b])=>{ const X=d.x+a, Y=d.y+b; if(X<0||Y<0||X>=m.w||Y>=m.h) return 0; return m.bt[m.i(X,Y)]?1:m.fo[m.i(X,Y)]?2:0; }); return r.some(Boolean)?r:[3,0,3,0]; }
-function drawBelt(c,x,y,d,t){ const A=beltArms(d), v=d?beltDir(d):0, lay=(p,col)=>{ c.fillStyle=col; c.fillRect(x+p,y+p,16-p*2,16-p*2); A.forEach((k,i)=>{ if(!k) return; const e=k==2?6:0; if(i==0) c.fillRect(x+8,y+p,8+e,16-p*2); else if(i==2) c.fillRect(x-e,y+p,8+e,16-p*2); else if(i==1) c.fillRect(x+p,y-e,16-p*2,8+e); else c.fillRect(x+p,y+8,16-p*2,8+e); }); };
+function drawBelt(c,x,y,d,t){ const A=d?.A||beltArms(d), v=d?.A?d.V:d?beltDir(d):0, lay=(p,col)=>{ c.fillStyle=col; c.fillRect(x+p,y+p,16-p*2,16-p*2); A.forEach((k,i)=>{ if(!k) return; const e=k==2?6:0; if(i==0) c.fillRect(x+8,y+p,8+e,16-p*2); else if(i==2) c.fillRect(x-e,y+p,8+e,16-p*2); else if(i==1) c.fillRect(x+p,y-e,16-p*2,8+e); else c.fillRect(x+p,y+8,16-p*2,8+e); }); };
   lay(1,'#4a3f55'); lay(2,'#c98d4f'); lay(3,'#8a5a34'); lay(4,'#8d8a9c'); c.fillStyle='#a5a2b3'; const s=v>=0?(t*8)%4:0;
   A.forEach((k,i)=>{ if(!k) return; const [a,b]=HWD[i], e=(k==2?6:0)+8, out=i==v||v<0; for(let u=0;u<e;u+=4){ const w=Math.round(out?u+s:e-1-u-s); if(w<0||w>=e) continue; a?c.fillRect(x+8+a*w-(a<0?1:0),y+5,1,6):c.fillRect(x+5,y+8+b*w-(b<0?1:0),6,1); } }); }
 Object.assign(FURN,{
@@ -47,7 +47,7 @@ Object.assign(FURN,{
   lab:{name:'研究所',s:'b_lab',w:6,h:2,coin:15000,need:{glass:12,gear:2,wood:40,orei:40},max:1,use:'lab',ut:'進行研究',fx:'拿產品來研究新科技，讓整個開拓區更有效率'},
   out:{name:'出貨站',s:'b_out',w:2,h:1,coin:1200,need:{wood:15,orei:5},max:12,fx:'選一種倉庫裡的東西，從輸送帶送出去'},
   into:{name:'收貨站',s:'b_in',w:3,h:2,coin:1200,need:{wood:15,orei:5},max:12,fx:'輸送帶送來的東西，會自動收進倉庫'},
-  wind:{name:'風力發電機',s:'b_wind',w:1,h:1,coin:12000,need:{gear:4,cloth:2,wood:20},fx:'周圍 6 格內的設施都會變快'},
+  wind:{name:'風力發電機',s:'b_wind',w:1,h:1,coin:12000,need:{gear:4,cloth:2,wood:20},fx:'發電 10，給機器人和少數用電的設施。也讓周圍 6 格內的設施變快'},
   alch:{name:'煉金工坊',s:'b_alch',w:5,h:2,coin:25000,need:{glass:10,gear:4,cloth:4,orei:30},max:1,req:'alch',use:'alch',ut:'走進煉金工坊',light:[-6,8,30],fx:'自己磨材料、煉藥水。每天有客人帶著困擾上門'},
   glass:{name:'溫室',s:'b_gh',w:7,h:4,coin:40000,need:{glass:20,gear:6,cloth:6,water:20},max:1,use:'gh',ut:'走進溫室',fx:'裡面四季都能種任何作物，用純水澆灌'},
 });
@@ -132,7 +132,7 @@ function machTags(){ if(panel||build) return; for(const d of facAll()){ if(!inVi
   const o=Object.entries(st?.o||{}).find(([,n])=>n>0); if(o){ const by=y-9+Math.sin(clock*3+d.x)*1.2, full=sumOf(st.o)>=outMax(); cx.fillStyle='#34325a'; cx.beginPath(); cx.roundRect(x-17,by-8,34,17,6); cx.fill(); cx.fillStyle=full?'#ffe48a':'#fff'; cx.beginPath(); cx.roundRect(x-15.5,by-6.5,31,14,5); cx.fill(); cx.drawImage(img,...ATLAS['i_'+o[0]],x-13,by-6,13,13); label('×'+o[1],x+7,by+1,'#34325a',8,'#0000'); }
   else if(near&&!(st?.a>0)) label(lackTxt(d)||F.name,x,y-4,'#34325a',7,'#ffc83c'); } }
 function lackTxt(d){ const F=FURN[d.k], st=S.mach?.[d.c]; if(!canRun(d)) return F.river==3?'要緊鄰河流':'要緊鄰河流或沙地'; if(d.k=='sweet'){ const l=[['flour','麵粉'],['egg','雞蛋']].filter(([k])=>!(st?.i?.[k]>=2)).map(q=>q[1]); if(!FRUIT.some(k=>st?.i?.[k]>=2)&&!(st?.i?.honey>=2)) l.push('水果或蜂蜜'); return l.length?'缺'+l.join('、'):''; } if(F.sel) return selLack(d); if(F.any) return Object.keys(st?.i||{}).some(k=>st.i[k]>0)?'材料還不夠':'等待水果、純水、玻璃'; const l=Object.entries(F.R[0][0]).filter(([k,n])=>(st?.i?.[k]||0)<n).map(([k])=>ITEMS[k].name); return l.length?'缺'+l.join('、'):''; }
-const landTags=tag=>{ if(panel) return; tag('小鎮 ▲',LGX,3.2*T); if(!build) machTags(); };
+let landTags=tag=>{ if(panel) return; tag('小鎮 ▲',LGX,3.2*T); if(!build) machTags(); };
 
 // ---- 使用設施
 let machAt=''; const machD=()=>facAll().find(d=>d.c==machAt);

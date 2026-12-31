@@ -85,7 +85,7 @@ function makeMine(f){
   return m;
 }
 const addChest=(m,o)=>{ m.chest={x:o.x,y:o.y}; m.spots.push({id:'chest',t:'打開寶箱',x:o.x,y:o.y+2,r:20}); };
-function toFloor(f){ const m=makeMine(f); go('mine',m.start.x,m.start.y+2,3,()=>{ maps.mine=m; enemies=m.enemies; shots=[]; S.deep=Math.max(S.deep||0,f); bump('mine'); toast(isBoss(f)?`第 ${f} 層：強大的守衛！`:`${S.mf=='land'?'礦洞':'礦坑'}第 ${f} 層`); }); sfx('door'); }
+function toFloor(f){ const m=makeMine(f); go('mine',m.start.x,m.start.y+2,3,()=>{ maps.mine=m; enemies=m.enemies; shots=[]; S.deep=Math.max(S.deep||0,f); bump('mine'); if(isBoss(f)&&!m.pal){ HZ=[]; hzMap='mine'+f; bSay(BOS[m.enemies[0].k].how); } else toast(m.pal?`第 ${f} 層：${BOS[m.pal].n}在等你們`:`${S.mf=='land'?'礦洞':'礦坑'}第 ${f} 層`); }); sfx('door'); }
 function toSurface(){ sfx('door'); if(S.mf=='land'){ const d=qryD(); return go('land',d?(d.x+2.7)*T:20*T,d?(d.y+2)*T+10:48,3,()=>{ enemies=forestE; shots=[]; }); } go('forest',CAVE.x+32,CAVE.y+12,3,()=>{ enemies=forestE; shots=[]; }); }
 function openChest(){ const m=maps.mine, f=m.floor, c=m.chest; findRare(c,2); m.chest=null; m.spots=m.spots.filter(s=>s.id!='chest'); burst(c.x,c.y-6,'#ffe48a',26); sfx('win');
   const left=Object.keys(RINGS).filter(k=>!S.rings.includes(k)&&!RINGS[k].mt), first=!S.chests[f]; S.chests[f]=1;
