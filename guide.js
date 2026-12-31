@@ -53,7 +53,7 @@ function gSign(){ const m=maps.land; if(!m||m.gsg) return; m.gsg=1; m.objs.push(
 { const n0=landNot; landNot=function(k,a,b){ if(FURN[k].lay!='f'&&(a==21||a==22||a==23)&&(b==5||b==6||b==7)) return '這裡要留給開拓指南'; return n0(k,a,b); }; }
 { const i0=interact; interact=function(id){ if(id=='lguide') return openPanel('lguide'); return i0(id); }; }
 // ---- 面板
-const gMat=(k,n)=>{ const h=S.inv[k]||0, ok=h>=n; return `<div class="gmt ${ok?'ok':''}">${ic('i_'+k,1.8)}<b>${ITEMS[k].name}<i>${h}/${n}</i></b>${ok?'':`<small>${GSRC[k]||''}</small>`}</div>`; };
+const gMat=(k,n)=>{ const h=S.inv[k]||0, ok=h>=n; return `<div class="gmt ${ok?'ok':''}" data-src="${k}" role="button" tabindex="0">${ic('i_'+k,1.8)}<b>${ITEMS[k].name}<i>${h}/${n}</i></b>${ok?'':`<small>${GSRC[k]||''}</small>`}</div>`; };
 V.lguide=()=>{ const n=guideStep(), g=n<0?null:gNowDo();
   if(!g) return wrap('開拓指南',`<div class="hello"><span class="gpic">${furnPic('lab',76)}</span><p><b>研究所完成了！</b><br>接下來要發展什麼，由你們決定。</p></div><button class="big" data-go="fac">看能蓋哪些設施</button><button class="big alt" data-go="chain">看產業鏈圖</button>`);
   const G=GSTEP[n], F=G.k&&FURN[G.k], have=F&&S.furn[G.k]>0, L=S.map=='land', btn=!L?'':g.wait?'<p class="sub">湊齊以後，回來這裡按一下就能蓋。</p>':`<button class="big" data-bot="gd:go">${n==0?'帶我去看廢墟在哪':n==5?'知道了，去研究所':g.k=='sand'?'先鋪沙地':have?`把${F.name}放下去`:`花 ${geoYuan(F.coin)}，蓋${F.name}`}</button>`;

@@ -48,7 +48,7 @@ const HOW={
   train:['選一個城市','把貨裝上車廂','火車回來就有錢'], dye:['加顏色，調出想要的','準備手工衣服和小瓶藥水','染好的衣服可以賣'], breed:['選兩種作物','用刷子把花粉刷過去','成功就得到種子'],
   resto:['把料理放上菜單','決定賣貴還是便宜','客人會自己來吃'], bottle:['選配方書的一頁','準備那一頁的材料','一直做同一種藥水'], bot:['選一種機器人','湊齊零件，按「製造」','做好就會自己去工作'], hgt:['先加純水','站到空格子前種下去','長好了就能採收'],
   sweet:['放麵粉、雞蛋，再加水果或蜂蜜','等它做好','拿走蛋糕'], spfac:['選要做的零件','放進需要的材料','做好就來拿']};
-const howIc=o=>Object.entries(o).map(([k,n])=>`<span class="hwi">${ic('i_'+k,1.7)}<u>${ITEMS[k].name} ${n}</u></span>`).join('');
+const howIc=o=>Object.entries(o).map(([k,n])=>`<span class="hwi" data-src="${k}">${ic('i_'+k,1.7)}<u>${ITEMS[k].name} ${n}</u></span>`).join('');
 function howSteps(k){ if(HOW[k]) return HOW[k].map(t=>`<p>${t}</p>`); const F=FURN[k], R=F?.R?.[0]; if(!R) return null; const no=!Object.keys(R[0]).length;
   return [no?'<p>不用放材料</p>':F.any?`<p>放${F.any}</p>`:`<p>放進材料</p>${howIc(R[0])}`,`<p>等 ${R[3]} 秒</p><small>可以先去做別的事</small>`,`<p>走回來拿</p>${howIc({[R[1]]:R[2]})}`]; }
 const HWX={dredge:'旁邊要有河流或沙地。',purif:'旁邊一定要有河流。',field:'旁邊有河流，會長得更快。',fiber:'旁邊有河流，會做得更快。',sweet:'要用電 3。電不夠會變慢，不會停。',bottle:'要用電 4。電不夠會變慢，不會停。',bot:'機器人要用電。電不夠會變慢，不會停。'};
