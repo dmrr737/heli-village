@@ -236,10 +236,17 @@ async function doConnect(code,make){ const r=await connect(code); if(!r) return;
   enterRoom(r.val,seed); if($('nick')) $('nick').value=n; S.map='home'; S.x=140; S.y=72; S.hp=100; S.bag={}; if(seed&&!S.offers) rollDay(); begin(); }
 function join(){ let n=cleanName($('nick').value||'')||`村民${pickC+1}號`; S.cur=n; S.players[n]=Object.assign({kills:0,crops:0,sold:0,days:0},S.players[n],{c:pickC}); }
 let endAt=0;
-function endDay(force){ if(ended) return; if(cook) endCook(false); if(race) endRace(2); inviteFrom=null; P.ride=P.bike=0; tracOff(); myth=null; closeBuild(); P.sit=null; if(fade){ if(!force) return; fade=null; } if(net.on&&!force){ if(net.leader) endNight(); return; } ended=true; net.sleep=false; $('toast').classList.remove('on'); if(wild()) emptyBag(); enemies=forestE; shots=[]; me().days++; P.act=P.fish=null; panel=null; $('modal').classList.remove('on'); sfx('night'); if(!net.on||net.owner) customers.forEach(c=>{ if(c.buy) finish(c,c.buy,0); }); customers.length=0;
-  bump('sleep'); fade={t:0,fn(){ S.map='home'; S.x=162; S.y=60; P.dir=3; openPanel('end'); endAt=clock; save(); }}; }
+function endDay(force){ if(ended) return; if(cook) endCook(false); if(race) endRace(2); inviteFrom=null; myth=null; dayBk=build&&{...build,map:S.map}; closeBuild(); if(fade){ if(!force) return; const f=fade; fade=null; if(f.t<.46) f.fn(); } if(net.on&&!force){ if(net.leader) endNight(); return; } ended=true; net.sleep=false; $('toast').classList.remove('on'); if(ALG.on()) closeAlch(); shots=[]; HZ=[]; keys.act=false; for(const k in keys) keys[k]=false; me().days++; P.act=P.fish=null; panel=null; $('modal').classList.remove('on'); sfx('night'); if(!net.on||net.owner) customers.forEach(c=>{ if(c.buy) finish(c,c.buy,0); }); customers.length=0;
+  bump('sleep'); openPanel('end'); endAt=clock; save(); }
+// 一天結束只跳結算，人留在原地；換人玩時才回家
+let dayBk=null; const mapFoes=()=>S.map=='mount'?mountE:S.map=='sky'?skyE:S.map=='mine'?maps.mine.enemies:forestE;
+function goHome(){ if(wild()) emptyBag(); P.ride=P.bike=0; tracOff(); P.sit=null; dayBk=null; enemies=forestE; shots=[]; S.map='home'; S.x=140; S.y=72; P.dir=3; save(); }
 function nextDay(){ ended=false; indSkip(); S.best=Math.max(S.best||0,Object.values(S.today.sales).reduce((a,v)=>a+v.rev,0)+S.today.tips); S.day++; S.t=0; S.today=newDay(); S.today.start=S.coins; S.plots.forEach((p,i)=>{ if(p.c&&p.g<3&&p.w) grow(p,i); if(i<fieldN()&&!p.till&&!p.deb&&Math.random()<.12&&!farmHas('scare',i)) p.deb='weed'; }); const nh=morningHelp(); if(nh) setTimeout(()=>toast(`鄰居幫你澆了 ${nh} 株作物`),3200); S.hens.forEach((h,i)=>{ S.eggs[i]=Math.min(3,(S.eggs[i]||0)+(h.pet==S.day-1?2:1)); }); wake(); paintSeason(); rollDay(); rollGoals(); fillForest(); if(net.on) backup(); save(); morning(); }
-function wake(){ closeBuild(); P.sit=null; S.hp=maxHp(); P.buff=0; P.odd=null; S.buf={}; S.mp=999; P.act=P.fish=P.roll=null; enemies=forestE; S.map='home'; S.x=140; S.y=72; P.dir=3; }
+function wake(){ closeBuild(); S.hp=maxHp(); P.buff=0; P.odd=null; S.buf={}; S.mp=999; P.act=P.fish=P.roll=null; shots=[]; enemies=mapFoes(); P.inv=Math.max(P.inv||0,2.5); if(S.map=='home'){ P.sit=null; S.x=140; S.y=72; P.dir=3; } }
+// 換日會重新放怪物和採集點：打到一半的 Boss 保留，身邊不要突然冒出怪物
+{ const f0=fillForest; fillForest=function(){ const g=started&&S.map=='mount'&&mountE.find(e=>e.k=='boss3'&&e.hp<e.max); f0(); if(!started) return; if(g){ const i=mountE.findIndex(e=>e.k=='boss3'); if(i>=0) mountE[i]=g; } if(S.map=='forest'||S.map=='mount'){ const l=mapFoes(); for(let i=l.length-1;i>=0;i--) if(l[i].k!='boss3'&&dist(l[i],S)<80) l.splice(i,1); const N=maps[S.map].nodes; for(let i=N.length-1;i>=0;i--) if(Math.hypot(N[i].x-S.x,N[i].y-S.y)<18) N.splice(i,1); } }; }
+// 天亮後接著布置
+function dayBack(){ const b=dayBk; if(!b||!playing()||fade) return; dayBk=null; if(b.map!=S.map) return; openBuild(); if(build) Object.assign(build,{tab:b.tab,x:b.x,y:b.y,fx:b.fx,fy:b.fy,mx:null}); if(build&&tray().includes(b.sel)) build.sel=b.sel; hud(); }
 function morning(){ const d1=(S.day-1)%SEASON_DAYS==0; toast((d1?`${SEASONS[season()]}天到了！種子店有新種子`:fest()?'今天是市集日，客人特別多！':raceDay()?'今天是賽馬大會！賽馬場在鄰居小路的西邊':S.rain?'今天下雨，作物不用澆水':'早安！')+blessDay()); }
 
 document.addEventListener('click',e=>{
@@ -279,7 +286,7 @@ document.addEventListener('click',e=>{
   if(d.face){ pickC=+d.face; return draw(); }
   if(d.start){ const old=load(); if(d.start=='new'&&old&&!sure){ sure=true; return draw(); } sure=false; net.on=false; const n=$('nick').value; S=d.start=='load'&&old?old:freshState(); $('nick').value=n||(d.start=='load'&&S.cur)||''; if(d.start=='load'&&!n&&S.players[S.cur]) pickC=S.players[S.cur].c; return begin(); }
   if('join' in d){ join(); needWho=0; panel=null; $('modal').classList.remove('on'); save(); return hud(); }
-  if(d.next){ if(net.on) askNext(); else nextDay(); if(d.next=='swap'){ needWho=1; pickC=(pickC+1)%6; panel='who'; draw(); $('nick').value=''; $('box').scrollTop=0; } else if(net.on&&!net.leader){ b.disabled=true; b.textContent='天快亮了…'; } else { panel=null; $('modal').classList.remove('on'); } return hud(); }
+  if(d.next){ if(net.on) askNext(); else nextDay(); if(d.next=='swap'){ goHome(); needWho=1; pickC=(pickC+1)%6; panel='who'; draw(); $('nick').value=''; $('box').scrollTop=0; } else if(net.on&&!net.leader){ b.disabled=true; b.textContent='天快亮了…'; } else { panel=null; $('modal').classList.remove('on'); } return hud(); }
   if(d.buy){ const [k,i]=d.buy.split(','), [n,q]=S.offers[k][i], p=seedP(k,q); if(S.coins<p) return; const h=S.seeds[k]||0, c='seed_'+k; S.cost[c]=((S.cost[c]||0)*h+p)/(h+n); S.seeds[k]=h+n; S.coins-=p; S.today.buy+=p; S.sel=k; sfx('coin'); }
   else if(d.mat){ const [k,n,p]=d.mat.split(','); if(S.coins<+p) return; addItem(k,+n,p/n); S.coins-=+p; S.today.buy+=+p; sfx('coin'); }
   else if(d.disc){ S.disc=+d.disc; }
@@ -327,7 +334,7 @@ addEventListener('keydown',e=>{
   if(e.code=='Escape') return panel?closePanel():started&&openPanel('menu');
   if(/^(Arrow|Space)/.test(e.code)&&!panel) e.preventDefault();
   if(/^(Arrow|Key[WASD])/.test(e.code)) keys[e.code]=true; // 視窗打開時也記住按著的方向
-  if(panel=='end'&&(e.code=='Space'||e.code=='Enter')){ e.preventDefault(); if(!e.repeat&&clock-endAt>.7) document.querySelector('[data-next=same]:not([disabled])')?.click(); return; }
+  if(panel=='end'&&(e.code=='Space'||e.code=='Enter')){ e.preventDefault(); if(!e.repeat&&clock-endAt>1.5) document.querySelector('[data-next=same]:not([disabled])')?.click(); return; }
   if(panel&&panel!='talk'&&!e.repeat&&e.code=='Space'){ e.preventDefault(); return closePanel(); }
   if(panel=='talk'&&!e.repeat&&(e.code=='Space'||e.code=='Enter')){ e.preventDefault(); const b=document.querySelector('#box .foot [data-close]')&&talk.btns.length&&talk.btns[0][1]=='give'?document.querySelector('#box .foot [data-close]'):document.querySelector('#box .foot button'); if(b) b.click(); return; }
   if(!playing()||e.repeat) return; keys[e.code]=true;
@@ -354,7 +361,7 @@ document.addEventListener('visibilitychange',()=>{ if(started) save(); });
 function step(dt){
   clock+=dt;
   if(fade){ const w=fade.t; fade.t+=dt; if(w<.46&&fade.t>=.46){ fade.fn(); } if(fade.t>.96) fade=null; }
-  netStep(dt); if(started){ joyStep(dt); coinTick(dt); buildStep(dt); cookStep(dt); raceStep(dt); rideStep(); tracStep(); potStep(dt); bikeStep(dt); bedStep(dt); beachStep(dt); invFix(dt); shelfClean(dt); mfxStep(dt); { const b=$('mergeb'), v=!canBench()||!!build||!(S.stat.sold>0); if(b.hidden!=v) b.hidden=v; } }
+  netStep(dt); if(started){ if(dayBk&&!ended) dayBack(); joyStep(dt); coinTick(dt); buildStep(dt); cookStep(dt); raceStep(dt); rideStep(); tracStep(); potStep(dt); bikeStep(dt); bedStep(dt); beachStep(dt); invFix(dt); shelfClean(dt); mfxStep(dt); { const b=$('mergeb'), v=!canBench()||!!build||!(S.stat.sold>0); if(b.hidden!=v) b.hidden=v; } }
   if(net.on&&net.ready&&started&&!ended&&!fade&&S.night==S.day) endDay(true); // 上次在結算畫面離開：重新進房時補上結算，才能換日
   if(net.on&&started&&!ended){ // 連線時，打開視窗也不會讓世界停下來
     S.t=Math.min(DAY_SECONDS,S.t+dt); if(net.leader) updateField(dt); if(net.owner){ updateSpawns(dt); updateCustomers(dt); } indStep(dt); updateHens(dt); updateFolk(dt); if(net.leader&&S.t>=DAY_SECONDS) endNight(); }
